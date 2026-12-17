@@ -24,7 +24,14 @@ html = r'''<!DOCTYPE html>
 :root{
   --u: calc(100vw / 402);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  /* motion kit */
+  --ease-fade: cubic-bezier(0.45, 0, 0.2, 1);    /* opacity: eases in, settles softly, never snaps */
+  --ease-move: cubic-bezier(0.25, 0.9, 0.3, 1);  /* position: gentle start, long soft landing */
+  --dur-sheet: .62s;
+  --dur-fade: .5s;
+  --dur-move: .72s;
+  --dur-scrim: .8s;
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);  /* sheet height, iOS-like */
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
   --ink:#000; --paper:#fff; --sheet:#EFEFEF; --chip:#fff; --btn2:#FCFCFC;
   --sab: env(safe-area-inset-bottom, 0px);
@@ -111,12 +118,12 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-bagview .bag{opacity:1;transition:none}
 .phone.is-bagview.is-open .bag{pointer-events:auto}
 /* same build as the Get it now sheet: each part rises and fades in, top to bottom */
-.bag > :not(.bbtns){opacity:0;transform:translateY(calc(var(--u)*14));transition:opacity .3s var(--ease-out),transform .45s var(--ease-out)}
+.bag > :not(.bbtns){opacity:0;transform:translateY(calc(var(--u)*10));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .phone.is-open .bag > :not(.bbtns){opacity:1;transform:none}
-.phone.is-open .bag > .bag-title{transition-delay:.07s}
-.phone.is-open .bag > #lines{transition-delay:.09s}
-.phone.is-open .bag > #addsize,.phone.is-open .bag > #picker{transition-delay:.1s}
-.phone.is-open .bag > .rule,.phone.is-open .bag > .total,.phone.is-open .bag > #methods{transition-delay:.105s}
+.phone.is-open .bag > .bag-title{transition-delay:.14s}
+.phone.is-open .bag > #lines{transition-delay:.17s}
+.phone.is-open .bag > #addsize,.phone.is-open .bag > #picker{transition-delay:.19s}
+.phone.is-open .bag > .rule,.phone.is-open .bag > .total,.phone.is-open .bag > #methods{transition-delay:.2s}
 .phone.is-open .bag > #addsize{opacity:.5}
 .phone.is-open .bag > #addsize.on{opacity:1}
 .bag .g{color:#fff;display:block}
@@ -132,7 +139,7 @@ body{display:flex;align-items:center;justify-content:center}
 .step .n{min-width:calc(var(--u)*26);display:grid;place-items:center}
 .addsize{height:calc(var(--u)*31);display:flex;align-items:center;align-self:flex-start;cursor:pointer;opacity:.5;margin-bottom:calc(var(--u)*16)}
 .addsize.on{opacity:1}
-.drawer{overflow:hidden;max-height:0;transition:max-height .56s var(--ease-sheet)}
+.drawer{overflow:hidden;max-height:0;transition:max-height var(--dur-sheet) var(--ease-sheet)}
 .picker .head{height:calc(var(--u)*24);display:flex;align-items:flex-start;opacity:.5}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*8);padding-bottom:calc(var(--u)*24)}
 .cell{height:calc(var(--u)*43);border-radius:calc(var(--u)*8);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
@@ -190,21 +197,21 @@ body{display:flex;align-items:center;justify-content:center}
 .pay .ap-cicon{width:calc(var(--u)*26);height:calc(var(--u)*24)}
 .pay .done{z-index:4;background:rgba(242,242,247,.98);border-radius:calc(var(--u)*46)}
 /* scrim */
-.scrim{inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .5s var(--ease-out)}
+.scrim{inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);opacity:0;pointer-events:none;transition:opacity .6s var(--ease-fade),-webkit-backdrop-filter .6s var(--ease-fade),backdrop-filter .6s var(--ease-fade)}
 
 /* panel: the Get it now bar that becomes the sheet */
-.panel{left:-1px;bottom:0;width:calc(100% + 2px);height:var(--barh);background:#000;border-radius:0;overflow:hidden;transition:height .56s var(--ease-sheet),background-color .4s var(--ease-out),border-radius .4s var(--ease-out),transform .5s var(--ease-out),filter .5s var(--ease-out),opacity .5s var(--ease-out);will-change:height,transform;cursor:pointer}
+.panel{left:-1px;bottom:0;width:calc(100% + 2px);height:var(--barh);background:#000;border-radius:0;overflow:hidden;transition:height var(--dur-sheet) var(--ease-sheet),background-color .5s var(--ease-fade),border-radius .5s var(--ease-fade),transform .5s var(--ease-out),filter .5s var(--ease-out),opacity .5s var(--ease-out);will-change:height,transform;cursor:pointer}
 /* the label is pinned to the bottom of the bar, where it rests, so the collapsing sheet never carries it: it only fades */
 .panel .lab-get{position:absolute;left:0;right:0;bottom:calc(var(--u)*45.6 + var(--sab));display:flex;justify-content:center;transition:opacity .3s var(--ease-out) .24s}
 .panel .lab-get .g{color:#fff;width:calc(var(--u)*80.4);height:calc(var(--u)*10.4)}
 .panel .inner{position:absolute;inset:0;pointer-events:none}
-.panel .inner > *{opacity:0;transform:translateY(calc(var(--u)*14));transition:opacity .3s var(--ease-out),transform .45s var(--ease-out)}
+.panel .inner > *{opacity:0;transform:translateY(calc(var(--u)*10));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .panel .title{top:calc(var(--u)*34);left:calc(var(--u)*16)}
 .panel .title .g,.panel .price .g{color:#fff}
 .panel .price{top:calc(var(--u)*73);left:calc(var(--u)*16)}
 .chip{left:auto;right:calc(var(--u)*16 + 1px);top:calc(var(--u)*32);height:calc(var(--u)*31);padding:0 calc(var(--u)*16.15);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .chip .g{color:#fff;transition:color .2s var(--ease-out)}
-.chip{transition:opacity .3s var(--ease-out),transform .45s var(--ease-out),background-color .2s var(--ease-out)!important}
+.chip{transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move),background-color .2s var(--ease-out)!important}
 .phone.is-sizing .panel .chip{background:#fff}
 .phone.is-sizing .panel .chip .g{color:#0e0e0e}
 /* size picker inside the Get it now sheet */
@@ -216,24 +223,24 @@ body{display:flex;align-items:center;justify-content:center}
 .sizer .cell{opacity:0;transform:translateY(calc(var(--u)*10));transition:opacity .25s var(--ease-out),transform .4s var(--ease-out),background-color .2s var(--ease-out)}
 .phone.is-sizing .sizer{pointer-events:auto!important}
 .phone.is-sizing .sizer .cell{opacity:1;transform:none;transition-delay:calc(var(--i) * 14ms + 80ms),calc(var(--i) * 14ms + 80ms),0s}
-.btns{transition:top .56s var(--ease-sheet)!important}
+.btns{transition:top var(--dur-sheet) var(--ease-sheet)!important}
 .phone.is-sizing .btns{top:calc(var(--u)*355)}
 .phone.is-open.is-sizing .panel{height:calc(var(--u)*499 + var(--sab))}
 .btns{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*127);width:calc(var(--u)*370);height:calc(var(--u)*104);display:flex;flex-direction:column;gap:calc(var(--u)*8);opacity:1!important;transform:none!important}
-.btn{flex:0 0 calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;opacity:0;transform:translateY(calc(var(--u)*22));transition:opacity .28s var(--ease-out),transform .46s var(--ease-out)}
+.btn{flex:0 0 calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;opacity:0;transform:translateY(calc(var(--u)*12));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .btn:active{transform:scale(.97)!important}
 .btn.sec{background:rgba(255,255,255,.05)}
 .btn.sec .g{color:#fff}
 .btn.pri{background:#fcfcfc}
 .btn.pri .g{color:#0e0e0e;width:calc(var(--u)*72);height:calc(var(--u)*10)}
-.btn .lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*10);transition:opacity .18s var(--ease-out),transform .32s var(--ease-out)}
+.btn .lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*10);transition:opacity .3s var(--ease-fade),transform .45s var(--ease-move)}
 .btn .lab.hide{opacity:0;transform:translateY(calc(var(--u)*5));pointer-events:none}
 .lab-add .g{width:calc(var(--u)*80.4);height:calc(var(--u)*10.4)}
 .lab-added .g.t{width:calc(var(--u)*96.6);height:calc(var(--u)*10.4)}
 .lab-keep .g{color:#fff}
 /* switching the open sheet into the checkout view */
-.phone.bag-swap .panel .inner > *{opacity:0!important;transform:translateY(calc(var(--u)*-8))!important;transition:opacity .18s var(--ease-out),transform .3s var(--ease-out)!important}
-.phone.bag-swap .panel .btns .btn{opacity:0!important;transition:opacity .18s var(--ease-out)!important}
+.phone.bag-swap .panel .inner > *{opacity:0!important;transform:translateY(calc(var(--u)*-6))!important;transition:opacity .28s var(--ease-fade),transform .4s var(--ease-move)!important}
+.phone.bag-swap .panel .btns .btn{opacity:0!important;transition:opacity .28s var(--ease-fade)!important}
 .phone.bag-enter .bag > *,.phone.bag-enter .bbtns .btn{opacity:0!important;transform:translateY(calc(var(--u)*14))!important;transition:none!important}
 .phone.bag-enter .bbtns .btn{transform:translateY(calc(var(--u)*22))!important}
 .panel,.pay{touch-action:none}
@@ -243,7 +250,7 @@ body{display:flex;align-items:center;justify-content:center}
 .lab-added:not(.hide) .check path{stroke-dashoffset:0}
 
 /* states */
-.phone.is-open .scrim{opacity:1;pointer-events:auto}
+.phone.is-open .scrim{opacity:1;pointer-events:auto;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity var(--dur-scrim) var(--ease-fade),-webkit-backdrop-filter 1.1s var(--ease-fade),backdrop-filter 1.1s var(--ease-fade)}
 .phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*271 + var(--sab));border-radius:calc(var(--u)*16) calc(var(--u)*16) 0 0;cursor:default}
 .phone.is-open .panel .lab-get{opacity:0;transition:opacity .14s var(--ease-out)}
 .panel .lab-co{opacity:0}
@@ -253,13 +260,13 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-open .panel .inner{pointer-events:auto}
 .phone.is-open .panel .inner > *{opacity:1;transform:none}
 .phone.is-open .panel .inner > .price{opacity:.5}
-.phone.is-open .panel .title{transition-delay:.07s}
-.phone.is-open .panel .chip{transition-delay:.09s}
-.phone.is-open .panel .price{transition-delay:.1s}
+.phone.is-open .panel .title{transition-delay:.16s}
+.phone.is-open .panel .chip{transition-delay:.2s}
+.phone.is-open .panel .price{transition-delay:.2s}
 .phone.is-open .btn{opacity:1;transform:none}
-.phone.is-open .btn.sec{transition-delay:.15s}
-.phone.is-open .btn.pri{transition-delay:.11s}
-.payscrim{left:-1px;right:-1px;top:0;bottom:-1px;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .45s var(--ease-out)}
+.phone.is-open .btn.sec{transition-delay:.3s}
+.phone.is-open .btn.pri{transition-delay:.24s}
+.payscrim{left:-1px;right:-1px;top:0;bottom:-1px;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .7s var(--ease-fade)}
 .phone.is-pay .payscrim{opacity:1;pointer-events:auto}
 .pay{left:calc(var(--u)*8);bottom:calc(var(--u)*8 + var(--sab));width:calc(var(--u)*386);height:calc(var(--u)*460);transform:translateY(calc(100% + var(--u)*30));transition:transform .56s var(--ease-sheet);will-change:transform;}
 .pay .x{position:absolute;right:calc(var(--u)*8);top:calc(var(--u)*6);width:calc(var(--u)*56);height:calc(var(--u)*56);cursor:pointer}
@@ -281,8 +288,8 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-paid .cue{opacity:0;transition-delay:0s}
 
 /* order placed */
-.order{inset:0;background:#0e0e0e;color:#fff;opacity:0;visibility:hidden;transition:opacity .45s var(--ease-out),visibility 0s linear .45s}
-.phone.is-placed .order{opacity:1;visibility:visible;transition:opacity .45s var(--ease-out),visibility 0s}
+.order{inset:0;background:#0e0e0e;color:#fff;opacity:0;visibility:hidden;transition:opacity .6s var(--ease-fade),visibility 0s linear .6s}
+.phone.is-placed .order{opacity:1;visibility:visible;transition:opacity .6s var(--ease-fade),visibility 0s}
 .order .g{color:#fff}
 .order .okeep .g{color:#000}
 .ocontent{position:absolute;left:calc(var(--u)*16);top:calc(var(--u)*97 + var(--hdr));width:calc(var(--u)*370);display:flex;flex-direction:column;gap:calc(var(--u)*4)}
@@ -308,7 +315,7 @@ body{display:flex;align-items:center;justify-content:center}
 .osum{padding:calc(var(--u)*16);display:flex;flex-direction:column;gap:calc(var(--u)*12)}
 .okeep{position:absolute;left:calc(var(--u)*16);bottom:calc(var(--u)*40 + var(--sab));width:calc(var(--u)*370);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);background:#fcfcfc;color:#000;display:grid;place-items:center;cursor:pointer}
 .okeep:active{transform:scale(.98)!important}
-.order .rise{opacity:0;transform:translateY(calc(var(--u)*14));transition:opacity .3s var(--ease-out),transform .45s var(--ease-out)}
+.order .rise{opacity:0;transform:translateY(calc(var(--u)*10));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .phone.is-placed .order .rise{opacity:1;transform:none;transition-delay:var(--d)}
 .phone.is-placed .scrim,.phone.is-placed .panel,.phone.is-placed .pay,.phone.is-placed .cue,.phone.is-placed .payscrim{pointer-events:none!important}
 .phone.is-placed .scrim,.phone.is-placed .panel,.phone.is-placed .pay,.phone.is-placed .cue{transition-delay:.5s;opacity:0}
@@ -537,7 +544,7 @@ body{display:flex;align-items:center;justify-content:center}
   function closeBagView(){
     panel.style.height = '';
     picking = null; methodsOpen = false;
-    setTimeout(() => { if (!phone.classList.contains('is-open')) phone.classList.remove('is-bagview'); }, 560);
+    setTimeout(() => { if (!phone.classList.contains('is-open')) phone.classList.remove('is-bagview'); }, 640);
   }
   function emptied(){
     inBag = false; lines = []; updateCart(); cart.classList.remove('one');
@@ -613,7 +620,7 @@ body{display:flex;align-items:center;justify-content:center}
       void panel.offsetHeight;                            // commit the hidden starting state
       phone.classList.remove('bag-enter', 'bag-swap');    // checkout parts build in on the usual delays
       sizeDrawers();
-    }, 190);
+    }, 270);
   }
 
   // ---------- swipe down to dismiss: the sheet and the Apple Pay sheet ----------
@@ -675,9 +682,9 @@ body{display:flex;align-items:center;justify-content:center}
       if (morph) {
         el.style.borderRadius = ''; el.style.backgroundColor = '';
         if (mover) {
-          const m = mover; m.style.transition = 'transform .56s cubic-bezier(0.32,0.72,0,1), opacity .3s var(--ease-out)';
+          const m = mover; m.style.transition = 'transform var(--dur-sheet) var(--ease-sheet), opacity .3s var(--ease-fade)';
           if (!closing) m.style.transform = '';
-          setTimeout(() => { m.style.transition = ''; m.style.transform = ''; }, closing ? 620 : 600);
+          setTimeout(() => { m.style.transition = ''; m.style.transform = ''; }, 680);
         }
         if (closing) { el.style.height = ''; haptic([6]); close(); }   // finishes the last stretch from wherever the finger left it
         else el.style.height = prevH;                                  // springs back to the open size
