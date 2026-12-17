@@ -28,6 +28,9 @@ html = r'''<!DOCTYPE html>
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
   --ink:#000; --paper:#fff; --sheet:#EFEFEF; --chip:#fff; --btn2:#FCFCFC;
   --sab: env(safe-area-inset-bottom, 0px);
+  --barh: calc(var(--u)*101 + var(--sab));
+  --stop: calc(var(--u)*188);
+  --hdr: 0px;
 }
 @media (min-aspect-ratio: 402/874) and (min-width: 521px){ :root{ --u: calc(100dvh / 874); } }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -35,17 +38,24 @@ html,body{height:100%;background:#111;overflow:hidden;overscroll-behavior:none;t
 body{display:flex;align-items:center;justify-content:center}
 .phone{position:relative;isolation:isolate;width:calc(var(--u)*402);height:100dvh;max-height:calc(var(--u)*874 + var(--sab));background:var(--paper);overflow:hidden}
 @media (min-aspect-ratio: 402/874) and (min-width: 521px){ .phone{height:calc(var(--u)*874)} }
-@media (max-width: 520px){ html,body{background:#fff} .phone{width:100vw;height:100dvh;max-height:none} }
+@media (max-width: 520px){
+  /* real phone browser: no fake status bar, 48 tall bar, image area fills what is left */
+  :root{ --barh: calc(var(--u)*48 + var(--sab)); --stop: calc(var(--u)*156); --hdr: calc(var(--u)*-32); }
+  html{background:linear-gradient(#fff 0 50%, #000 50% 100%)}
+  body{background:transparent}
+  .phone{width:100vw;height:100dvh;max-height:none}
+  .phone .panel .lab-get{top:calc(var(--u)*18.8)}
+}
 .u{position:absolute}
 .g{display:block;color:var(--ink);overflow:visible}
 
 
 /* chrome */
-.back{left:calc(var(--u)*16);top:calc(var(--u)*48);width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:50%;background:rgba(0,0,0,.03);display:grid;place-items:center;transition:opacity .4s var(--ease-out)}
+.back{left:calc(var(--u)*16);top:calc(var(--u)*48 + var(--hdr));width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:50%;background:rgba(0,0,0,.03);display:grid;place-items:center;transition:opacity .4s var(--ease-out)}
 .back .g{width:calc(var(--u)*6.4);height:calc(var(--u)*10.4);margin-left:calc(var(--u)*-1)}
-.heart{left:calc(var(--u)*330);top:calc(var(--u)*58);width:calc(var(--u)*18);height:calc(var(--u)*15);display:grid;place-items:center}
+.heart{left:calc(var(--u)*330);top:calc(var(--u)*58 + var(--hdr));width:calc(var(--u)*18);height:calc(var(--u)*15);display:grid;place-items:center}
 .heart .g{width:100%;height:100%}
-.cart{left:calc(var(--u)*368);top:calc(var(--u)*58);width:calc(var(--u)*18);height:calc(var(--u)*15)}
+.cart{left:calc(var(--u)*368);top:calc(var(--u)*58 + var(--hdr));width:calc(var(--u)*18);height:calc(var(--u)*15)}
 .cart .shell{position:absolute;left:calc(var(--u)*-1.2);top:calc(var(--u)*1.8);width:calc(var(--u)*20.4);height:calc(var(--u)*14.4)}
 .cart .shell .g,.heart .g{width:100%;height:100%}
 .cart .count{position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*9.7);display:grid;place-items:center;transform-origin:50% 60%}
@@ -57,16 +67,16 @@ body{display:flex;align-items:center;justify-content:center}
 @keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.35)}100%{transform:scale(1)}}
 
 /* product */
-.title{left:calc(var(--u)*16);top:calc(var(--u)*109);width:calc(var(--u)*153.5);height:calc(var(--u)*23.4)}
+.title{left:calc(var(--u)*16);top:calc(var(--u)*109 + var(--hdr));width:calc(var(--u)*153.5);height:calc(var(--u)*23.4)}
 .title .g,.price .g{width:100%;height:100%}
-.price{left:calc(var(--u)*16);top:calc(var(--u)*150);width:calc(var(--u)*31.7);height:calc(var(--u)*13.2);opacity:.5}
-.stage{left:-1px;top:calc(var(--u)*188);width:calc(100% + 2px);height:calc(var(--u)*585 + 4px);overflow:hidden;background:#fff;touch-action:none;cursor:grab}
+.price{left:calc(var(--u)*16);top:calc(var(--u)*150 + var(--hdr));width:calc(var(--u)*31.7);height:calc(var(--u)*13.2);opacity:.5}
+.stage{left:-1px;top:var(--stop);width:calc(100% + 2px);height:calc(100% - var(--stop) - var(--barh) + 4px);overflow:hidden;background:#fff;touch-action:none;cursor:grab}
 .stage:active{cursor:grabbing}
 .slide{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;will-change:transform;backface-visibility:hidden}
 .par{position:absolute;top:0;bottom:0;left:-36%;right:-36%;will-change:transform}
 .boot{position:absolute;inset:0}
 .boot video,.boot canvas{position:absolute;left:calc(var(--u)*(-6.0 + 402*0.36));top:calc(var(--u)*-28.9);width:calc(var(--u)*421.5);height:calc(var(--u)*562.0);display:block;object-fit:cover;pointer-events:none;background:#fff}
-.shot{position:absolute;left:50%;top:0;width:calc(100% / 1.72 + 1px);height:100%;margin-left:calc(-100% / 3.44 - .5px);object-fit:cover;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.shot{position:absolute;left:50%;top:auto;bottom:0;width:calc(100% / 1.72 + 1px);height:min(100%, calc(var(--u)*502.95 + 4px));object-position:50% 50%;margin-left:calc(-100% / 3.44 - .5px);object-fit:cover;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
 .ph{position:absolute;inset:0;display:grid;place-items:center}
 .ph i{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 46%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%)}
 .ph span{position:relative;font:500 calc(var(--u)*11)/1 ui-monospace, "SF Mono", Menlo, monospace;letter-spacing:.14em;color:rgba(0,0,0,.35);text-transform:uppercase}
@@ -80,6 +90,7 @@ body{display:flex;align-items:center;justify-content:center}
 .dots.photo i.on{background:#fff}
 /* infinite pagination: three live dots driven by swipe position */
 .dots{left:calc(var(--u)*179);width:calc(var(--u)*44);display:block!important;padding:0!important}
+.dots{top:auto!important;bottom:calc(var(--barh) + var(--u)*36)}
 .dots i{position:absolute;left:0;top:calc(50% - var(--u)*3);width:calc(var(--u)*6);height:calc(var(--u)*6);border-radius:50%;transition:none!important;will-change:transform,opacity;transform-origin:50% 50%}
 
 
@@ -130,7 +141,7 @@ body{display:flex;align-items:center;justify-content:center}
 .scrim{inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .5s var(--ease-out)}
 
 /* panel: the Get it now bar that becomes the sheet */
-.panel{left:-1px;bottom:0;width:calc(100% + 2px);height:calc(var(--u)*101 + var(--sab));background:#000;border-radius:0;overflow:hidden;transition:height .56s var(--ease-sheet),background-color .4s var(--ease-out),border-radius .4s var(--ease-out),transform .5s var(--ease-out),filter .5s var(--ease-out),opacity .5s var(--ease-out);will-change:height,transform;cursor:pointer}
+.panel{left:-1px;bottom:0;width:calc(100% + 2px);height:var(--barh);background:#000;border-radius:0;overflow:hidden;transition:height .56s var(--ease-sheet),background-color .4s var(--ease-out),border-radius .4s var(--ease-out),transform .5s var(--ease-out),filter .5s var(--ease-out),opacity .5s var(--ease-out);will-change:height,transform;cursor:pointer}
 .panel .lab-get{position:absolute;left:0;right:0;top:calc(var(--u)*45);display:flex;justify-content:center;transition:opacity .22s var(--ease-out),transform .3s var(--ease-out)}
 .panel .lab-get .g{color:#fff;width:calc(var(--u)*80.4);height:calc(var(--u)*10.4)}
 .panel .inner{position:absolute;inset:0;pointer-events:none}
@@ -223,7 +234,7 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-placed .order{opacity:1;visibility:visible;transition:opacity .45s var(--ease-out),visibility 0s}
 .order .g{color:#fff}
 .order .okeep .g{color:#000}
-.ocontent{position:absolute;left:calc(var(--u)*16);top:calc(var(--u)*97);width:calc(var(--u)*370);display:flex;flex-direction:column;gap:calc(var(--u)*4)}
+.ocontent{position:absolute;left:calc(var(--u)*16);top:calc(var(--u)*97 + var(--hdr));width:calc(var(--u)*370);display:flex;flex-direction:column;gap:calc(var(--u)*4)}
 .ocard{background:rgba(255,255,255,.05);border-radius:calc(var(--u)*8)}
 .ohead{padding:calc(var(--u)*16);display:flex;flex-direction:column;gap:calc(var(--u)*16)}
 .oring{width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:50%;background:#fff;display:grid;place-items:center;transform:scale(.5);opacity:0;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .2s var(--ease-out)}
@@ -605,6 +616,21 @@ body{display:flex;align-items:center;justify-content:center}
   }
   const TITLE = document.querySelector('.panel .inner .title').innerHTML;
   $('keep2').innerHTML = T('Keep shopping', 'A');
+
+  // ---------- boot video: Figma composition (26 above the boot, 43 below, 60 for the dots) at any stage height ----------
+  function layoutBoot(){
+    const v = $('loop'); if (!v) return;
+    const u = phone.getBoundingClientRect().width / 402;
+    const R = ($('stage').getBoundingClientRect().height - 4) / u - 60;   // room between stage top and the dots
+    const s = Math.min(1, R / (456 + 69));                           // shrink only when the boot and its gaps no longer fit
+    const top = (R - 456 * s) * 26 / 69;                             // spare space split 26 : 43, as in the frame
+    v.style.top = ((top - 54.9 * s) * u).toFixed(2) + 'px';
+    v.style.transformOrigin = '50% 0';
+    v.style.transform = s < 1 ? 'scale(' + s.toFixed(4) + ')' : '';
+  }
+  layoutBoot();
+  addEventListener('resize', layoutBoot);
+  if (window.visualViewport) visualViewport.addEventListener('resize', layoutBoot);
 
   // non-Apple Pay methods hand off to a full checkout; in the prototype they complete the order
   function checkoutWith(method){
