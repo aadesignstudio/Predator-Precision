@@ -342,6 +342,7 @@ body{display:flex;align-items:center;justify-content:center}
 
   <!-- scrim + morphing panel -->
   <div class="u scrim" id="scrim"></div>
+  <div id="barprobe" style="position:absolute;left:0;bottom:0;width:0;height:var(--barh);visibility:hidden;pointer-events:none"></div>
   <div class="u panel" id="panel">
     <div class="lab-get lab-gin" id="get">__GET__</div>
     <div class="lab-get lab-co">__CHECKOUT__</div>
@@ -617,8 +618,11 @@ body{display:flex;align-items:center;justify-content:center}
 
   // ---------- swipe down to dismiss: the sheet and the Apple Pay sheet ----------
   let dragJustEnded = false;
-  function dismissible(el, scrim, canDrag, close){
+  function dismissible(el, scrim, canDrag, close, morph){
+    // morph: the sheet shrinks into the bar under the finger (bottom stays anchored) instead of sliding away
     let id = null, y0 = 0, x0 = 0, dragging = false, off = 0, samples = [], H = 1, swallow = false;
+    let barH = 0, prevH = '', mover = null;
+    const u = () => phone.getBoundingClientRect().width / 402;
     el.addEventListener('pointerdown', (e) => {
       if (!canDrag(e) || id !== null) return;
       id = e.pointerId; y0 = e.clientY; x0 = e.clientX; dragging = false; off = 0; samples = [[e.timeStamp, 0]];
@@ -631,12 +635,31 @@ body{display:flex;align-items:center;justify-content:center}
         if (dy > 8 && dy > Math.abs(dx)) {
           dragging = true; try { el.setPointerCapture(id); } catch (_) {}
           el.style.transition = 'none'; if (scrim) scrim.style.transition = 'none';
+          if (morph) {
+            barH = $('barprobe').getBoundingClientRect().height; prevH = el.style.height;
+            mover = phone.classList.contains('is-bagview') ? $('bag') : null;   // the cart's content is bottom-anchored, so carry it
+            if (mover) mover.style.transition = 'none';
+          }
+          y0 = e.clientY;
         } else if (Math.abs(dy) > 8 || Math.abs(dx) > 8) { id = null; return; }
         else return;
       }
-      off = dy > 0 ? dy : dy * 0.18;                          // resists being pulled up
-      el.style.transform = 'translate3d(0,' + off.toFixed(1) + 'px,0)';
-      if (scrim) scrim.style.opacity = String(Math.max(0, 1 - Math.max(0, off) / H));
+      const d = e.clientY - y0;
+      if (morph) {
+        const range = Math.max(1, H - barH);
+        off = Math.max(-H * 0.04, Math.min(range, d > 0 ? d : d * 0.18));
+        const h = H - off, p = Math.max(0, off) / range;          // p: 0 open, 1 bar
+        el.style.height = h.toFixed(1) + 'px';
+        el.style.borderRadius = (16 * u() * (1 - p)).toFixed(2) + 'px ' + (16 * u() * (1 - p)).toFixed(2) + 'px 0 0';
+        const c = Math.round(15 * (1 - p));                          // #0f0f0f open, #000 bar
+        el.style.backgroundColor = 'rgb(' + c + ',' + c + ',' + c + ')';
+        if (mover) mover.style.transform = 'translate3d(0,' + Math.max(0, off).toFixed(1) + 'px,0)';
+        if (scrim) scrim.style.opacity = String(1 - p);
+      } else {
+        off = d > 0 ? d : d * 0.18;                          // resists being pulled up
+        el.style.transform = 'translate3d(0,' + off.toFixed(1) + 'px,0)';
+        if (scrim) scrim.style.opacity = String(Math.max(0, 1 - Math.max(0, off) / H));
+      }
       samples.push([e.timeStamp, off]); if (samples.length > 6) samples.shift();
     });
     function end(e){
@@ -646,15 +669,28 @@ body{display:flex;align-items:center;justify-content:center}
       dragging = false; swallow = true; dragJustEnded = true; setTimeout(() => { swallow = false; dragJustEnded = false; }, 350);
       const a = samples[0], b = samples[samples.length - 1];
       const v = (b[1] - a[1]) / Math.max(1, b[0] - a[0]);   // px per ms, positive is downward
+      const travel = morph ? Math.max(1, H - barH) : H;
+      const closing = off > travel * 0.25 || (v > 0.55 && off > 12);
       el.style.transition = ''; if (scrim) { scrim.style.transition = ''; scrim.style.opacity = ''; }
-      el.style.transform = '';
-      if (off > H * 0.25 || (v > 0.55 && off > 12)) { haptic([6]); close(); }
+      if (morph) {
+        el.style.borderRadius = ''; el.style.backgroundColor = '';
+        if (mover) {
+          const m = mover; m.style.transition = 'transform .56s cubic-bezier(0.32,0.72,0,1), opacity .3s var(--ease-out)';
+          if (!closing) m.style.transform = '';
+          setTimeout(() => { m.style.transition = ''; m.style.transform = ''; }, closing ? 620 : 600);
+        }
+        if (closing) { el.style.height = ''; haptic([6]); close(); }   // finishes the last stretch from wherever the finger left it
+        else el.style.height = prevH;                                  // springs back to the open size
+      } else {
+        el.style.transform = '';
+        if (closing) { haptic([6]); close(); }
+      }
     }
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
     el.addEventListener('click', (e) => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
-  dismissible(panel, $('scrim'), () => state === 'sheet' && phone.classList.contains('is-open'), closeSheet);
+  dismissible(panel, $('scrim'), () => state === 'sheet' && phone.classList.contains('is-open'), closeSheet, true);
   // pull down on the card list while it's at the top: the sheet follows the finger and dismisses (iOS behaviour)
   (function(){
     const sc = $('apscroll'), sheet = $('pay'), scrim = $('payscrim');
