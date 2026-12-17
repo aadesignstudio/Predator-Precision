@@ -44,6 +44,9 @@ body{display:flex;align-items:center;justify-content:center}
   html,body{background:#fff}
   .phone{width:100vw;height:100dvh;max-height:none}
   .phone .panel .lab-get{top:calc(var(--u)*18.8)}
+  /* Safari 26 tints its toolbar from the topmost fixed element at the bottom edge (its own background-color).
+     The prototype fills the screen on phones, so fixing these changes nothing visually. */
+  .phone .panel,.phone .order,.phone .payscrim{position:fixed}
   /* 16 under the buttons on phones; the 40 in Figma was home-indicator clearance */
   html .phone.is-open .panel{height:calc(var(--u)*247 + var(--sab))}
   html .phone.is-open.is-sizing .panel{height:calc(var(--u)*475 + var(--sab))}
@@ -142,12 +145,6 @@ body{display:flex;align-items:center;justify-content:center}
 .pay .amt{position:absolute;left:calc(var(--u)*18);top:calc(var(--u)*332);font-family:ui-rounded,"SF Pro Rounded","SF Compact Rounded",-apple-system,system-ui,sans-serif;font-weight:500;font-size:calc(var(--u)*30);line-height:calc(var(--u)*36);letter-spacing:calc(var(--u)*0.73);color:#333;mix-blend-mode:multiply;font-variant-numeric:tabular-nums}
 
 
-/* Safari 26 colours its status bar and toolbar from a fixed element touching each edge (its own background-color, not its children's).
-   These sit behind the prototype, so they set the bar colours without ever being seen. */
-.edge{position:fixed;left:0;right:0;height:6px;z-index:-1;pointer-events:none}
-.edge.top{top:0;background:#fff}
-.edge.top.dark{background:#0e0e0e}
-.edge.bottom{bottom:0;background:#000}
 /* scrim */
 .scrim{inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .5s var(--ease-out)}
 
@@ -276,7 +273,6 @@ body{display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
-<div class="edge top" id="edgeTop"></div><div class="edge bottom"></div>
 <div class="phone" id="phone">
 
   <!-- product -->
@@ -643,20 +639,6 @@ body{display:flex;align-items:center;justify-content:center}
   layoutBoot();
   addEventListener('resize', layoutBoot);
   if (window.visualViewport) visualViewport.addEventListener('resize', layoutBoot);
-
-  // keep Safari's status bar matched to the screen: white on the product page, dark on the order screen
-  (function(){
-    let dark = false;
-    const sync = () => {
-      const want = phone.classList.contains('is-placed');
-      if (want === dark) return;
-      dark = want;
-      const old = $('edgeTop'), next = old.cloneNode();       // a new element makes Safari re-sample
-      next.classList.toggle('dark', dark);
-      old.replaceWith(next);
-    };
-    new MutationObserver(sync).observe(phone, { attributes: true, attributeFilter: ['class'] });
-  })();
 
   // non-Apple Pay methods hand off to a full checkout; in the prototype they complete the order
   function checkoutWith(method){
