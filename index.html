@@ -32,7 +32,7 @@ body{display:flex;align-items:center;justify-content:center}
   :root{ --barh: calc(var(--u)*58.4 + var(--sab)); --stop: calc(var(--u)*156); --hdr: calc(var(--u)*-32); --dotgap: calc(var(--u)*24); }
   html,body{background:#fff}
   .phone{width:100vw;height:100dvh;max-height:none}
-  .phone .panel .lab-get{top:calc(var(--u)*24)}
+  .phone .panel .lab-get{top:auto;bottom:calc(var(--u)*24 + var(--sab))}
   /* Safari 26 tints its toolbar from the topmost fixed element at the bottom edge (its own background-color).
      The prototype fills the screen on phones, so fixing these changes nothing visually. */
   .phone .panel,.phone .order,.phone .payscrim{position:fixed}
@@ -49,12 +49,12 @@ body{display:flex;align-items:center;justify-content:center}
 /* chrome */
 .back{left:calc(var(--u)*16);top:calc(var(--u)*48 + var(--hdr));width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:50%;background:rgba(0,0,0,.03);display:grid;place-items:center;transition:opacity .4s var(--ease-out)}
 .back .g{width:calc(var(--u)*6.4);height:calc(var(--u)*10.4);margin-left:calc(var(--u)*-1)}
-.heart{left:calc(var(--u)*330);top:calc(var(--u)*58 + var(--hdr));width:calc(var(--u)*18);height:calc(var(--u)*15);display:grid;place-items:center}
+.heart{left:calc(var(--u)*330);top:calc(var(--u)*59 + var(--hdr));width:calc(var(--u)*18);height:calc(var(--u)*15);display:grid;place-items:center}
 .heart .g{width:100%;height:100%}
 .cart{left:calc(var(--u)*368);top:calc(var(--u)*58 + var(--hdr));width:calc(var(--u)*18);height:calc(var(--u)*15)}
-.cart .shell{position:absolute;left:calc(var(--u)*-1.2);top:calc(var(--u)*1.8);width:calc(var(--u)*20.4);height:calc(var(--u)*14.4)}
+.cart .shell{position:absolute;left:0;top:0;width:calc(var(--u)*18);height:calc(var(--u)*15)}
 .cart .shell .g,.heart .g{width:100%;height:100%}
-.cart .count{position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*9.7);display:grid;place-items:center;transform-origin:50% 60%}
+.cart .count{position:absolute;left:0;top:0;translate:0 calc(var(--u)*1.65);width:100%;height:calc(var(--u)*9.7);display:grid;place-items:center;transform-origin:50% 60%}
 .cart .count .g{width:calc(var(--u)*6.84);height:calc(var(--u)*9.7);position:absolute;left:50%;top:0;transform:translateX(-50%);transition:opacity .22s var(--ease-out), transform .36s var(--ease-out)}
 .cart .count .n1{opacity:0;transform:translate(-50%,40%)}
 .cart.one .count .n0{opacity:0;transform:translate(-50%,-40%)}
@@ -139,7 +139,8 @@ body{display:flex;align-items:center;justify-content:center}
 
 /* panel: the Get it now bar that becomes the sheet */
 .panel{left:-1px;bottom:0;width:calc(100% + 2px);height:var(--barh);background:#000;border-radius:0;overflow:hidden;transition:height .56s var(--ease-sheet),background-color .4s var(--ease-out),border-radius .4s var(--ease-out),transform .5s var(--ease-out),filter .5s var(--ease-out),opacity .5s var(--ease-out);will-change:height,transform;cursor:pointer}
-.panel .lab-get{position:absolute;left:0;right:0;top:calc(var(--u)*45);display:flex;justify-content:center;transition:opacity .22s var(--ease-out),transform .3s var(--ease-out)}
+/* the label is pinned to the bottom of the bar, where it rests, so the collapsing sheet never carries it: it only fades */
+.panel .lab-get{position:absolute;left:0;right:0;bottom:calc(var(--u)*45.6 + var(--sab));display:flex;justify-content:center;transition:opacity .3s var(--ease-out) .24s}
 .panel .lab-get .g{color:#fff;width:calc(var(--u)*80.4);height:calc(var(--u)*10.4)}
 .panel .inner{position:absolute;inset:0;pointer-events:none}
 .panel .inner > *{opacity:0;transform:translateY(calc(var(--u)*14));transition:opacity .3s var(--ease-out),transform .45s var(--ease-out)}
@@ -189,7 +190,7 @@ body{display:flex;align-items:center;justify-content:center}
 /* states */
 .phone.is-open .scrim{opacity:1;pointer-events:auto}
 .phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*271 + var(--sab));border-radius:calc(var(--u)*16) calc(var(--u)*16) 0 0;cursor:default}
-.phone.is-open .panel .lab-get{opacity:0;transform:translateY(calc(var(--u)*-10))}
+.phone.is-open .panel .lab-get{opacity:0;transition:opacity .14s var(--ease-out)}
 .panel .lab-co{opacity:0}
 .panel .lab-co .g{width:calc(var(--u)*64);height:calc(var(--u)*10)}
 .phone.has-bag .panel .lab-gin{opacity:0}
@@ -266,8 +267,8 @@ body{display:flex;align-items:center;justify-content:center}
 
   <!-- product -->
   <div class="u back" id="back"><svg class="g " viewBox="18.800 445.007 6.400 10.400" width="6.40" height="10.40"  aria-hidden="true"><path fill="none" d="M24 454.207L20 450.207L24 446.207" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></svg></div>
-  <div class="u heart"><svg class="g " viewBox="18.800 407.785 18.652 15.620" width="18.65" height="15.62"  aria-hidden="true"><path fill="none" d="M28.126 422.205L21.026 415.305C19.426 413.705 19.726 410.705 21.726 409.505C23.426 408.505 25.526 409.005 26.726 410.505L28.126 412.205L29.526 410.505C30.726 409.005 32.826 408.505 34.526 409.505C36.526 410.705 36.826 413.705 35.226 415.305L28.126 422.205Z" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/></svg></div>
-  <div class="u cart" id="cart"><div class="shell"><svg class="g " viewBox="18.800 305.585 20.400 14.400" width="20.40" height="14.40"  aria-hidden="true"><path fill="none" d="M38 306.785L35.7673 317.204C35.5697 318.126 34.7548 318.785 33.8117 318.785H24.1883C23.2452 318.785 22.4303 318.126 22.2327 317.204L20 306.785" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/></svg></div><div class="count"><svg class="g n0" viewBox="19.700 342.485 6.840 9.700" width="6.84" height="9.70"  aria-hidden="true"><path d="M25.2 349.844V345.957L21.092 350.169C21.248 350.62 21.6597 350.845 22.327 350.845H23.913C24.2857 350.845 24.5933 350.763 24.836 350.598C25.0787 350.433 25.2 350.182 25.2 349.844ZM21.04 348.7L25.148 344.501C25.0787 344.293 24.9573 344.128 24.784 344.007C24.6107 343.886 24.4157 343.825 24.199 343.825H22.041C21.7637 343.825 21.5253 343.925 21.326 344.124C21.1353 344.315 21.04 344.544 21.04 344.813V348.7ZM26.24 344.813V349.844C26.24 350.407 26.0407 350.888 25.642 351.287C25.2433 351.686 24.7623 351.885 24.199 351.885H22.041C21.4777 351.885 20.9967 351.686 20.598 351.287C20.1993 350.888 20 350.407 20 349.844V344.813C20 344.25 20.1993 343.773 20.598 343.383C20.9967 342.984 21.4777 342.785 22.041 342.785H24.199C24.7623 342.785 25.2433 342.984 25.642 343.383C26.0407 343.773 26.24 344.25 26.24 344.813Z" fill="currentColor"/></svg><svg class="g n1" viewBox="19.700 375.587 6.840 9.700" width="6.84" height="9.70"  aria-hidden="true"><path d="M20 384.467C20 384.328 20.052 384.207 20.156 384.103C20.26 383.999 20.3813 383.947 20.52 383.947H22.6V376.927H20.52C20.3727 376.927 20.247 376.879 20.143 376.784C20.0477 376.68 20 376.554 20 376.407C20 376.268 20.052 376.147 20.156 376.043C20.26 375.939 20.3813 375.887 20.52 375.887H23.12C23.2587 375.887 23.38 375.939 23.484 376.043C23.588 376.147 23.64 376.268 23.64 376.407V383.947H25.72C25.8673 383.947 25.9887 383.999 26.084 384.103C26.188 384.198 26.24 384.319 26.24 384.467C26.24 384.614 26.188 384.74 26.084 384.844C25.9887 384.939 25.8673 384.987 25.72 384.987H20.52C20.3727 384.987 20.247 384.939 20.143 384.844C20.0477 384.74 20 384.614 20 384.467Z" fill="currentColor"/></svg></div></div>
+  <div class="u heart"><svg class="g" viewBox="0 0 18 15" fill="none" overflow="visible"><path transform="translate(0.874 0.88)" d="M 8.125975608825684 13.220259666442871 L 1.0259751081466675 6.320259094238281 C -0.5740249156951904 4.720259070396423 -0.27402496337890625 1.720259189605713 1.7259750366210938 0.5202591419219971 C 3.4259750843048096 -0.47974085807800293 5.525974988937378 0.02025926113128662 6.725975036621094 1.5202592611312866 L 8.125975608825684 3.220259189605713 L 9.525975227355957 1.5202592611312866 C 10.725975275039673 0.02025926113128662 12.825975179672241 -0.47974085807800293 14.525975227355957 0.5202591419219971 C 16.525975227355957 1.720259189605713 16.825976014137268 4.720259070396423 15.22597599029541 6.320259094238281 L 8.125975608825684 13.220259666442871 Z" stroke="currentColor" stroke-width="1.5"/></svg></div>
+  <div class="u cart" id="cart"><div class="shell"><svg class="g" viewBox="0 0 18 15" fill="none" overflow="visible"><path d="M0 3 L2.5714 15 L15.4286 15 L18 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="count"><svg class="g n0" viewBox="19.700 342.485 6.840 9.700" width="6.84" height="9.70"  aria-hidden="true"><path d="M25.2 349.844V345.957L21.092 350.169C21.248 350.62 21.6597 350.845 22.327 350.845H23.913C24.2857 350.845 24.5933 350.763 24.836 350.598C25.0787 350.433 25.2 350.182 25.2 349.844ZM21.04 348.7L25.148 344.501C25.0787 344.293 24.9573 344.128 24.784 344.007C24.6107 343.886 24.4157 343.825 24.199 343.825H22.041C21.7637 343.825 21.5253 343.925 21.326 344.124C21.1353 344.315 21.04 344.544 21.04 344.813V348.7ZM26.24 344.813V349.844C26.24 350.407 26.0407 350.888 25.642 351.287C25.2433 351.686 24.7623 351.885 24.199 351.885H22.041C21.4777 351.885 20.9967 351.686 20.598 351.287C20.1993 350.888 20 350.407 20 349.844V344.813C20 344.25 20.1993 343.773 20.598 343.383C20.9967 342.984 21.4777 342.785 22.041 342.785H24.199C24.7623 342.785 25.2433 342.984 25.642 343.383C26.0407 343.773 26.24 344.25 26.24 344.813Z" fill="currentColor"/></svg><svg class="g n1" viewBox="19.700 375.587 6.840 9.700" width="6.84" height="9.70"  aria-hidden="true"><path d="M20 384.467C20 384.328 20.052 384.207 20.156 384.103C20.26 383.999 20.3813 383.947 20.52 383.947H22.6V376.927H20.52C20.3727 376.927 20.247 376.879 20.143 376.784C20.0477 376.68 20 376.554 20 376.407C20 376.268 20.052 376.147 20.156 376.043C20.26 375.939 20.3813 375.887 20.52 375.887H23.12C23.2587 375.887 23.38 375.939 23.484 376.043C23.588 376.147 23.64 376.268 23.64 376.407V383.947H25.72C25.8673 383.947 25.9887 383.999 26.084 384.103C26.188 384.198 26.24 384.319 26.24 384.467C26.24 384.614 26.188 384.74 26.084 384.844C25.9887 384.939 25.8673 384.987 25.72 384.987H20.52C20.3727 384.987 20.247 384.939 20.143 384.844C20.0477 384.74 20 384.614 20 384.467Z" fill="currentColor"/></svg></div></div>
   <div class="u title"><svg class="g " viewBox="19.700 19.700 153.500 23.406" width="153.50" height="23.41"  aria-hidden="true"><g>
 <path d="M20.7 20H24.27C24.9513 20 25.53 20.238 26.006 20.714C26.482 21.19 26.72 21.7687 26.72 22.45V23.15C26.72 23.8313 26.482 24.41 26.006 24.886C25.53 25.362 24.9513 25.6 24.27 25.6H21.4V29.1C21.4 29.296 21.33 29.464 21.19 29.604C21.0593 29.7347 20.896 29.8 20.7 29.8C20.504 29.8 20.336 29.7347 20.196 29.604C20.0653 29.464 20 29.296 20 29.1V20.7C20 20.504 20.0653 20.3407 20.196 20.21C20.336 20.07 20.504 20 20.7 20ZM25.32 23.15V22.45C25.32 22.1607 25.2173 21.9133 25.012 21.708C24.8067 21.5027 24.5593 21.4 24.27 21.4H21.4V24.2H24.27C24.5593 24.2 24.8067 24.0973 25.012 23.892C25.2173 23.6867 25.32 23.4393 25.32 23.15Z" fill="currentColor"/>
 <path d="M29.5211 25.6V29.1C29.5211 29.296 29.4511 29.464 29.3111 29.604C29.1804 29.7347 29.0171 29.8 28.8211 29.8C28.6251 29.8 28.4571 29.7347 28.3171 29.604C28.1864 29.464 28.1211 29.296 28.1211 29.1V20.7C28.1211 20.504 28.1864 20.3407 28.3171 20.21C28.4571 20.07 28.6251 20 28.8211 20H32.3911C33.0724 20 33.6511 20.238 34.1271 20.714C34.6031 21.19 34.8411 21.7687 34.8411 22.45V23.15C34.8411 23.8313 34.6031 24.41 34.1271 24.886C33.6511 25.362 33.0724 25.6 32.3911 25.6H31.4951L34.6031 28.596C34.7431 28.736 34.8131 28.8993 34.8131 29.086C34.8224 29.2727 34.7524 29.4313 34.6031 29.562C34.4818 29.7113 34.3278 29.7907 34.1411 29.8C33.9544 29.8093 33.7864 29.7393 33.6371 29.59L29.5211 25.6ZM33.4411 23.15V22.45C33.4411 22.1607 33.3384 21.9133 33.1331 21.708C32.9278 21.5027 32.6804 21.4 32.3911 21.4H29.5211V24.2H32.3911C32.6804 24.2 32.9278 24.0973 33.1331 23.892C33.3384 23.6867 33.4411 23.4393 33.4411 23.15Z" fill="currentColor"/>
@@ -309,7 +310,7 @@ body{display:flex;align-items:center;justify-content:center}
   <div class="u stage" id="stage">
     <div class="slide"><div class="par"><div class="boot" id="boot"><video id="loop" poster="poster.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-label="Predator Precision David Beckham"><source src="boot-loop-hevc.mp4" type='video/mp4; codecs="hvc1"'><source src="boot-loop-h264.mp4" type="video/mp4"></video></div></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g01.webp" alt="Shoebox engraved with England vs Greece, Manchester, 06.10.2001" decoding="async" draggable="false"></div></div>
-    <div class="slide"><div class="par"><img class="shot" src="g02.webp" alt="Predator Precision x-ray, top view" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" data-fy="0.488" data-ty="0.45" src="g02.webp" alt="Predator Precision x-ray, top view" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g03.webp" alt="Predator Precision in low light" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g04.webp" alt="David Beckham mid-strike" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g05.webp" alt="Predator Precision soleplate" decoding="async" draggable="false"></div></div>
@@ -528,8 +529,8 @@ body{display:flex;align-items:center;justify-content:center}
 
   <!-- order placed -->
   <div class="u order" id="order">
-    <div class="u heart"><svg class="g " viewBox="18.800 407.785 18.652 15.620" width="18.65" height="15.62"  aria-hidden="true"><path fill="none" d="M28.126 422.205L21.026 415.305C19.426 413.705 19.726 410.705 21.726 409.505C23.426 408.505 25.526 409.005 26.726 410.505L28.126 412.205L29.526 410.505C30.726 409.005 32.826 408.505 34.526 409.505C36.526 410.705 36.826 413.705 35.226 415.305L28.126 422.205Z" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/></svg></div>
-    <div class="u cart"><div class="shell"><svg class="g " viewBox="18.800 305.585 20.400 14.400" width="20.40" height="14.40"  aria-hidden="true"><path fill="none" d="M38 306.785L35.7673 317.204C35.5697 318.126 34.7548 318.785 33.8117 318.785H24.1883C23.2452 318.785 22.4303 318.126 22.2327 317.204L20 306.785" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/></svg></div><div class="count"><svg class="g n0" viewBox="19.700 342.485 6.840 9.700" width="6.84" height="9.70"  aria-hidden="true"><path d="M25.2 349.844V345.957L21.092 350.169C21.248 350.62 21.6597 350.845 22.327 350.845H23.913C24.2857 350.845 24.5933 350.763 24.836 350.598C25.0787 350.433 25.2 350.182 25.2 349.844ZM21.04 348.7L25.148 344.501C25.0787 344.293 24.9573 344.128 24.784 344.007C24.6107 343.886 24.4157 343.825 24.199 343.825H22.041C21.7637 343.825 21.5253 343.925 21.326 344.124C21.1353 344.315 21.04 344.544 21.04 344.813V348.7ZM26.24 344.813V349.844C26.24 350.407 26.0407 350.888 25.642 351.287C25.2433 351.686 24.7623 351.885 24.199 351.885H22.041C21.4777 351.885 20.9967 351.686 20.598 351.287C20.1993 350.888 20 350.407 20 349.844V344.813C20 344.25 20.1993 343.773 20.598 343.383C20.9967 342.984 21.4777 342.785 22.041 342.785H24.199C24.7623 342.785 25.2433 342.984 25.642 343.383C26.0407 343.773 26.24 344.25 26.24 344.813Z" fill="currentColor"/></svg></div></div>
+    <div class="u heart"><svg class="g" viewBox="0 0 18 15" fill="none" overflow="visible"><path transform="translate(0.874 0.88)" d="M 8.125975608825684 13.220259666442871 L 1.0259751081466675 6.320259094238281 C -0.5740249156951904 4.720259070396423 -0.27402496337890625 1.720259189605713 1.7259750366210938 0.5202591419219971 C 3.4259750843048096 -0.47974085807800293 5.525974988937378 0.02025926113128662 6.725975036621094 1.5202592611312866 L 8.125975608825684 3.220259189605713 L 9.525975227355957 1.5202592611312866 C 10.725975275039673 0.02025926113128662 12.825975179672241 -0.47974085807800293 14.525975227355957 0.5202591419219971 C 16.525975227355957 1.720259189605713 16.825976014137268 4.720259070396423 15.22597599029541 6.320259094238281 L 8.125975608825684 13.220259666442871 Z" stroke="currentColor" stroke-width="1.5"/></svg></div>
+    <div class="u cart"><div class="shell"><svg class="g" viewBox="0 0 18 15" fill="none" overflow="visible"><path d="M0 3 L2.5714 15 L15.4286 15 L18 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="count"><svg class="g n0" viewBox="19.700 342.485 6.840 9.700" width="6.84" height="9.70"  aria-hidden="true"><path d="M25.2 349.844V345.957L21.092 350.169C21.248 350.62 21.6597 350.845 22.327 350.845H23.913C24.2857 350.845 24.5933 350.763 24.836 350.598C25.0787 350.433 25.2 350.182 25.2 349.844ZM21.04 348.7L25.148 344.501C25.0787 344.293 24.9573 344.128 24.784 344.007C24.6107 343.886 24.4157 343.825 24.199 343.825H22.041C21.7637 343.825 21.5253 343.925 21.326 344.124C21.1353 344.315 21.04 344.544 21.04 344.813V348.7ZM26.24 344.813V349.844C26.24 350.407 26.0407 350.888 25.642 351.287C25.2433 351.686 24.7623 351.885 24.199 351.885H22.041C21.4777 351.885 20.9967 351.686 20.598 351.287C20.1993 350.888 20 350.407 20 349.844V344.813C20 344.25 20.1993 343.773 20.598 343.383C20.9967 342.984 21.4777 342.785 22.041 342.785H24.199C24.7623 342.785 25.2433 342.984 25.642 343.383C26.0407 343.773 26.24 344.25 26.24 344.813Z" fill="currentColor"/></svg></div></div>
     <div class="ocontent" id="ocontent"></div>
     <div class="okeep rise" id="keep2" style="--d:.34s"></div>
   </div>
@@ -723,6 +724,9 @@ body{display:flex;align-items:center;justify-content:center}
     setTimeout(() => phone.classList.remove('is-sizing'), 180);
   });
 
+  // primary buttons: Buy with Apple Pay
+  $('applepay').innerHTML = T('Buy with Apple Pay', 'A');
+  $('bagpay').innerHTML = T('Buy with Apple Pay', 'A');
   // the third state of the add button reads Continue to cart
   labKeep.innerHTML = T('Continue to cart', 'A');
 
@@ -829,6 +833,25 @@ body{display:flex;align-items:center;justify-content:center}
   layoutBoot();
   addEventListener('resize', layoutBoot);
   if (window.visualViewport) visualViewport.addEventListener('resize', layoutBoot);
+
+  // ---------- photos: fill the image area; each subject (data-fy, fraction of the photo) lands at data-ty of the area (default: centred) ----------
+  function layoutShots(){
+    const st = $('stage').getBoundingClientRect(), dots = $('dots').getBoundingClientRect();
+    const SW = st.width, SH = st.height;
+    document.querySelectorAll('#stage .shot').forEach(img => {
+      const iw = img.naturalWidth || 1248, ih = img.naturalHeight || 1558, fy = parseFloat(img.dataset.fy || '0.5');
+      const T = parseFloat(img.dataset.ty || '0.5') * (SH - 4);   // 4px of the stage runs under the bar
+      let s = Math.max(SW / iw, SH / ih);                       // cover the area
+      s = Math.max(s, T / fy / ih, (SH - T) / (1 - fy) / ih);   // zoom only if the subject can't reach the target otherwise
+      const W = iw * s, H = ih * s;
+      const top = Math.min(0, Math.max(SH - H, T - fy * H));    // subject on target, never a gap
+      Object.assign(img.style, { width: W.toFixed(2) + 'px', height: H.toFixed(2) + 'px', top: top.toFixed(2) + 'px', bottom: 'auto', marginLeft: (-W / 2).toFixed(2) + 'px' });
+    });
+  }
+  layoutShots();
+  addEventListener('resize', layoutShots);
+  if (window.visualViewport) visualViewport.addEventListener('resize', layoutShots);
+  document.querySelectorAll('#stage .shot').forEach(img => img.complete || img.addEventListener('load', layoutShots));
 
   // non-Apple Pay methods hand off to a full checkout; in the prototype they complete the order
   function checkoutWith(method){

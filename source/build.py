@@ -44,7 +44,7 @@ body{display:flex;align-items:center;justify-content:center}
   :root{ --barh: calc(var(--u)*58.4 + var(--sab)); --stop: calc(var(--u)*156); --hdr: calc(var(--u)*-32); --dotgap: calc(var(--u)*24); }
   html,body{background:#fff}
   .phone{width:100vw;height:100dvh;max-height:none}
-  .phone .panel .lab-get{top:calc(var(--u)*24)}
+  .phone .panel .lab-get{top:auto;bottom:calc(var(--u)*24 + var(--sab))}
   /* Safari 26 tints its toolbar from the topmost fixed element at the bottom edge (its own background-color).
      The prototype fills the screen on phones, so fixing these changes nothing visually. */
   .phone .panel,.phone .order,.phone .payscrim{position:fixed}
@@ -61,12 +61,12 @@ body{display:flex;align-items:center;justify-content:center}
 /* chrome */
 .back{left:calc(var(--u)*16);top:calc(var(--u)*48 + var(--hdr));width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:50%;background:rgba(0,0,0,.03);display:grid;place-items:center;transition:opacity .4s var(--ease-out)}
 .back .g{width:calc(var(--u)*6.4);height:calc(var(--u)*10.4);margin-left:calc(var(--u)*-1)}
-.heart{left:calc(var(--u)*330);top:calc(var(--u)*58 + var(--hdr));width:calc(var(--u)*18);height:calc(var(--u)*15);display:grid;place-items:center}
+.heart{left:calc(var(--u)*330);top:calc(var(--u)*59 + var(--hdr));width:calc(var(--u)*18);height:calc(var(--u)*15);display:grid;place-items:center}
 .heart .g{width:100%;height:100%}
 .cart{left:calc(var(--u)*368);top:calc(var(--u)*58 + var(--hdr));width:calc(var(--u)*18);height:calc(var(--u)*15)}
-.cart .shell{position:absolute;left:calc(var(--u)*-1.2);top:calc(var(--u)*1.8);width:calc(var(--u)*20.4);height:calc(var(--u)*14.4)}
+.cart .shell{position:absolute;left:0;top:0;width:calc(var(--u)*18);height:calc(var(--u)*15)}
 .cart .shell .g,.heart .g{width:100%;height:100%}
-.cart .count{position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*9.7);display:grid;place-items:center;transform-origin:50% 60%}
+.cart .count{position:absolute;left:0;top:0;translate:0 calc(var(--u)*1.65);width:100%;height:calc(var(--u)*9.7);display:grid;place-items:center;transform-origin:50% 60%}
 .cart .count .g{width:calc(var(--u)*6.84);height:calc(var(--u)*9.7);position:absolute;left:50%;top:0;transform:translateX(-50%);transition:opacity .22s var(--ease-out), transform .36s var(--ease-out)}
 .cart .count .n1{opacity:0;transform:translate(-50%,40%)}
 .cart.one .count .n0{opacity:0;transform:translate(-50%,-40%)}
@@ -151,7 +151,8 @@ body{display:flex;align-items:center;justify-content:center}
 
 /* panel: the Get it now bar that becomes the sheet */
 .panel{left:-1px;bottom:0;width:calc(100% + 2px);height:var(--barh);background:#000;border-radius:0;overflow:hidden;transition:height .56s var(--ease-sheet),background-color .4s var(--ease-out),border-radius .4s var(--ease-out),transform .5s var(--ease-out),filter .5s var(--ease-out),opacity .5s var(--ease-out);will-change:height,transform;cursor:pointer}
-.panel .lab-get{position:absolute;left:0;right:0;top:calc(var(--u)*45);display:flex;justify-content:center;transition:opacity .22s var(--ease-out),transform .3s var(--ease-out)}
+/* the label is pinned to the bottom of the bar, where it rests, so the collapsing sheet never carries it: it only fades */
+.panel .lab-get{position:absolute;left:0;right:0;bottom:calc(var(--u)*45.6 + var(--sab));display:flex;justify-content:center;transition:opacity .3s var(--ease-out) .24s}
 .panel .lab-get .g{color:#fff;width:calc(var(--u)*80.4);height:calc(var(--u)*10.4)}
 .panel .inner{position:absolute;inset:0;pointer-events:none}
 .panel .inner > *{opacity:0;transform:translateY(calc(var(--u)*14));transition:opacity .3s var(--ease-out),transform .45s var(--ease-out)}
@@ -201,7 +202,7 @@ body{display:flex;align-items:center;justify-content:center}
 /* states */
 .phone.is-open .scrim{opacity:1;pointer-events:auto}
 .phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*271 + var(--sab));border-radius:calc(var(--u)*16) calc(var(--u)*16) 0 0;cursor:default}
-.phone.is-open .panel .lab-get{opacity:0;transform:translateY(calc(var(--u)*-10))}
+.phone.is-open .panel .lab-get{opacity:0;transition:opacity .14s var(--ease-out)}
 .panel .lab-co{opacity:0}
 .panel .lab-co .g{width:calc(var(--u)*64);height:calc(var(--u)*10)}
 .phone.has-bag .panel .lab-gin{opacity:0}
@@ -285,7 +286,7 @@ body{display:flex;align-items:center;justify-content:center}
   <div class="u stage" id="stage">
     <div class="slide"><div class="par"><div class="boot" id="boot"><video id="loop" poster="poster.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-label="Predator Precision David Beckham"><source src="boot-loop-hevc.mp4" type='video/mp4; codecs="hvc1"'><source src="boot-loop-h264.mp4" type="video/mp4"></video></div></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g01.webp" alt="Shoebox engraved with England vs Greece, Manchester, 06.10.2001" decoding="async" draggable="false"></div></div>
-    <div class="slide"><div class="par"><img class="shot" src="g02.webp" alt="Predator Precision x-ray, top view" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" data-fy="0.488" data-ty="0.45" src="g02.webp" alt="Predator Precision x-ray, top view" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g03.webp" alt="Predator Precision in low light" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g04.webp" alt="David Beckham mid-strike" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g05.webp" alt="Predator Precision soleplate" decoding="async" draggable="false"></div></div>
@@ -534,6 +535,9 @@ body{display:flex;align-items:center;justify-content:center}
     setTimeout(() => phone.classList.remove('is-sizing'), 180);
   });
 
+  // primary buttons: Buy with Apple Pay
+  $('applepay').innerHTML = T('Buy with Apple Pay', 'A');
+  $('bagpay').innerHTML = T('Buy with Apple Pay', 'A');
   // the third state of the add button reads Continue to cart
   labKeep.innerHTML = T('Continue to cart', 'A');
 
@@ -640,6 +644,25 @@ body{display:flex;align-items:center;justify-content:center}
   layoutBoot();
   addEventListener('resize', layoutBoot);
   if (window.visualViewport) visualViewport.addEventListener('resize', layoutBoot);
+
+  // ---------- photos: fill the image area; each subject (data-fy, fraction of the photo) lands at data-ty of the area (default: centred) ----------
+  function layoutShots(){
+    const st = $('stage').getBoundingClientRect(), dots = $('dots').getBoundingClientRect();
+    const SW = st.width, SH = st.height;
+    document.querySelectorAll('#stage .shot').forEach(img => {
+      const iw = img.naturalWidth || 1248, ih = img.naturalHeight || 1558, fy = parseFloat(img.dataset.fy || '0.5');
+      const T = parseFloat(img.dataset.ty || '0.5') * (SH - 4);   // 4px of the stage runs under the bar
+      let s = Math.max(SW / iw, SH / ih);                       // cover the area
+      s = Math.max(s, T / fy / ih, (SH - T) / (1 - fy) / ih);   // zoom only if the subject can't reach the target otherwise
+      const W = iw * s, H = ih * s;
+      const top = Math.min(0, Math.max(SH - H, T - fy * H));    // subject on target, never a gap
+      Object.assign(img.style, { width: W.toFixed(2) + 'px', height: H.toFixed(2) + 'px', top: top.toFixed(2) + 'px', bottom: 'auto', marginLeft: (-W / 2).toFixed(2) + 'px' });
+    });
+  }
+  layoutShots();
+  addEventListener('resize', layoutShots);
+  if (window.visualViewport) visualViewport.addEventListener('resize', layoutShots);
+  document.querySelectorAll('#stage .shot').forEach(img => img.complete || img.addEventListener('load', layoutShots));
 
   // non-Apple Pay methods hand off to a full checkout; in the prototype they complete the order
   function checkoutWith(method){
@@ -782,8 +805,8 @@ body{display:flex;align-items:center;justify-content:center}
 
 rep = {
   '__BACK__': glyph('back'),
-  '__HEART__': glyph('heart'),
-  '__CART__': glyph('cart'),
+  '__HEART__': '<svg class="g" viewBox="0 0 18 15" fill="none" overflow="visible"><path transform="translate(0.874 0.88)" d="M 8.125975608825684 13.220259666442871 L 1.0259751081466675 6.320259094238281 C -0.5740249156951904 4.720259070396423 -0.27402496337890625 1.720259189605713 1.7259750366210938 0.5202591419219971 C 3.4259750843048096 -0.47974085807800293 5.525974988937378 0.02025926113128662 6.725975036621094 1.5202592611312866 L 8.125975608825684 3.220259189605713 L 9.525975227355957 1.5202592611312866 C 10.725975275039673 0.02025926113128662 12.825975179672241 -0.47974085807800293 14.525975227355957 0.5202591419219971 C 16.525975227355957 1.720259189605713 16.825976014137268 4.720259070396423 15.22597599029541 6.320259094238281 L 8.125975608825684 13.220259666442871 Z" stroke="currentColor" stroke-width="1.5"/></svg>',
+  '__CART__': '<svg class="g" viewBox="0 0 18 15" fill="none" overflow="visible"><path d="M0 3 L2.5714 15 L15.4286 15 L18 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   '__BAG0__N': glyph('bag-0', cls='n0'),
   '__BAG1__N': glyph('bag-1', cls='n1'),
   '__TITLE__': glyph('title'),
