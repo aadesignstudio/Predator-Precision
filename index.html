@@ -912,27 +912,43 @@ body{display:flex;align-items:center;justify-content:center}
     bag.querySelectorAll('.line').forEach(el => m.set('line|' + el.dataset.key, el));
     return m;
   }
-  function ghost(els, from){                  // copies of leaving rows, pinned where they were (measured from the screen bottom, which never moves)
-    const pr = bag.getBoundingClientRect();
-    return els.map(el => {
-      const r = el.getBoundingClientRect(), g = el.cloneNode(true);
-      Object.assign(g.style, { position: 'absolute', left: (r.left - pr.left) + 'px', width: r.width + 'px', height: r.height + 'px', top: 'auto',
-        bottom: (pr.bottom - r.bottom) + 'px', margin: '0', pointerEvents: 'none', zIndex: 2, opacity: getComputedStyle(el).opacity });
-      g.removeAttribute('id'); g.classList.add('ghost'); bag.appendChild(g); return g;
+  // measure leaving elements before the change; copies are made afterwards, and only for what actually left
+  function snapEls(els){ return els.filter(Boolean).map(el => ({ el: el.cloneNode(true), r: el.getBoundingClientRect(), op: getComputedStyle(el).opacity })); }   // copied now, before the bag re-renders
+  function ghosts(snaps){
+    const br = bag.getBoundingClientRect();
+    return snaps.map(({ el, r, op }) => {
+      const g = el;
+      Object.assign(g.style, { position: 'absolute', left: (r.left - br.left) + 'px', width: r.width + 'px', height: r.height + 'px', top: 'auto',
+        bottom: (br.bottom - r.bottom) + 'px', margin: '0', pointerEvents: 'none', opacity: op, transform: 'none' });
+      g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+      g.classList.add('ghost'); bag.appendChild(g); return g;
     });
   }
+  const after = (a, fn) => { a.onfinish = fn; a.oncancel = fn; };
   function morphBag(change){
     if (reduceMotion || !phone.classList.contains('is-bagview')) { change(); return; }
+    bag.querySelectorAll('.ghost').forEach(g => g.remove());
     const u = phone.getBoundingClientRect().width / 402;
     const before = new Map(); bagParts().forEach((el, k) => before.set(k, el.getBoundingClientRect().top));
     const hadMethods = $('methods').offsetHeight > 0, hadPicker = $('picker').offsetHeight > 0;
-    const oldRows = hadMethods ? [...$('methods').querySelectorAll('.m')] : [];
-    const oldCells = hadPicker ? [...$('grid').querySelectorAll('.cell')] : [];
-    const rowGhosts = ghost(oldRows), cellGhosts = ghost(oldCells);
+    const rowSnaps = hadMethods ? snapEls([...$('methods').querySelectorAll('.m')]) : [];
+    const cellSnaps = hadPicker ? snapEls([...$('grid').querySelectorAll('.cell')]) : [];
+    const headSnaps = hadPicker ? snapEls([$('genhead'), $('gtog'), $('pickhead')]) : [];
+    const panelH0 = panel.getBoundingClientRect().height;
+    const lineSnaps = new Map(); bag.querySelectorAll('.line').forEach(el => lineSnaps.set('line|' + el.dataset.key, snapEls([el])[0]));
     change();                                  // new layout lands at once; the panel height eases via CSS
     const parts = bagParts();
-    const closingGrid = hadPicker && $('picker').offsetHeight === 0;
-    const hold = closingGrid ? 170 : 0;        // let the size cells clear before anything travels through them
+    const hasMethods = $('methods').offsetHeight > 0, hasPicker = $('picker').offsetHeight > 0;
+    const closingGrid = hadPicker && !hasPicker, openingGrid = !hadPicker && hasPicker;
+    const n = cellSnaps.length, rows = Math.ceil(n / 4);
+    // closing: cells leave bottom right to top left, then Add a size, the toggle and Gender; the bag rises as the last of them go
+    const hold = closingGrid ? 360 : 0;
+    if (hold) {                                // the sheet's edge waits with the content, so nothing is clipped
+      const to = panel.style.height;
+      panel.style.transition = 'none'; panel.style.height = panelH0 + 'px'; void panel.offsetHeight;
+      panel.style.transition = ''; panel.style.transitionDelay = hold + 'ms'; panel.style.height = to;
+      clearTimeout(morphBag.t); morphBag.t = setTimeout(() => { panel.style.transitionDelay = ''; }, hold + 700);
+    }
     const tot = bag.querySelector('.total'), travel = tot.getBoundingClientRect().top - before.get('total');   // + when the total moves down
     parts.forEach((el, k) => {
       const nowTop = el.getBoundingClientRect().top;
@@ -940,43 +956,44 @@ body{display:flex;align-items:center;justify-content:center}
         const dy = before.get(k) - nowTop;
         if (Math.abs(dy) > 0.5) el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 620, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
       } else if (el.classList.contains('line')) {   // a new line opens out from between its neighbours, riding with the row below it
-        let below = el.nextElementSibling, dyBelow = 0;
+        let below = el.nextElementSibling;
         while (below && !before.has('line|' + below.dataset.key)) below = below.nextElementSibling;
-        const ref = below ? 'line|' + below.dataset.key : 'addsize';
-        const refEl = below || $('addsize');
-        dyBelow = before.get(ref) - refEl.getBoundingClientRect().top;
+        const ref = below ? 'line|' + below.dataset.key : 'addsize', refEl = below || $('addsize');
+        const dyBelow = before.get(ref) - refEl.getBoundingClientRect().top;
         el.animate([{ transform: 'translateY(' + dyBelow + 'px)' }, { transform: 'none' }], { duration: 620, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
         el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: hold + 200, easing: EASE_FADE, fill: 'backwards' });
-      } else {
-        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 140, easing: EASE_FADE, fill: 'backwards' });
       }
     });
+    // a removed line fades where it was while the rest close over it
+    lineSnaps.forEach((snap, k) => { if (!parts.has(k)) ghosts([snap]).forEach(g => after(g.animate([{ opacity: +snap.op }, { opacity: 0 }], { duration: 240, easing: EASE_FADE, fill: 'forwards' }), () => g.remove())); });
     // payment rows leaving: the total pushes them down; they dissolve top first, timings overlapping
-    rowGhosts.forEach((g, i) => {
+    if (hadMethods && !hasMethods) ghosts(rowSnaps).forEach((g, i) => {
       const push = Math.max(0, travel) + 10 * u;
       g.animate([{ transform: 'none' }, { transform: 'translateY(' + push + 'px)' }], { duration: 620, easing: EASE_SHEET, fill: 'forwards' });
-      const a = g.animate([{ opacity: +g.style.opacity }, { opacity: 0 }], { duration: 300, delay: 20 + i * 70, easing: EASE_FADE, fill: 'forwards' });
-      a.onfinish = () => g.remove();
+      after(g.animate([{ opacity: +g.style.opacity }, { opacity: 0 }], { duration: 300, delay: 20 + i * 70, easing: EASE_FADE, fill: 'forwards' }), () => g.remove());
     });
-    // size cells leaving: the wave runs back, bottom right first, quickly
-    const n = cellGhosts.length;
-    cellGhosts.forEach((g, i) => {
-      const r = Math.floor(i / 4), c = i % 4, rows = Math.ceil(n / 4);
-      const a = g.animate([{ opacity: +g.style.opacity, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }],
-        { duration: 180, delay: ((rows - 1 - r) + (3 - c)) * 14, easing: EASE_FADE, fill: 'forwards' });
-      a.onfinish = () => g.remove();
-    });
+    if (closingGrid) {
+      // the entrance played backwards: each cell drifts back up and left as it fades, bottom right first
+      ghosts(cellSnaps).forEach((g, i) => {
+        const r = Math.floor(i / 4), c = i % 4;
+        after(g.animate([{ opacity: +g.style.opacity, transform: 'none' }, { opacity: 0, transform: 'translate(' + (-4 * u) + 'px,' + (-6 * u) + 'px) scale(.96)' }],
+          { duration: 300, delay: ((rows - 1 - r) + (3 - c)) * 28, easing: EASE_FADE, fill: 'forwards' }), () => g.remove());
+      });
+      const hs = ghosts(headSnaps);                 // [Gender, toggle, Add a size] leave in reverse: Add a size, toggle, Gender
+      [[hs[2], 190], [hs[1], 240], [hs[0], 290]].forEach(([g, d]) => g && after(g.animate(
+        [{ opacity: +g.style.opacity, transform: 'none' }, { opacity: 0, transform: 'translateY(' + (6 * u) + 'px)' }],
+        { duration: 300, delay: d, easing: EASE_FADE, fill: 'forwards' }), () => g.remove()));
+    }
     // payment rows arriving: they rise with the total and resolve top first
-    if (!hadMethods && $('methods').offsetHeight > 0) {
+    if (!hadMethods && hasMethods) {
       const lift = Math.max(0, -travel) + 10 * u;
       $('methods').querySelectorAll('.m').forEach((el, i) => {
         el.animate([{ transform: 'translateY(' + lift + 'px)' }, { transform: 'none' }], { duration: 620, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
         el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: hold + 90 + i * 70, easing: EASE_FADE, fill: 'backwards' });
       });
     }
-    // size cells arriving: a diagonal wave from top left to bottom right
-    if (!hadPicker && $('picker').offsetHeight > 0) {
-      // gender label, toggle, then Add a size, in reading order
+    if (openingGrid) {
+      // Gender, the toggle, then Add a size, in reading order; then the cells wave in from top left
       [[$('genhead'), .5, 120], [$('gtog'), 1, 160], [$('pickhead'), .5, 220]].forEach(([el, o, d]) =>
         el.animate([{ opacity: 0, transform: 'translateY(' + (6 * u) + 'px)' }, { opacity: o, transform: 'none' }], { duration: 480, delay: d, easing: EASE_MOVE, fill: 'backwards' }));
       $('grid').querySelectorAll('.cell').forEach((el, i) => {
