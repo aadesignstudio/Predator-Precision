@@ -44,8 +44,8 @@ body{display:flex;align-items:center;justify-content:center}
      The prototype fills the screen on phones, so fixing these changes nothing visually. */
   .phone .panel,.phone .order,.phone .payscrim{position:fixed}
   /* 16 under the buttons on phones; the 40 in Figma was home-indicator clearance */
-  html .phone.is-open .panel{height:calc(var(--u)*259 + var(--sab))}
-  html .phone.is-open.is-sizing .panel{height:calc(var(--u)*491 + var(--sab))}
+  html .phone.is-open .panel{height:calc(var(--u)*263.6 + var(--sab))}
+  html .phone.is-open.is-sizing .panel{height:calc(var(--u)*495.6 + var(--sab))}
   html .bag{padding-bottom:calc(var(--u)*16)}
   html .okeep{bottom:calc(var(--u)*16 + var(--sab))}
   /* Apple Pay on phones: the sheet starts just under the browser top, the cue sits by the side button */
@@ -224,9 +224,9 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-sizing .sizer{pointer-events:auto!important}
 .phone.is-sizing .sizer .cell{opacity:1;transform:none;transition-delay:calc(var(--i) * 14ms + 80ms),calc(var(--i) * 14ms + 80ms),0s}
 .btns{transition:top var(--dur-sheet) var(--ease-sheet)!important}
-.phone.is-sizing .btns{top:calc(var(--u)*371)}
-.phone.is-open.is-sizing .panel{height:calc(var(--u)*515 + var(--sab))}
-.btns{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*139);width:calc(var(--u)*370);height:calc(var(--u)*104);display:flex;flex-direction:column;gap:calc(var(--u)*8);opacity:1!important;transform:none!important}
+.phone.is-sizing .btns{top:calc(var(--u)*375.6)}
+.phone.is-open.is-sizing .panel{height:calc(var(--u)*519.6 + var(--sab))}
+.btns{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*143.6);width:calc(var(--u)*370);height:calc(var(--u)*104);display:flex;flex-direction:column;gap:calc(var(--u)*8);opacity:1!important;transform:none!important}
 .btn{flex:0 0 calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;opacity:0;transform:translateY(calc(var(--u)*12));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .btn:active{transform:scale(.97)!important}
 .btn.sec{background:rgba(255,255,255,.05)}
@@ -251,7 +251,7 @@ body{display:flex;align-items:center;justify-content:center}
 
 /* states */
 .phone.is-open .scrim{opacity:1;pointer-events:auto;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity var(--dur-scrim) var(--ease-fade),-webkit-backdrop-filter 1.1s var(--ease-fade),backdrop-filter 1.1s var(--ease-fade)}
-.phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*283 + var(--sab));border-radius:calc(var(--u)*24) calc(var(--u)*24) 0 0;cursor:default}
+.phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*287.6 + var(--sab));border-radius:calc(var(--u)*24) calc(var(--u)*24) 0 0;cursor:default}
 .phone.is-open .panel .lab-get{opacity:0;transition:opacity .14s var(--ease-out)}
 .panel .lab-co{opacity:0}
 .panel .lab-co .g{width:calc(var(--u)*64);height:calc(var(--u)*10)}
@@ -1334,6 +1334,83 @@ body{display:flex;align-items:center;justify-content:center}
       setTimeout(() => { $('cklab').classList.remove('hide'); $('ckwait').classList.add('hide'); }, 900);
     }, 1100);
   });
+
+  // ---------- redlines: press S (or tap with three fingers) to see the spacing between everything on screen ----------
+  (function(){
+    const RL_SEL = ['.title', '.chip', '.price', '.btn', '.lab-get', '.dots', '.heart', '.cart', '.back', '.sizer .grid4',
+      '.bag-title', '.line .szchip', '.line .step', '#addsize', '#genhead', '#gtog', '#pickhead', '#grid', '.bag .rule', '.bag .total', '#methods .m',
+      '.ocard', '.okeep', '.ck-title', '.ck-back', '.ck-sec', '.ck-place'].join(',');
+    let on = false, timer = null;
+    const layer = document.createElement('div');
+    layer.id = 'redline';
+    layer.style.cssText = 'position:fixed;inset:0;z-index:99999;pointer-events:none;display:none;font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace';
+    document.body.appendChild(layer);
+    const RED = '#ff2d55';
+    const plain = (cs) => cs.backgroundColor.replace(/\s/g, '').match(/rgba\(\d+,\d+,\d+,0\)|transparent/) && parseFloat(cs.borderTopWidth) === 0 && cs.boxShadow === 'none';
+    const visible = (el) => {
+      let r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return null;
+      for (let n = el; n && n !== document.body; n = n.parentElement) {
+        const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return null;
+        if (n !== el && cs.overflow !== 'visible') { const c = n.getBoundingClientRect(); if (r.bottom <= c.top + 0.5 || r.top >= c.bottom - 0.5) return null; }   // clipped away
+      }
+      const cs = getComputedStyle(el);
+      // unboxed text is measured by its letters; boxes lose their padding where they have no fill
+      if (plain(cs)) {
+        const ink = [...el.querySelectorAll('.g')].map(g => g.getBoundingClientRect()).filter(q => q.width > 0);
+        if (ink.length && el.querySelectorAll('.g').length === el.querySelectorAll('*').length - el.querySelectorAll('.g *').length) {
+          r = ink.reduce((a, q) => ({ left: Math.min(a.left, q.left), top: Math.min(a.top, q.top), right: Math.max(a.right, q.right), bottom: Math.max(a.bottom, q.bottom) }), { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 });
+        } else {
+          const pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+          r = { left: r.left, right: r.right, top: r.top + pt, bottom: r.bottom - pb };
+        }
+        r.width = r.right - r.left; r.height = r.bottom - r.top;
+      }
+      return r;
+    };
+    function surface(){
+      if (phone.classList.contains('is-placed')) return $('order');
+      if (phone.classList.contains('is-checkout')) return $('ck');
+      if (phone.classList.contains('is-open')) return panel;
+      return phone;
+    }
+    function draw(){
+      const u = phone.getBoundingClientRect().width / 402, fmt = (px) => { const v = px / u; return (Math.abs(v - Math.round(v)) < 0.15 ? Math.round(v) : v.toFixed(1)); };
+      const box = surface(), B = box.getBoundingClientRect();
+      const clipTop = Math.max(B.top, 0), clipBot = Math.min(B.bottom, innerHeight);
+      let items = [...box.querySelectorAll(RL_SEL)].map(el => ({ el, r: visible(el) })).filter(o => o.r && o.r.bottom > clipTop && o.r.top < clipBot);
+      if (box === phone) items = items.filter(o => !o.el.closest('.panel .inner, .order, .ck, .pay'));
+      if (!phone.classList.contains('is-sizing')) items = items.filter(o => !o.el.closest('.sizer'));
+      items = items.filter(o => !o.el.closest('.ghost'));
+      // keep the outermost of nested matches
+      items = items.filter(o => !items.some(p => p !== o && p.el.contains(o.el)));
+      let h = '';
+      const line = (x1, y1, x2, y2) => h += '<div style="position:absolute;left:' + Math.min(x1, x2) + 'px;top:' + Math.min(y1, y2) + 'px;width:' + Math.max(1, Math.abs(x2 - x1)) + 'px;height:' + Math.max(1, Math.abs(y2 - y1)) + 'px;background:' + RED + '"></div>';
+      const tag = (x, y, v) => h += '<div style="position:absolute;left:' + x + 'px;top:' + y + 'px;transform:translate(-50%,-50%);background:' + RED + ';color:#fff;padding:3px 4px;border-radius:3px;white-space:nowrap">' + v + '</div>';
+      const vgap = (x, y1, y2) => { if (y2 - y1 < 0.5) return; line(x, y1, x, y2); line(x - 3, y1, x + 4, y1); line(x - 3, y2, x + 4, y2); tag(x + 14, (y1 + y2) / 2, fmt(y2 - y1)); };
+      const hgap = (y, x1, x2) => { if (x2 - x1 < 0.5) return; line(x1, y, x2, y); line(x1, y - 3, x1, y + 4); line(x2, y - 3, x2, y + 4); tag((x1 + x2) / 2, y - 9, fmt(x2 - x1)); };
+      items.forEach(({ r }) => h += '<div style="position:absolute;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;outline:1px solid rgba(255,45,85,.55);outline-offset:-0.5px"></div>');
+      // vertical: each element to the nearest one below it that shares some width
+      items.forEach(({ r }) => {
+        let best = null;
+        items.forEach(({ r: s }) => { if (s === r || s.top < r.bottom - 0.5) return; const ov = Math.min(r.right, s.right) - Math.max(r.left, s.left); if (ov < 4) return; if (!best || s.top < best.top) best = s; });
+        if (best) { const x = (Math.max(r.left, best.left) + Math.min(r.right, best.right)) / 2; vgap(x, r.bottom, best.top); }
+      });
+      // the surface's top edge to whatever sits highest, and the lowest thing to the bottom edge
+      if (items.length) {
+        const first = items.reduce((a, b) => b.r.top < a.r.top ? b : a).r, last = items.reduce((a, b) => b.r.bottom > a.r.bottom ? b : a).r;
+        if (B.top >= 0) vgap(first.left + 24, B.top, first.top);
+        vgap(last.left + 24, last.bottom, Math.min(B.bottom, innerHeight));
+        // side insets, measured once per distinct left edge
+        const seen = new Set();
+        items.forEach(({ r }) => { const k = Math.round(r.left); if (seen.has(k) || r.left - B.left < 1 || r.left - B.left > B.width / 2) return; seen.add(k); hgap(r.top + r.height / 2, Math.max(B.left, 0), r.left); });
+        const widest = items.reduce((a, b) => b.r.width > a.r.width ? b : a).r; hgap(widest.top + widest.height / 2, widest.right, Math.min(B.right, innerWidth));
+      }
+      layer.innerHTML = h;
+    }
+    function toggle(){ on = !on; layer.style.display = on ? 'block' : 'none'; clearInterval(timer); if (on) { draw(); timer = setInterval(draw, 200); } }
+    addEventListener('keydown', (e) => { if ((e.key === 's' || e.key === 'S') && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) toggle(); });
+    addEventListener('touchstart', (e) => { if (e.touches.length === 3) toggle(); }, { passive: true });
+  })();
 
   function haptic(p){ if (navigator.vibrate) try { navigator.vibrate(p); } catch(e){} }
 
