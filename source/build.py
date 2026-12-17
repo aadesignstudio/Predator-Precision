@@ -31,6 +31,7 @@ html = r'''<!DOCTYPE html>
   --barh: calc(var(--u)*101 + var(--sab));
   --stop: calc(var(--u)*188);
   --hdr: 0px;
+  --dotgap: calc(var(--u)*36);
 }
 @media (min-aspect-ratio: 402/874) and (min-width: 521px){ :root{ --u: calc(100dvh / 874); } }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -40,10 +41,10 @@ body{display:flex;align-items:center;justify-content:center}
 @media (min-aspect-ratio: 402/874) and (min-width: 521px){ .phone{height:calc(var(--u)*874)} }
 @media (max-width: 520px){
   /* real phone browser: no fake status bar, 48 tall bar, image area fills what is left */
-  :root{ --barh: calc(var(--u)*48 + var(--sab)); --stop: calc(var(--u)*156); --hdr: calc(var(--u)*-32); }
+  :root{ --barh: calc(var(--u)*58.4 + var(--sab)); --stop: calc(var(--u)*156); --hdr: calc(var(--u)*-32); --dotgap: calc(var(--u)*24); }
   html,body{background:#fff}
   .phone{width:100vw;height:100dvh;max-height:none}
-  .phone .panel .lab-get{top:calc(var(--u)*18.8)}
+  .phone .panel .lab-get{top:calc(var(--u)*24)}
   /* Safari 26 tints its toolbar from the topmost fixed element at the bottom edge (its own background-color).
      The prototype fills the screen on phones, so fixing these changes nothing visually. */
   .phone .panel,.phone .order,.phone .payscrim{position:fixed}
@@ -97,7 +98,7 @@ body{display:flex;align-items:center;justify-content:center}
 .dots.photo i.on{background:#fff}
 /* infinite pagination: three live dots driven by swipe position */
 .dots{left:calc(var(--u)*179);width:calc(var(--u)*44);display:block!important;padding:0!important}
-.dots{top:auto!important;bottom:calc(var(--barh) + var(--u)*36)}
+.dots{top:auto!important;bottom:calc(var(--barh) + var(--dotgap))}
 .dots i{position:absolute;left:0;top:calc(50% - var(--u)*3);width:calc(var(--u)*6);height:calc(var(--u)*6);border-radius:50%;transition:none!important;will-change:transform,opacity;transform-origin:50% 50%}
 
 
@@ -629,7 +630,7 @@ body{display:flex;align-items:center;justify-content:center}
   function layoutBoot(){
     const v = $('loop'); if (!v) return;
     const u = phone.getBoundingClientRect().width / 402;
-    const R = ($('stage').getBoundingClientRect().height - 4) / u - 60;   // room between stage top and the dots
+    const R = ($('dots').getBoundingClientRect().top - $('stage').getBoundingClientRect().top) / u;   // room between stage top and the dots
     const s = Math.min(1, R / (456 + 69));                           // shrink only when the boot and its gaps no longer fit
     const top = (R - 456 * s) * 26 / 69;                             // spare space split 26 : 43, as in the frame
     v.style.top = ((top - 54.9 * s) * u).toFixed(2) + 'px';
