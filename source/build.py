@@ -266,8 +266,8 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-open .panel .inner > *{opacity:1;transform:none}
 .phone.is-open .panel .inner > .price{opacity:.5}
 .phone.is-open .panel .title{transition-delay:.16s}
-.phone.is-open .panel .chip{transition-delay:.2s}
-.phone.is-open .panel .price{transition-delay:.2s}
+.phone.is-open .panel .chip{transition:opacity var(--dur-fade) var(--ease-fade) .24s,transform var(--dur-move) var(--ease-move) .24s,background-color .2s var(--ease-out)!important}
+.phone.is-open .panel .price{transition-delay:.26s}
 .phone.is-open .btn{opacity:1;transform:none}
 .phone.is-open .btn.sec{transition-delay:.3s}
 .phone.is-open .btn.pri{transition-delay:.24s}
