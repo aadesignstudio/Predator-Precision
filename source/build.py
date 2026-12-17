@@ -57,7 +57,7 @@ body{display:flex;align-items:center;justify-content:center}
   .phone .panel,.phone .order,.phone .payscrim{position:fixed}
   /* 16 under the buttons on phones; the 40 in Figma was home-indicator clearance */
   html .phone.is-open .panel{height:calc(var(--u)*263.6 + var(--sab))}
-  html .phone.is-open.is-sizing .panel{height:calc(var(--u)*495.6 + var(--sab))}
+  html .phone.is-open.is-sizing .panel{height:calc(var(--u)*611.6 + var(--sab))}
   html .bag{padding-bottom:calc(var(--u)*16)}
   html .okeep{bottom:calc(var(--u)*16 + var(--sab))}
   /* Apple Pay on phones: the sheet starts just under the browser top, the cue sits by the side button */
@@ -227,17 +227,21 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-sizing .panel .chip{background:#fff}
 .phone.is-sizing .panel .chip .g{color:#0e0e0e}
 /* size picker inside the Get it now sheet */
-.sizer{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*127);width:calc(var(--u)*370)}
+.sizer{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*139);width:calc(var(--u)*370)}
+.sizer .head{height:calc(var(--u)*24);display:flex;align-items:flex-start}
+.sizer .head .g{color:#fff}
+.sizer > *{opacity:0}
+.phone.sz-show .sizer > .head{opacity:.5}
+.phone.sz-show .sizer > .gtog,.phone.sz-show .sizer > .grid4,.phone.sz-show .sizer .cell{opacity:1}
 .sizer .grid4{padding-bottom:0}
 .sizer .cell .g{color:#fff;display:block}
 .sizer .cell.sel .g{color:#0e0e0e}
 .phone.is-open .panel .inner > .sizer{opacity:1;transform:none;pointer-events:none}
-.sizer .cell{opacity:0;transform:translateY(calc(var(--u)*10));transition:opacity .25s var(--ease-out),transform .4s var(--ease-out),background-color .2s var(--ease-out)}
-.phone.is-sizing .sizer{pointer-events:auto!important}
-.phone.is-sizing .sizer .cell{opacity:1;transform:none;transition-delay:calc(var(--i) * 14ms + 80ms),calc(var(--i) * 14ms + 80ms),0s}
+.sizer .cell{transition:background-color .2s var(--ease-out)}
+.phone.sz-show .sizer{pointer-events:auto!important}
 .btns{transition:top var(--dur-sheet) var(--ease-sheet)!important}
-.phone.is-sizing .btns{top:calc(var(--u)*375.6)}
-.phone.is-open.is-sizing .panel{height:calc(var(--u)*519.6 + var(--sab))}
+.phone.is-sizing .btns{top:calc(var(--u)*491.6)}
+.phone.is-open.is-sizing .panel{height:calc(var(--u)*635.6 + var(--sab))}
 .btns{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*143.6);width:calc(var(--u)*370);height:calc(var(--u)*104);display:flex;flex-direction:column;gap:calc(var(--u)*8);opacity:1!important;transform:none!important}
 .btn{flex:0 0 calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;opacity:0;transform:translateY(calc(var(--u)*12));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .btn:active{transform:scale(.97)!important}
@@ -432,7 +436,7 @@ body{display:flex;align-items:center;justify-content:center}
       <div class="u title">__TITLE__</div>
       <div class="u price">__PRICE__</div>
       <div class="u chip" id="chip" role="button" aria-label="Change size">__CHIP__</div>
-      <div class="u sizer" id="sizer"><div class="grid4" id="szgrid"></div></div>
+      <div class="u sizer" id="sizer"><div class="head" id="szgenhead"></div><div class="gtog" id="szgtog" role="radiogroup" aria-label="Gender"><i class="thumb"></i><div class="gopt" data-g="M" role="radio"></div><div class="gopt" data-g="W" role="radio"></div></div><div class="head" id="szhead"></div><div class="grid4" id="szgrid"></div></div>
       <div class="u btns">
         <div class="btn pri" id="applepay">__APPLEPAY2__</div>
         <div class="btn sec" id="add">
@@ -541,7 +545,8 @@ body{display:flex;align-items:center;justify-content:center}
   $('scrim').addEventListener('touchend', (e) => { if (state === 'sheet') { e.preventDefault(); closeSheet(); } }, { passive: false });
   let inBag = false;
   function closeSheet(){
-    phone.classList.remove('is-open', 'is-sizing', 'bag-swap', 'bag-enter'); state = 'product';
+    if (typeof szClear === 'function') szClear();
+    phone.classList.remove('is-open', 'is-sizing', 'sz-show', 'bag-swap', 'bag-enter'); state = 'product';
     if (phone.classList.contains('is-bagview')) { closeBagView(); }
     if (inBag) {                                   // the boot is in the bag: the bar becomes Checkout, the sheet stays in its bagged state
       phone.classList.add('has-bag');
@@ -557,7 +562,7 @@ body{display:flex;align-items:center;justify-content:center}
     if (!labAdd.classList.contains('hide')) {
       labAdd.classList.add('hide');
       labAdded.classList.remove('hide');
-      inBag = true; lines = [{ size: size, qty: 1 }]; updateCart();
+      inBag = true; lines = [{ size: size, g: sizeG, qty: 1 }]; updateCart();
       cart.classList.add('one','bump');
       haptic([10]);
       setTimeout(() => cart.classList.remove('bump'), 520);
@@ -600,7 +605,7 @@ body{display:flex;align-items:center;justify-content:center}
     setTimeout(() => {
       // reset everything under the dark screen with no motion
       phone.classList.add('snap');
-      phone.classList.remove('is-paid', 'is-pay', 'is-open', 'is-checkout', 'is-sizing', 'has-bag', 'is-bagview', 'bag-swap', 'bag-enter');
+      phone.classList.remove('is-paid', 'is-pay', 'is-open', 'is-checkout', 'is-sizing', 'sz-show', 'has-bag', 'is-bagview', 'bag-swap', 'bag-enter');
       ship = 'std'; cart.classList.remove('one'); inBag = false; lines = []; picking = null; panel.style.height = '';
       updateCart(); clearTimeout(addedTimer); labKeep.classList.add('hide'); labAdded.classList.add('hide'); labAdd.classList.remove('hide');
       if (window.__carouselHome) window.__carouselHome();
@@ -719,7 +724,7 @@ body{display:flex;align-items:center;justify-content:center}
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function bagParts(){                       // everything in the bag that can move, keyed so it can be found again after a re-render
     const m = new Map();
-    bag.querySelectorAll('.bag-title, #addsize, .rule, .total, .bbtns, #picker .head').forEach(el => m.set(el.id || el.classList[0], el));
+    bag.querySelectorAll('.bag-title, #addsize, .rule, .total, .bbtns').forEach(el => m.set(el.id || el.classList[0], el));
     bag.querySelectorAll('.line').forEach(el => m.set('line|' + el.dataset.key, el));
     return m;
   }
@@ -847,26 +852,67 @@ body{display:flex;align-items:center;justify-content:center}
     else { updateCart(); renderBag(); }
   });
   // ---------- size chip: change size from the Get it now sheet ----------
-  let size = '9';
-  function renderChip(){ $('chip').innerHTML = T('Your size · ' + size, 'B'); }
+  let size = '9', sizeG = 'M', szViewG = 'M';
+  function renderChip(){ $('chip').innerHTML = T('Your size · ' + GLABEL[sizeG] + ' ' + size, 'B'); }
   function renderSizer(){
-    $('szgrid').innerHTML = SIZES.map((z, i) => '<div class="cell' + (z === size ? ' sel' : '') + '" data-size="' + z + '" style="--i:' + i + '">' + T(z, 'A') + '</div>').join('');
+    $('szgenhead').innerHTML = T('Gender', 'B');
+    $('szhead').innerHTML = T('Your size', 'B');
+    document.querySelectorAll('#szgtog .gopt').forEach(o => { o.innerHTML = T(GLABEL[o.dataset.g], 'A'); o.setAttribute('aria-checked', o.dataset.g === szViewG); });
+    $('szgtog').classList.toggle('w', szViewG === 'W');
+    const list = szViewG === 'W' ? WSIZES : SIZES;
+    $('szgrid').innerHTML = list.map(z => '<div class="cell' + (z === size && szViewG === sizeG ? ' sel' : '') + '" data-size="' + z + '">' + T(z, 'A') + '</div>').join('');
   }
   renderChip(); renderSizer();
+  // the size picker opens and closes with the same choreography as the bag's
+  const EF = 'cubic-bezier(0.45, 0, 0.2, 1)', EM = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
+  let szAnims = [], szTimers = [];
+  const szClear = () => { szAnims.forEach(a => a.cancel()); szAnims = []; szTimers.forEach(clearTimeout); szTimers = []; };
+  function openSizer(){
+    szClear(); szViewG = sizeG; renderSizer();
+    const u = phone.getBoundingClientRect().width / 402;
+    phone.classList.add('is-sizing', 'sz-show'); haptic([5]);
+    [[$('szgenhead'), .5, 120], [$('szgtog'), 1, 160], [$('szhead'), .5, 220]].forEach(([el, o, d]) =>
+      szAnims.push(el.animate([{ opacity: 0, transform: 'translateY(' + (6 * u) + 'px)' }, { opacity: o, transform: 'none' }], { duration: 480, delay: d, easing: EM, fill: 'backwards' })));
+    $('szgrid').querySelectorAll('.cell').forEach((el, i) => { const r = Math.floor(i / 4), c = i % 4;
+      szAnims.push(el.animate([{ opacity: 0, transform: 'translate(' + (-4 * u) + 'px,' + (-6 * u) + 'px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 250 + (r + c) * 34, easing: EM, fill: 'backwards' })); });
+  }
+  function closeSizer(){
+    if (!phone.classList.contains('sz-show')) return;
+    szClear();
+    const u = phone.getBoundingClientRect().width / 402, cells = [...$('szgrid').querySelectorAll('.cell')], rows = Math.ceil(cells.length / 4);
+    cells.forEach((el, i) => { const r = Math.floor(i / 4), c = i % 4;
+      szAnims.push(el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate(' + (-4 * u) + 'px,' + (-6 * u) + 'px) scale(.96)' }], { duration: 300, delay: ((rows - 1 - r) + (3 - c)) * 28, easing: EF, fill: 'forwards' })); });
+    [[$('szhead'), .5, 190], [$('szgtog'), 1, 240], [$('szgenhead'), .5, 290]].forEach(([el, o, d]) =>
+      szAnims.push(el.animate([{ opacity: o, transform: 'none' }, { opacity: 0, transform: 'translateY(' + (6 * u) + 'px)' }], { duration: 300, delay: d, easing: EF, fill: 'forwards' })));
+    szTimers.push(setTimeout(() => phone.classList.remove('is-sizing'), 360));          // then the buttons rise and the sheet closes down
+    szTimers.push(setTimeout(() => { phone.classList.remove('sz-show'); szClear(); }, 700));
+  }
+  function szSetGender(g){
+    if (g === szViewG) return;
+    szViewG = g; haptic([5]);
+    $('szgtog').classList.toggle('w', g === 'W');
+    document.querySelectorAll('#szgtog .gopt').forEach(o => o.setAttribute('aria-checked', o.dataset.g === g));
+    const list = g === 'W' ? WSIZES : SIZES;
+    $('szgrid').querySelectorAll('.cell').forEach((c, i) => {
+      const r = Math.floor(i / 4), k = i % 4, z = list[i];
+      const out = c.querySelector('.g').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, delay: (r + k) * 34, easing: EF, fill: 'forwards' });
+      out.onfinish = () => { c.dataset.size = z; c.classList.toggle('sel', z === size && g === sizeG); c.innerHTML = T(z, 'A');
+        c.querySelector('.g').animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: EM }); };
+    });
+  }
   $('chip').addEventListener('click', (e) => {
     e.stopPropagation();
     if (state !== 'sheet' || phone.classList.contains('is-bagview')) return;
-    const opening = !phone.classList.contains('is-sizing');
-    if (opening) renderSizer();
-    phone.classList.toggle('is-sizing', opening); haptic([5]);
+    if (phone.classList.contains('is-sizing')) closeSizer(); else openSizer();
   });
-  $('szgrid').addEventListener('click', (e) => {
+  $('sizer').addEventListener('click', (e) => {
     e.stopPropagation();
-    const c = e.target.closest('.cell'); if (!c) return;
-    size = c.dataset.size;
+    const g = e.target.closest('[data-g]'); if (g) { szSetGender(g.dataset.g); return; }
+    const c = e.target.closest('.cell'); if (!c || !phone.classList.contains('is-sizing')) return;
+    size = c.dataset.size; sizeG = szViewG;
     $('szgrid').querySelectorAll('.cell').forEach(el => el.classList.toggle('sel', el === c));
     renderChip(); haptic([6]);
-    setTimeout(() => phone.classList.remove('is-sizing'), 180);
+    szTimers.push(setTimeout(closeSizer, 180));
   });
 
   // primary buttons: Buy with Apple Pay
@@ -1009,7 +1055,7 @@ body{display:flex;align-items:center;justify-content:center}
   }
   function renderOrder(method, o){
     o = o || {};
-    const ls = lines.length ? lines : [{ size: size, qty: 1 }];
+    const ls = lines.length ? lines : [{ size: size, g: sizeG, qty: 1 }];
     const sum = o.total || ls.reduce((a, l) => a + l.qty * PRICE, 0);
     const num = 'AA-' + String(10000 + Math.floor(Math.random() * 90000));
     let d = 0.12;
@@ -1148,7 +1194,7 @@ body{display:flex;align-items:center;justify-content:center}
 
   // ---------- redlines: press S (or tap with three fingers) to see the spacing between everything on screen ----------
   (function(){
-    const RL_SEL = ['.title', '.chip', '.price', '.btn', '.lab-get', '.dots', '.heart', '.cart', '.back', '.sizer .grid4',
+    const RL_SEL = ['.title', '.chip', '.price', '.btn', '.lab-get', '.dots', '.heart', '.cart', '.back', '.sizer .head', '.sizer .gtog', '.sizer .grid4',
       '.bag-title', '.line .szchip', '.line .step', '#addsize', '#genhead', '#gtog', '#pickhead', '#grid', '.bag .rule', '.bag .total', '#methods .m',
       '.ocard', '.okeep', '.ck-title', '.ck-back', '.ck-sec', '.ck-place'].join(',');
     let on = false, timer = null;
@@ -1190,7 +1236,7 @@ body{display:flex;align-items:center;justify-content:center}
       const clipTop = Math.max(B.top, 0), clipBot = Math.min(B.bottom, innerHeight);
       let items = [...box.querySelectorAll(RL_SEL)].map(el => ({ el, r: visible(el) })).filter(o => o.r && o.r.bottom > clipTop && o.r.top < clipBot);
       if (box === phone) items = items.filter(o => !o.el.closest('.panel .inner, .order, .ck, .pay'));
-      if (!phone.classList.contains('is-sizing')) items = items.filter(o => !o.el.closest('.sizer'));
+      if (!phone.classList.contains('sz-show')) items = items.filter(o => !o.el.closest('.sizer'));
       items = items.filter(o => !o.el.closest('.ghost'));
       // keep the outermost of nested matches
       items = items.filter(o => !items.some(p => p !== o && p.el.contains(o.el)));
