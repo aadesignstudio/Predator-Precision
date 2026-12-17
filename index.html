@@ -29,10 +29,15 @@ body{display:flex;align-items:center;justify-content:center}
 @media (max-width: 520px){
   /* real phone browser: no fake status bar, 48 tall bar, image area fills what is left */
   :root{ --barh: calc(var(--u)*48 + var(--sab)); --stop: calc(var(--u)*156); --hdr: calc(var(--u)*-32); }
-  html{background:linear-gradient(#fff 0 50%, #000 50% 100%)}
-  body{background:transparent}
-  .phone{width:100vw;height:100dvh;max-height:none}
+  html,body{background:#fff}
+  /* fixed to the screen edges so Safari takes its bar colours from the prototype: black bar at the bottom, white header at the top */
+  .phone{position:fixed;left:0;top:0;width:100vw;height:100dvh;max-height:none}
   .phone .panel .lab-get{top:calc(var(--u)*18.8)}
+  /* 16 under the buttons on phones; the 40 in Figma was home-indicator clearance */
+  html .phone.is-open .panel{height:calc(var(--u)*247 + var(--sab))}
+  html .phone.is-open.is-sizing .panel{height:calc(var(--u)*475 + var(--sab))}
+  html .bag{padding-bottom:calc(var(--u)*16)}
+  html .okeep{bottom:calc(var(--u)*16 + var(--sab))}
 }
 .u{position:absolute}
 .g{display:block;color:var(--ink);overflow:visible}
