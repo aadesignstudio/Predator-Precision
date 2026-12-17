@@ -136,10 +136,11 @@ body{display:flex;align-items:center;justify-content:center}
 .rule{height:1px;background:rgba(255,255,255,.1);margin-bottom:calc(var(--u)*16)}
 .total{display:flex;justify-content:space-between;align-items:center;margin-bottom:calc(var(--u)*24)}
 .total .l .g{color:rgba(255,255,255,.5)}
-.methods .m{height:calc(var(--u)*52);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:flex;align-items:center;padding:0 calc(var(--u)*18);margin-bottom:calc(var(--u)*8);cursor:pointer}
+.methods .m,.m.ghost{height:calc(var(--u)*52);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:flex;align-items:center;padding:0 calc(var(--u)*18);margin-bottom:calc(var(--u)*8);cursor:pointer}
 .methods .m:active{background:rgba(255,255,255,.12)}
 .methods .pad{height:calc(var(--u)*16)}
-.bbtns{display:flex;flex-direction:column-reverse}
+.bbtns{display:flex;flex-direction:column-reverse;position:relative;z-index:2}
+.bag .ghost{z-index:1}
 .bbtns #bagpay{margin-bottom:calc(var(--u)*8);transition:margin var(--dur-sheet) var(--ease-sheet),opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .bbtns #more{transition:flex-basis var(--dur-sheet) var(--ease-sheet),opacity .3s var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .phone.methods-open .bbtns #more{flex-basis:0!important;opacity:0!important;pointer-events:none}
@@ -788,6 +789,7 @@ body{display:flex;align-items:center;justify-content:center}
   // ---------- bag ----------
   const PRICE = 290;
   const SIZES = ['7','7.5','8','8.5','9','9.5','10','10.5','11','11.5','12','12.5','13','13.5','14'];
+  let lineSeq = 0;
   let lines = [], picking = null, methodsOpen = true;   // the cart always shows every way to pay
   const panel = $('panel'), bag = $('bag');
   const total = () => lines.reduce((a, l) => a + l.qty * PRICE, 0);
@@ -801,7 +803,7 @@ body{display:flex;align-items:center;justify-content:center}
 
   function renderBag(){
     $('lines').innerHTML = lines.map((l, i) =>
-      '<div class="line" data-i="' + i + '">' +
+      '<div class="line" data-i="' + i + '" data-key="' + (l.id || (l.id = ++lineSeq)) + '">' +
         '<div class="szchip' + (picking === i ? ' editing' : '') + '" data-act="size">' + T("MEN'S " + l.size, 'B') + '</div>' +
         '<div class="step"><i data-act="dec" aria-label="Decrease">' + ICON.minus + '</i><span class="n">' + T(l.qty, 'A') + '</span><i data-act="inc" aria-label="Increase">' + ICON.plus + '</i></div>' +
       '</div>').join('');
@@ -845,11 +847,95 @@ body{display:flex;align-items:center;justify-content:center}
     phone.classList.remove('has-bag'); closeSheet(); resetAdd();
   }
 
+
+  // ---------- cart choreography: every change to the bag is measured, applied, then animated ----------
+  const EASE_SHEET = 'cubic-bezier(0.32, 0.72, 0, 1)', EASE_FADE = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_MOVE = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function bagParts(){                       // everything in the bag that can move, keyed so it can be found again after a re-render
+    const m = new Map();
+    bag.querySelectorAll('.bag-title, #addsize, .rule, .total, .bbtns, #picker .head').forEach(el => m.set(el.id || el.classList[0], el));
+    bag.querySelectorAll('.line').forEach(el => m.set('line|' + el.dataset.key, el));
+    return m;
+  }
+  function ghost(els, from){                  // copies of leaving rows, pinned where they were (measured from the screen bottom, which never moves)
+    const pr = bag.getBoundingClientRect();
+    return els.map(el => {
+      const r = el.getBoundingClientRect(), g = el.cloneNode(true);
+      Object.assign(g.style, { position: 'absolute', left: (r.left - pr.left) + 'px', width: r.width + 'px', height: r.height + 'px', top: 'auto',
+        bottom: (pr.bottom - r.bottom) + 'px', margin: '0', pointerEvents: 'none', zIndex: 2, opacity: getComputedStyle(el).opacity });
+      g.removeAttribute('id'); g.classList.add('ghost'); bag.appendChild(g); return g;
+    });
+  }
+  function morphBag(change){
+    if (reduceMotion || !phone.classList.contains('is-bagview')) { change(); return; }
+    const u = phone.getBoundingClientRect().width / 402;
+    const before = new Map(); bagParts().forEach((el, k) => before.set(k, el.getBoundingClientRect().top));
+    const hadMethods = $('methods').offsetHeight > 0, hadPicker = $('picker').offsetHeight > 0;
+    const oldRows = hadMethods ? [...$('methods').querySelectorAll('.m')] : [];
+    const oldCells = hadPicker ? [...$('grid').querySelectorAll('.cell')] : [];
+    const rowGhosts = ghost(oldRows), cellGhosts = ghost(oldCells);
+    change();                                  // new layout lands at once; the panel height eases via CSS
+    const parts = bagParts();
+    const closingGrid = hadPicker && $('picker').offsetHeight === 0;
+    const hold = closingGrid ? 170 : 0;        // let the size cells clear before anything travels through them
+    const tot = bag.querySelector('.total'), travel = tot.getBoundingClientRect().top - before.get('total');   // + when the total moves down
+    parts.forEach((el, k) => {
+      const nowTop = el.getBoundingClientRect().top;
+      if (before.has(k)) {
+        const dy = before.get(k) - nowTop;
+        if (Math.abs(dy) > 0.5) el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 620, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
+      } else if (el.classList.contains('line')) {   // a new line opens out from between its neighbours, riding with the row below it
+        let below = el.nextElementSibling, dyBelow = 0;
+        while (below && !before.has('line|' + below.dataset.key)) below = below.nextElementSibling;
+        const ref = below ? 'line|' + below.dataset.key : 'addsize';
+        const refEl = below || $('addsize');
+        dyBelow = before.get(ref) - refEl.getBoundingClientRect().top;
+        el.animate([{ transform: 'translateY(' + dyBelow + 'px)' }, { transform: 'none' }], { duration: 620, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: hold + 200, easing: EASE_FADE, fill: 'backwards' });
+      } else {
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 140, easing: EASE_FADE, fill: 'backwards' });
+      }
+    });
+    // payment rows leaving: the total pushes them down; they dissolve top first, timings overlapping
+    rowGhosts.forEach((g, i) => {
+      const push = Math.max(0, travel) + 10 * u;
+      g.animate([{ transform: 'none' }, { transform: 'translateY(' + push + 'px)' }], { duration: 620, easing: EASE_SHEET, fill: 'forwards' });
+      const a = g.animate([{ opacity: +g.style.opacity }, { opacity: 0 }], { duration: 300, delay: 20 + i * 70, easing: EASE_FADE, fill: 'forwards' });
+      a.onfinish = () => g.remove();
+    });
+    // size cells leaving: the wave runs back, bottom right first, quickly
+    const n = cellGhosts.length;
+    cellGhosts.forEach((g, i) => {
+      const r = Math.floor(i / 4), c = i % 4, rows = Math.ceil(n / 4);
+      const a = g.animate([{ opacity: +g.style.opacity, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }],
+        { duration: 180, delay: ((rows - 1 - r) + (3 - c)) * 14, easing: EASE_FADE, fill: 'forwards' });
+      a.onfinish = () => g.remove();
+    });
+    // payment rows arriving: they rise with the total and resolve top first
+    if (!hadMethods && $('methods').offsetHeight > 0) {
+      const lift = Math.max(0, -travel) + 10 * u;
+      $('methods').querySelectorAll('.m').forEach((el, i) => {
+        el.animate([{ transform: 'translateY(' + lift + 'px)' }, { transform: 'none' }], { duration: 620, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: hold + 90 + i * 70, easing: EASE_FADE, fill: 'backwards' });
+      });
+    }
+    // size cells arriving: a diagonal wave from top left to bottom right
+    if (!hadPicker && $('picker').offsetHeight > 0) {
+      const head = $('picker').querySelector('.head');
+      head.animate([{ opacity: 0 }, { opacity: .5 }], { duration: 400, delay: 120, easing: EASE_FADE, fill: 'backwards' });
+      $('grid').querySelectorAll('.cell').forEach((el, i) => {
+        const r = Math.floor(i / 4), c = i % 4;
+        el.animate([{ opacity: 0, transform: 'translate(' + (-4 * u) + 'px,' + (-6 * u) + 'px) scale(.96)' }, { opacity: 1, transform: 'none' }],
+          { duration: 480, delay: 170 + (r + c) * 34, easing: EASE_MOVE, fill: 'backwards' });
+      });
+    }
+  }
+
   bag.addEventListener('click', (e) => {
     e.stopPropagation();
     const t = e.target.closest('[data-act],[data-size],[data-method],#addsize,#more');
     if (!t) return;
-    if (t.id === 'addsize') { picking = picking === 'new' ? null : 'new';  renderBag(); return; }
+    if (t.id === 'addsize') { morphBag(() => { picking = picking === 'new' ? null : 'new'; renderBag(); }); return; }
     if (t.id === 'more') { methodsOpen = true; picking = null; renderBag(); return; }
     if (t.dataset.method) { checkoutWith(t.dataset.method); return; }
     if (t.dataset.size) {
@@ -860,9 +946,11 @@ body{display:flex;align-items:center;justify-content:center}
         const line = lines[picking], other = lines.find((l, k) => l.size === z && k !== picking);
         if (other) { other.qty += line.qty; lines.splice(picking, 1); } else line.size = z;
       }
-      picking = null; haptic([6]); updateCart(); renderBag(); return;
+      haptic([6]); morphBag(() => { picking = null; updateCart(); renderBag(); }); return;
     }
     const i = +t.closest('.line').dataset.i, act = t.dataset.act;
+    if (act === 'dec' && lines[i].qty === 1 && lines.length === 1) { lines.splice(i, 1); emptied(); return; }
+    const removing = act === 'dec' && lines[i].qty === 1;
     if (act === 'inc') { lines[i].qty = Math.min(9, lines[i].qty + 1); haptic([4]); }
     if (act === 'dec') {
       if (lines[i].qty > 1) lines[i].qty--;
@@ -870,7 +958,8 @@ body{display:flex;align-items:center;justify-content:center}
       haptic([4]);
     }
     if (act === 'size') { picking = picking === i ? null : i;  }
-    updateCart(); renderBag();
+    if (act === 'size' || removing) morphBag(() => { updateCart(); renderBag(); });
+    else { updateCart(); renderBag(); }
   });
   // ---------- size chip: change size from the Get it now sheet ----------
   let size = '9';
