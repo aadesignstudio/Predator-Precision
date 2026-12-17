@@ -1,0 +1,769 @@
+import json, re
+G = json.load(open('/home/claude/proto/assets/glyphs.json'))
+
+def glyph(name, cls='', w=None, h=None, extra=''):
+    g = G[name]
+    inner = g['svg']
+    # strip ids so duplicates don't collide
+    inner = re.sub(r' id="[^"]*"', '', inner)
+    if 'stroke=' in inner and 'fill=' not in inner: inner = inner.replace('<path ', '<path fill="none" ')
+    w = w or g['w']; h = h or g['h']
+    return f'<svg class="g {cls}" viewBox="{g["vb"]}" width="{w:.2f}" height="{h:.2f}" {extra} aria-hidden="true">{inner}</svg>'
+
+html = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#ffffff">
+<title>Predator Precision · prototype</title>
+<meta name="claude:search" content="Interactive mobile prototype of a sneaker product page and checkout flow for a football boot. Tap Get it now to open a size sheet, add to bag, pay with Apple Pay and see an order placed screen. Tilt the phone or drag to rotate the boot. Monospaced black and white e-commerce UI concept.">
+<style>
+:root{
+  --u: calc(100vw / 402);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --ink:#000; --paper:#fff; --sheet:#EFEFEF; --chip:#fff; --btn2:#FCFCFC;
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+@media (min-aspect-ratio: 402/874) and (min-width: 521px){ :root{ --u: calc(100dvh / 874); } }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;background:#111;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+body{display:flex;align-items:center;justify-content:center}
+.phone{position:relative;isolation:isolate;width:calc(var(--u)*402);height:100dvh;max-height:calc(var(--u)*874 + var(--sab));background:var(--paper);overflow:hidden}
+@media (min-aspect-ratio: 402/874) and (min-width: 521px){ .phone{height:calc(var(--u)*874)} }
+@media (max-width: 520px){ html,body{background:#fff} .phone{width:100vw;height:100dvh;max-height:none} }
+.u{position:absolute}
+.g{display:block;color:var(--ink);overflow:visible}
+
+
+/* chrome */
+.back{left:calc(var(--u)*16);top:calc(var(--u)*48);width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:50%;background:rgba(0,0,0,.03);display:grid;place-items:center;transition:opacity .4s var(--ease-out)}
+.back .g{width:calc(var(--u)*6.4);height:calc(var(--u)*10.4);margin-left:calc(var(--u)*-1)}
+.heart{left:calc(var(--u)*330);top:calc(var(--u)*58);width:calc(var(--u)*18);height:calc(var(--u)*15);display:grid;place-items:center}
+.heart .g{width:100%;height:100%}
+.cart{left:calc(var(--u)*368);top:calc(var(--u)*58);width:calc(var(--u)*18);height:calc(var(--u)*15)}
+.cart .shell{position:absolute;left:calc(var(--u)*-1.2);top:calc(var(--u)*1.8);width:calc(var(--u)*20.4);height:calc(var(--u)*14.4)}
+.cart .shell .g,.heart .g{width:100%;height:100%}
+.cart .count{position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*9.7);display:grid;place-items:center;transform-origin:50% 60%}
+.cart .count .g{width:calc(var(--u)*6.84);height:calc(var(--u)*9.7);position:absolute;left:50%;top:0;transform:translateX(-50%);transition:opacity .22s var(--ease-out), transform .36s var(--ease-out)}
+.cart .count .n1{opacity:0;transform:translate(-50%,40%)}
+.cart.one .count .n0{opacity:0;transform:translate(-50%,-40%)}
+.cart.one .count .n1{opacity:1;transform:translateX(-50%)}
+.cart.bump .count{animation:bump .5s var(--ease-out)}
+@keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.35)}100%{transform:scale(1)}}
+
+/* product */
+.title{left:calc(var(--u)*16);top:calc(var(--u)*109);width:calc(var(--u)*153.5);height:calc(var(--u)*23.4)}
+.title .g,.price .g{width:100%;height:100%}
+.price{left:calc(var(--u)*16);top:calc(var(--u)*150);width:calc(var(--u)*31.7);height:calc(var(--u)*13.2);opacity:.5}
+.stage{left:-1px;top:calc(var(--u)*188);width:calc(100% + 2px);height:calc(var(--u)*585 + 4px);overflow:hidden;background:#fff;touch-action:none;cursor:grab}
+.stage:active{cursor:grabbing}
+.slide{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;will-change:transform;backface-visibility:hidden}
+.par{position:absolute;top:0;bottom:0;left:-36%;right:-36%;will-change:transform}
+.boot{position:absolute;inset:0}
+.boot video,.boot canvas{position:absolute;left:calc(var(--u)*(-6.0 + 402*0.36));top:calc(var(--u)*-28.9);width:calc(var(--u)*421.5);height:calc(var(--u)*562.0);display:block;object-fit:cover;pointer-events:none;background:#fff}
+.shot{position:absolute;left:50%;top:0;width:calc(100% / 1.72 + 1px);height:100%;margin-left:calc(-100% / 3.44 - .5px);object-fit:cover;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.ph{position:absolute;inset:0;display:grid;place-items:center}
+.ph i{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 46%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%)}
+.ph span{position:relative;font:500 calc(var(--u)*11)/1 ui-monospace, "SF Mono", Menlo, monospace;letter-spacing:.14em;color:rgba(0,0,0,.35);text-transform:uppercase}
+.ph b{position:absolute;left:50%;top:50%;width:calc(var(--u)*150);height:calc(var(--u)*150);margin:calc(var(--u)*-75) 0 0 calc(var(--u)*-75);border:1px solid rgba(0,0,0,.08);border-radius:50%}
+.dots{left:calc(var(--u)*153);top:calc(var(--u)*713);width:calc(var(--u)*96);height:calc(var(--u)*24);border-radius:calc(var(--u)*6);background:rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5);padding:0 calc(var(--u)*10);pointer-events:none}
+.dots i{flex:none;width:calc(var(--u)*4);height:calc(var(--u)*4);border-radius:50%;background:rgba(0,0,0,.2);transition:background .25s var(--ease-out)}
+.dots i.on{background:#fff}
+.dots{transition:background-color .35s var(--ease-out),-webkit-backdrop-filter .35s,backdrop-filter .35s}
+.dots.photo{background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
+.dots.photo i{background:rgba(255,255,255,.4)}
+.dots.photo i.on{background:#fff}
+/* infinite pagination: three live dots driven by swipe position */
+.dots{left:calc(var(--u)*179);width:calc(var(--u)*44);display:block!important;padding:0!important}
+.dots i{position:absolute;left:0;top:calc(50% - var(--u)*3);width:calc(var(--u)*6);height:calc(var(--u)*6);border-radius:50%;transition:none!important;will-change:transform,opacity;transform-origin:50% 50%}
+
+
+/* bag view: the sheet as checkout */
+.phone.is-bagview .panel .inner{visibility:hidden}
+.bag{position:absolute;left:0;right:0;bottom:var(--sab);padding:calc(var(--u)*32) calc(var(--u)*16 + 1px) calc(var(--u)*40);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out)}
+.phone.is-bagview .bag{opacity:1;transition:none}
+.phone.is-bagview.is-open .bag{pointer-events:auto}
+/* same build as the Get it now sheet: each part rises and fades in, top to bottom */
+.bag > :not(.bbtns){opacity:0;transform:translateY(calc(var(--u)*14));transition:opacity .3s var(--ease-out),transform .45s var(--ease-out)}
+.phone.is-open .bag > :not(.bbtns){opacity:1;transform:none}
+.phone.is-open .bag > .bag-title{transition-delay:.07s}
+.phone.is-open .bag > #lines{transition-delay:.09s}
+.phone.is-open .bag > #addsize,.phone.is-open .bag > #picker{transition-delay:.1s}
+.phone.is-open .bag > .rule,.phone.is-open .bag > .total,.phone.is-open .bag > #methods{transition-delay:.105s}
+.phone.is-open .bag > #addsize{opacity:.5}
+.phone.is-open .bag > #addsize.on{opacity:1}
+.bag .g{color:#fff;display:block}
+.bag-title{margin-bottom:calc(var(--u)*24)}
+.bag-title .g{width:calc(var(--u)*153.5);height:calc(var(--u)*23.4)}
+.line{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*40);margin-bottom:calc(var(--u)*8)}
+.szchip{height:calc(var(--u)*31);padding:0 calc(var(--u)*14);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
+.szchip.editing{background:#fff}.szchip.editing .g{color:#000}
+.step{display:flex;align-items:center;gap:calc(var(--u)*6)}
+.step i{width:calc(var(--u)*40);height:calc(var(--u)*40);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;transition:transform .2s var(--ease-out),background .2s}
+.step i:active{transform:scale(.92);background:rgba(255,255,255,.12)}
+.step i svg{width:calc(var(--u)*12);height:calc(var(--u)*12);color:#fff;overflow:visible}
+.step .n{min-width:calc(var(--u)*26);display:grid;place-items:center}
+.addsize{height:calc(var(--u)*31);display:flex;align-items:center;align-self:flex-start;cursor:pointer;opacity:.5;margin-bottom:calc(var(--u)*16)}
+.addsize.on{opacity:1}
+.drawer{overflow:hidden;max-height:0;transition:max-height .56s var(--ease-sheet)}
+.picker .head{height:calc(var(--u)*24);display:flex;align-items:flex-start;opacity:.5}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*8);padding-bottom:calc(var(--u)*24)}
+.cell{height:calc(var(--u)*43);border-radius:calc(var(--u)*8);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
+.cell:active{background:rgba(255,255,255,.12)}
+.cell.sel{background:#fff}.cell.sel .g{color:#000}
+.rule{height:1px;background:rgba(255,255,255,.1);margin-bottom:calc(var(--u)*16)}
+.total{display:flex;justify-content:space-between;align-items:center;margin-bottom:calc(var(--u)*24)}
+.total .l .g{color:rgba(255,255,255,.5)}
+.methods .m{height:calc(var(--u)*52);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:flex;align-items:center;padding:0 calc(var(--u)*18);margin-bottom:calc(var(--u)*8);cursor:pointer}
+.methods .m:active{background:rgba(255,255,255,.12)}
+.methods .pad{height:calc(var(--u)*16)}
+.bbtns{display:flex;flex-direction:column-reverse;gap:calc(var(--u)*8);height:calc(var(--u)*104)}
+.bbtns .btn{flex:0 0 calc(var(--u)*48)}
+.pay .amt{position:absolute;left:calc(var(--u)*18);top:calc(var(--u)*332);font-family:ui-rounded,"SF Pro Rounded","SF Compact Rounded",-apple-system,system-ui,sans-serif;font-weight:500;font-size:calc(var(--u)*30);line-height:calc(var(--u)*36);letter-spacing:calc(var(--u)*0.73);color:#333;mix-blend-mode:multiply;font-variant-numeric:tabular-nums}
+
+/* scrim */
+.scrim{inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .5s var(--ease-out)}
+
+/* panel: the Get it now bar that becomes the sheet */
+.panel{left:-1px;bottom:0;width:calc(100% + 2px);height:calc(var(--u)*101 + var(--sab));background:#000;border-radius:0;overflow:hidden;transition:height .56s var(--ease-sheet),background-color .4s var(--ease-out),border-radius .4s var(--ease-out),transform .5s var(--ease-out),filter .5s var(--ease-out),opacity .5s var(--ease-out);will-change:height,transform;cursor:pointer}
+.panel .lab-get{position:absolute;left:0;right:0;top:calc(var(--u)*45);display:flex;justify-content:center;transition:opacity .22s var(--ease-out),transform .3s var(--ease-out)}
+.panel .lab-get .g{color:#fff;width:calc(var(--u)*80.4);height:calc(var(--u)*10.4)}
+.panel .inner{position:absolute;inset:0;pointer-events:none}
+.panel .inner > *{opacity:0;transform:translateY(calc(var(--u)*14));transition:opacity .3s var(--ease-out),transform .45s var(--ease-out)}
+.panel .title{top:calc(var(--u)*34);left:calc(var(--u)*16)}
+.panel .title .g,.panel .price .g{color:#fff}
+.panel .price{top:calc(var(--u)*73);left:calc(var(--u)*16)}
+.chip{left:auto;right:calc(var(--u)*16 + 1px);top:calc(var(--u)*32);height:calc(var(--u)*31);padding:0 calc(var(--u)*16.15);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chip .g{color:#fff;transition:color .2s var(--ease-out)}
+.chip{transition:opacity .3s var(--ease-out),transform .45s var(--ease-out),background-color .2s var(--ease-out)!important}
+.phone.is-sizing .panel .chip{background:#fff}
+.phone.is-sizing .panel .chip .g{color:#0e0e0e}
+/* size picker inside the Get it now sheet */
+.sizer{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*111);width:calc(var(--u)*370)}
+.sizer .grid4{padding-bottom:0}
+.sizer .cell .g{color:#fff;display:block}
+.sizer .cell.sel .g{color:#0e0e0e}
+.phone.is-open .panel .inner > .sizer{opacity:1;transform:none;pointer-events:none}
+.sizer .cell{opacity:0;transform:translateY(calc(var(--u)*10));transition:opacity .25s var(--ease-out),transform .4s var(--ease-out),background-color .2s var(--ease-out)}
+.phone.is-sizing .sizer{pointer-events:auto!important}
+.phone.is-sizing .sizer .cell{opacity:1;transform:none;transition-delay:calc(var(--i) * 14ms + 80ms),calc(var(--i) * 14ms + 80ms),0s}
+.btns{transition:top .56s var(--ease-sheet)!important}
+.phone.is-sizing .btns{top:calc(var(--u)*355)}
+.phone.is-open.is-sizing .panel{height:calc(var(--u)*499 + var(--sab))}
+.btns{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*127);width:calc(var(--u)*370);height:calc(var(--u)*104);display:flex;flex-direction:column;gap:calc(var(--u)*8);opacity:1!important;transform:none!important}
+.btn{flex:0 0 calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;opacity:0;transform:translateY(calc(var(--u)*22));transition:opacity .28s var(--ease-out),transform .46s var(--ease-out)}
+.btn:active{transform:scale(.97)!important}
+.btn.sec{background:rgba(255,255,255,.05)}
+.btn.sec .g{color:#fff}
+.btn.pri{background:#fcfcfc}
+.btn.pri .g{color:#0e0e0e;width:calc(var(--u)*72);height:calc(var(--u)*10)}
+.btn .lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*10);transition:opacity .18s var(--ease-out),transform .32s var(--ease-out)}
+.btn .lab.hide{opacity:0;transform:translateY(calc(var(--u)*5));pointer-events:none}
+.lab-add .g{width:calc(var(--u)*80.4);height:calc(var(--u)*10.4)}
+.lab-added .g.t{width:calc(var(--u)*96.6);height:calc(var(--u)*10.4)}
+.lab-keep .g{color:#fff}
+/* switching the open sheet into the checkout view */
+.phone.bag-swap .panel .inner > *{opacity:0!important;transform:translateY(calc(var(--u)*-8))!important;transition:opacity .18s var(--ease-out),transform .3s var(--ease-out)!important}
+.phone.bag-swap .panel .btns .btn{opacity:0!important;transition:opacity .18s var(--ease-out)!important}
+.phone.bag-enter .bag > *,.phone.bag-enter .bbtns .btn{opacity:0!important;transform:translateY(calc(var(--u)*14))!important;transition:none!important}
+.phone.bag-enter .bbtns .btn{transform:translateY(calc(var(--u)*22))!important}
+.panel,.pay{touch-action:none}
+.check{width:calc(var(--u)*11.4);height:calc(var(--u)*8.9);transform:scale(.55);transform-origin:50% 60%;transition:transform .55s cubic-bezier(.34,1.56,.64,1) .04s}
+.check path{stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .42s var(--ease-out) .06s}
+.lab-added:not(.hide) .check{transform:scale(1)}
+.lab-added:not(.hide) .check path{stroke-dashoffset:0}
+
+/* states */
+.phone.is-open .scrim{opacity:1;pointer-events:auto}
+.phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*271 + var(--sab));border-radius:calc(var(--u)*16) calc(var(--u)*16) 0 0;cursor:default}
+.phone.is-open .panel .lab-get{opacity:0;transform:translateY(calc(var(--u)*-10))}
+.panel .lab-co{opacity:0}
+.panel .lab-co .g{width:calc(var(--u)*64);height:calc(var(--u)*10)}
+.phone.has-bag .panel .lab-gin{opacity:0}
+.phone.has-bag:not(.is-open) .panel .lab-co{opacity:1}
+.phone.is-open .panel .inner{pointer-events:auto}
+.phone.is-open .panel .inner > *{opacity:1;transform:none}
+.phone.is-open .panel .inner > .price{opacity:.5}
+.phone.is-open .panel .title{transition-delay:.07s}
+.phone.is-open .panel .chip{transition-delay:.09s}
+.phone.is-open .panel .price{transition-delay:.1s}
+.phone.is-open .btn{opacity:1;transform:none}
+.phone.is-open .btn.sec{transition-delay:.15s}
+.phone.is-open .btn.pri{transition-delay:.11s}
+.payscrim{left:-1px;right:-1px;top:0;bottom:-1px;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .45s var(--ease-out)}
+.phone.is-pay .payscrim{opacity:1;pointer-events:auto}
+.pay{left:calc(var(--u)*8);bottom:calc(var(--u)*8 + var(--sab));width:calc(var(--u)*386);height:calc(var(--u)*460);transform:translateY(calc(100% + var(--u)*30));transition:transform .56s var(--ease-sheet);will-change:transform;filter:drop-shadow(0 calc(var(--u)*8) calc(var(--u)*24) rgba(0,0,0,.16))}
+.pay .clip{position:absolute;inset:0;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20386%20460%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M331.6%200%20c19.042%200%2028.563%200%2035.836%203.706%20a34%2034%200%200%201%2014.859%2014.859%20c3.706%207.273%203.706%2016.794%203.706%2035.836%20L386%20405.6%20c0%2019.042%200%2028.563%20-3.706%2035.836%20a34%2034%200%200%201%20-14.859%2014.859%20c-7.273%203.706%20-16.794%203.706%20-35.836%203.706%20L54.4%20460%20c-19.042%200%20-28.563%200%20-35.836%20-3.706%20a34%2034%200%200%201%20-14.859%20-14.859%20c-3.706%20-7.273%20-3.706%20-16.794%20-3.706%20-35.836%20L0%2054.4%20c0%20-19.042%200%20-28.563%203.706%20-35.836%20a34%2034%200%200%201%2014.859%20-14.859%20c7.273%20-3.706%2016.794%20-3.706%2035.836%20-3.706%20Z%22%20fill%3D%22%23000%22/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20386%20460%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M331.6%200%20c19.042%200%2028.563%200%2035.836%203.706%20a34%2034%200%200%201%2014.859%2014.859%20c3.706%207.273%203.706%2016.794%203.706%2035.836%20L386%20405.6%20c0%2019.042%200%2028.563%20-3.706%2035.836%20a34%2034%200%200%201%20-14.859%2014.859%20c-7.273%203.706%20-16.794%203.706%20-35.836%203.706%20L54.4%20460%20c-19.042%200%20-28.563%200%20-35.836%20-3.706%20a34%2034%200%200%201%20-14.859%20-14.859%20c-3.706%20-7.273%20-3.706%20-16.794%20-3.706%20-35.836%20L0%2054.4%20c0%20-19.042%200%20-28.563%203.706%20-35.836%20a34%2034%200%200%201%2014.859%20-14.859%20c7.273%20-3.706%2016.794%20-3.706%2035.836%20-3.706%20Z%22%20fill%3D%22%23000%22/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.pay img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.pay .x{position:absolute;right:calc(var(--u)*8);top:calc(var(--u)*6);width:calc(var(--u)*56);height:calc(var(--u)*56);cursor:pointer}
+.pay .side{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*96);cursor:pointer}
+.pay .done{position:absolute;inset:0;background:#fff;display:grid;place-items:center;align-content:center;gap:calc(var(--u)*14);opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out)}
+.pay .ring{width:calc(var(--u)*64);height:calc(var(--u)*64);border-radius:50%;border:calc(var(--u)*3) solid #0a84ff;display:grid;place-items:center;transform:scale(.6);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.pay .ring .check{width:calc(var(--u)*26);height:calc(var(--u)*20);color:#0a84ff}
+.pay .ring .check path{stroke-dashoffset:14;transition:stroke-dashoffset .4s var(--ease-out) .2s}
+.pay .done em{font:600 calc(var(--u)*17)/1 -apple-system, system-ui, sans-serif;font-style:normal;color:#000;letter-spacing:-.01em}
+.phone.is-pay .pay{transform:translateY(0)}
+.phone.is-paid .pay .done{opacity:1}
+.phone.is-paid .pay .ring{transform:scale(1)}
+.phone.is-paid .pay .ring .check path{stroke-dashoffset:0}
+.cue{left:calc(var(--u)*272);top:calc(var(--u)*266);width:calc(var(--u)*121);height:calc(var(--u)*106.67);pointer-events:none;opacity:0;transform:translateX(calc(var(--u)*10));transition:opacity .4s var(--ease-out),transform .5s var(--ease-out)}
+.cue em{position:absolute;left:0;width:calc(var(--u)*107);top:50%;transform:translateY(-50%);font-family:"SF Pro", -apple-system, system-ui, sans-serif;font-size:calc(var(--u)*18);font-style:normal;font-weight:400;line-height:calc(var(--u)*21);color:#fff;text-align:right;letter-spacing:0;white-space:nowrap}
+.cue i{position:absolute;left:calc(var(--u)*116);top:0;width:calc(var(--u)*5);height:100%;border-radius:999px;background:#fff;animation:cue 1.6s ease-in-out infinite}
+@keyframes cue{0%,100%{opacity:.55}50%{opacity:1}}
+.phone.is-pay .cue{opacity:1;transform:none;transition-delay:.35s}
+.phone.is-paid .cue{opacity:0;transition-delay:0s}
+
+/* order placed */
+.order{inset:0;background:#0e0e0e;color:#fff;opacity:0;visibility:hidden;transition:opacity .45s var(--ease-out),visibility 0s linear .45s}
+.phone.is-placed .order{opacity:1;visibility:visible;transition:opacity .45s var(--ease-out),visibility 0s}
+.order .g{color:#fff}
+.order .okeep .g{color:#000}
+.ocontent{position:absolute;left:calc(var(--u)*16);top:calc(var(--u)*97);width:calc(var(--u)*370);display:flex;flex-direction:column;gap:calc(var(--u)*4)}
+.ocard{background:rgba(255,255,255,.05);border-radius:calc(var(--u)*8)}
+.ohead{padding:calc(var(--u)*16);display:flex;flex-direction:column;gap:calc(var(--u)*16)}
+.oring{width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:50%;background:#fff;display:grid;place-items:center;transform:scale(.5);opacity:0;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .2s var(--ease-out)}
+.phone.is-placed .oring{transform:none;opacity:1;transition-delay:.14s}
+.oring svg{width:calc(var(--u)*14);height:calc(var(--u)*14);overflow:visible}
+.oring path{stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .38s cubic-bezier(.65,0,.35,1)}
+.phone.is-placed .oring path{stroke-dashoffset:0;transition-delay:.4s}
+.ln{display:block;height:calc(var(--u)*12.88)}
+.ln .g{display:block;position:relative;top:calc(var(--u)*1.9)}
+.dim{opacity:.5}
+.orow{display:flex;justify-content:space-between;align-items:flex-start}
+.orule{height:1px;background:rgba(255,255,255,.1)}
+.oblock{display:flex;flex-direction:column;gap:calc(var(--u)*12)}
+.oitem{padding:calc(var(--u)*12) calc(var(--u)*16) calc(var(--u)*12) calc(var(--u)*12);display:flex;align-items:center;gap:calc(var(--u)*16)}
+.othumb{width:calc(var(--u)*68);height:calc(var(--u)*68);border-radius:calc(var(--u)*6);background:#fff;overflow:hidden;flex:none}
+.othumb img{width:100%;height:100%;display:block}
+.otext{display:flex;flex-direction:column;gap:calc(var(--u)*8)}
+.oname{height:calc(var(--u)*26)}
+.oname .g{width:calc(var(--u)*153.5);height:calc(var(--u)*23.4);display:block;color:#fff;position:relative;top:calc(var(--u)*2.25)}
+.osum{padding:calc(var(--u)*16);display:flex;flex-direction:column;gap:calc(var(--u)*12)}
+.okeep{position:absolute;left:calc(var(--u)*16);bottom:calc(var(--u)*40 + var(--sab));width:calc(var(--u)*370);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);background:#fcfcfc;color:#000;display:grid;place-items:center;cursor:pointer}
+.okeep:active{transform:scale(.98)!important}
+.order .rise{opacity:0;transform:translateY(calc(var(--u)*14));transition:opacity .3s var(--ease-out),transform .45s var(--ease-out)}
+.phone.is-placed .order .rise{opacity:1;transform:none;transition-delay:var(--d)}
+.phone.is-placed .scrim,.phone.is-placed .panel,.phone.is-placed .pay,.phone.is-placed .cue{transition-delay:.5s;opacity:0}
+
+
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+
+  <!-- product -->
+  <div class="u back" id="back">__BACK__</div>
+  <div class="u heart">__HEART__</div>
+  <div class="u cart" id="cart"><div class="shell">__CART__</div><div class="count">__BAG0__N__BAG1__N</div></div>
+  <div class="u title">__TITLE__</div>
+  <div class="u price">__PRICE__</div>
+  <div class="u stage" id="stage">
+    <div class="slide"><div class="par"><div class="boot" id="boot"><video id="loop" poster="poster.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-label="Predator Precision David Beckham"><source src="boot-loop-hevc.mp4" type='video/mp4; codecs="hvc1"'><source src="boot-loop-h264.mp4" type="video/mp4"></video></div></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g01.webp" alt="Shoebox engraved with England vs Greece, Manchester, 06.10.2001" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g02.webp" alt="Predator Precision x-ray, top view" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g03.webp" alt="Predator Precision in low light" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g04.webp" alt="David Beckham mid-strike" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g05.webp" alt="Predator Precision soleplate" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g06.webp" alt="England, Manchester, 06.10 embossed lettering" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g07.webp" alt="Predator Precision heel close-up" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g08.webp" alt="Goal net from below" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g09.webp" alt="Predator Precision heel" decoding="async" draggable="false"></div></div>
+  </div>
+  <div class="u dots" id="dots"><i></i><i></i><i></i><i></i><i></i></div>
+
+
+  <!-- scrim + morphing panel -->
+  <div class="u scrim" id="scrim"></div>
+  <div class="u panel" id="panel">
+    <div class="lab-get lab-gin" id="get">__GET__</div>
+    <div class="lab-get lab-co">__CHECKOUT__</div>
+    <div class="inner">
+      <div class="u title">__TITLE__</div>
+      <div class="u price">__PRICE__</div>
+      <div class="u chip" id="chip" role="button" aria-label="Change size">__CHIP__</div>
+      <div class="u sizer" id="sizer"><div class="grid4" id="szgrid"></div></div>
+      <div class="u btns">
+        <div class="btn pri" id="applepay">__APPLEPAY2__</div>
+        <div class="btn sec" id="add">
+          <div class="lab lab-add">__ADD__</div>
+          <div class="lab lab-added hide"><svg class="g check" viewBox="19 477 11.4 8.9" aria-hidden="true"><path d="M20 481.707L23 484.707L29 478.207" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none"/></svg><span class="t-wrap">__ADDED__</span></div>
+          <div class="lab lab-keep hide">__KEEP__</div>
+        </div>
+      </div>
+    </div>
+    <div class="bag" id="bag">
+      <div class="bag-title">__TITLE__</div>
+      <div id="lines"></div>
+      <div class="addsize" id="addsize"></div>
+      <div class="drawer picker" id="picker"><div class="head" id="pickhead"></div><div class="grid4" id="grid"></div></div>
+      <div class="rule"></div>
+      <div class="total"><span class="l" id="totL"></span><span class="r" id="totR"></span></div>
+      <div class="drawer methods" id="methods"></div>
+      <div class="bbtns"><div class="btn sec" id="more"></div><div class="btn pri" id="bagpay">__APPLEPAY2__</div></div>
+    </div>
+  </div>
+
+  <!-- apple pay -->
+  <div class="u payscrim" id="payscrim"></div>
+  <div class="u cue"><em>Double Click<br>to Pay</em><i></i></div>
+  <div class="u pay" id="pay">
+    <div class="clip"><img src="applepay-sheet.webp?v=3" alt="Apple Pay"><div class="amt" id="amt">$290.00</div><div class="done"><div class="ring"><svg class="g check" viewBox="19 477 11.4 8.9" aria-hidden="true"><path d="M20 481.707L23 484.707L29 478.207" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none"/></svg></div><em>Done</em></div></div>
+    <div class="x" id="payx" aria-label="Cancel"></div>
+    <div class="side" id="confirm" aria-label="Confirm"></div>
+  </div>
+
+  <!-- order placed -->
+  <div class="u order" id="order">
+    <div class="u heart">__HEART__</div>
+    <div class="u cart"><div class="shell">__CART__</div><div class="count">__BAG0__N</div></div>
+    <div class="ocontent" id="ocontent"></div>
+    <div class="okeep rise" id="keep2" style="--d:.34s"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const NB = {"A": {"adv": 8.125, "h": 10, "g": {"A": "M 6.75,9.62 L 6.15,7.76 L 2.85,7.76 L 2.26,9.62 C 2.21,9.76 2.11,9.87 1.97,9.95 C 1.83,10.01 1.68,10.02 1.53,9.97 C 1.39,9.93 1.28,9.84 1.21,9.71 C 1.14,9.57 1.13,9.42 1.18,9.27 L 3.95,0.58 C 4.05,0.31 4.23,0.18 4.5,0.2 C 4.78,0.18 4.97,0.31 5.06,0.58 L 7.83,9.27 C 7.88,9.42 7.86,9.57 7.79,9.71 C 7.72,9.84 7.62,9.93 7.48,9.97 C 7.33,10.02 7.18,10.01 7.03,9.95 C 6.89,9.87 6.8,9.76 6.75,9.62 Z M 4.5,2.58 L 3.21,6.64 L 5.8,6.64 L 4.5,2.58 Z", "B": "M 1.7,0.2 L 5.49,0.2 C 6.15,0.2 6.7,0.43 7.16,0.89 C 7.63,1.34 7.86,1.9 7.86,2.55 L 7.86,3.28 C 7.86,3.95 7.58,4.56 7.02,5.1 C 7.58,5.66 7.86,6.27 7.86,6.92 L 7.86,7.63 C 7.86,8.3 7.63,8.86 7.17,9.31 C 6.72,9.77 6.16,10 5.49,10 L 1.7,10 C 1.55,10 1.42,9.94 1.31,9.83 C 1.19,9.72 1.14,9.59 1.14,9.44 L 1.14,0.76 C 1.14,0.61 1.19,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 Z M 6.74,7.63 L 6.74,6.92 C 6.74,6.57 6.62,6.28 6.37,6.04 C 6.13,5.79 5.84,5.66 5.49,5.66 L 2.26,5.66 L 2.26,8.88 L 5.49,8.88 C 5.84,8.88 6.13,8.76 6.37,8.52 C 6.62,8.27 6.74,7.98 6.74,7.63 Z M 6.74,3.28 L 6.74,2.55 C 6.74,2.22 6.62,1.93 6.37,1.68 C 6.13,1.44 5.84,1.32 5.49,1.32 L 2.26,1.32 L 2.26,4.53 L 5.49,4.53 C 5.84,4.53 6.13,4.4 6.37,4.16 C 6.62,3.92 6.74,3.62 6.74,3.28 Z", "C": "M 6.74,2.57 C 6.74,2.22 6.62,1.93 6.37,1.68 C 6.13,1.44 5.84,1.32 5.49,1.32 L 3.52,1.32 C 3.17,1.32 2.87,1.44 2.62,1.68 C 2.38,1.93 2.26,2.22 2.26,2.55 L 2.26,7.63 C 2.26,7.95 2.38,8.24 2.64,8.5 C 2.89,8.75 3.18,8.88 3.52,8.88 L 5.49,8.88 C 5.81,8.88 6.09,8.75 6.35,8.5 C 6.61,8.25 6.74,7.96 6.74,7.62 C 6.74,7.47 6.79,7.34 6.91,7.23 C 7.02,7.12 7.15,7.06 7.3,7.06 C 7.46,7.06 7.59,7.12 7.69,7.23 C 7.8,7.33 7.86,7.46 7.86,7.62 C 7.86,8.28 7.63,8.85 7.16,9.31 C 6.7,9.77 6.15,10 5.49,10 L 3.52,10 C 2.87,10 2.31,9.77 1.84,9.31 C 1.37,8.85 1.14,8.29 1.14,7.63 L 1.14,2.55 C 1.14,1.9 1.37,1.34 1.82,0.89 C 2.29,0.43 2.86,0.2 3.52,0.2 L 5.49,0.2 C 6.16,0.2 6.72,0.43 7.17,0.89 C 7.63,1.34 7.86,1.9 7.86,2.57 C 7.86,2.72 7.8,2.86 7.69,2.97 C 7.59,3.07 7.46,3.13 7.3,3.13 C 7.15,3.13 7.02,3.07 6.91,2.97 C 6.79,2.86 6.74,2.72 6.74,2.57 Z", "D": "M 1.7,0.2 L 5.49,0.2 C 6.15,0.2 6.7,0.43 7.16,0.89 C 7.62,1.34 7.86,1.9 7.86,2.55 L 7.86,7.62 C 7.86,8.28 7.62,8.85 7.16,9.31 C 6.7,9.77 6.15,10 5.49,10 L 1.7,10 C 1.55,10 1.42,9.94 1.31,9.83 C 1.2,9.72 1.14,9.59 1.14,9.44 L 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 Z M 5.49,1.32 L 2.26,1.32 L 2.26,8.88 L 5.49,8.88 C 5.84,8.88 6.13,8.76 6.38,8.52 C 6.62,8.26 6.74,7.96 6.74,7.62 L 6.74,2.55 C 6.74,2.22 6.62,1.93 6.38,1.68 C 6.13,1.44 5.84,1.32 5.49,1.32 Z", "E": "M 7.69,0.37 C 7.8,0.47 7.86,0.6 7.86,0.76 C 7.86,0.92 7.8,1.05 7.69,1.17 C 7.59,1.27 7.46,1.32 7.3,1.32 L 2.26,1.32 L 2.26,4.54 L 7.3,4.54 C 7.46,4.54 7.59,4.6 7.69,4.71 C 7.8,4.81 7.86,4.94 7.86,5.1 C 7.86,5.26 7.8,5.39 7.69,5.51 C 7.59,5.61 7.46,5.66 7.3,5.66 L 2.26,5.66 L 2.26,8.88 L 7.3,8.88 C 7.46,8.88 7.59,8.94 7.69,9.05 C 7.8,9.15 7.86,9.28 7.86,9.44 C 7.86,9.6 7.8,9.73 7.69,9.85 C 7.59,9.95 7.46,10 7.3,10 L 1.7,10 C 1.54,10 1.41,9.95 1.29,9.85 C 1.19,9.73 1.14,9.6 1.14,9.44 L 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 L 7.3,0.2 C 7.46,0.2 7.59,0.26 7.69,0.37 Z", "F": "M 2.09,9.85 C 1.99,9.95 1.86,10 1.7,10 C 1.54,10 1.41,9.95 1.29,9.85 C 1.19,9.73 1.14,9.6 1.14,9.44 L 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 L 7.3,0.2 C 7.46,0.2 7.59,0.26 7.69,0.37 C 7.8,0.47 7.86,0.6 7.86,0.76 C 7.86,0.92 7.8,1.05 7.69,1.17 C 7.59,1.27 7.46,1.32 7.3,1.32 L 2.26,1.32 L 2.26,4.54 L 7.3,4.54 C 7.46,4.54 7.59,4.6 7.69,4.71 C 7.8,4.81 7.86,4.94 7.86,5.1 C 7.86,5.26 7.8,5.39 7.69,5.51 C 7.59,5.61 7.46,5.66 7.3,5.66 L 2.26,5.66 L 2.26,9.44 C 2.26,9.6 2.2,9.73 2.09,9.85 Z", "G": "M 7.3,4.54 C 7.45,4.54 7.58,4.6 7.69,4.71 C 7.8,4.82 7.86,4.95 7.86,5.1 L 7.86,7.62 C 7.86,8.28 7.62,8.85 7.16,9.31 C 6.7,9.77 6.15,10 5.49,10 L 3.52,10 C 2.87,10 2.31,9.77 1.84,9.31 C 1.37,8.85 1.14,8.29 1.14,7.63 L 1.14,2.55 C 1.14,1.9 1.37,1.34 1.82,0.89 C 2.29,0.43 2.86,0.2 3.52,0.2 L 5.49,0.2 C 6.16,0.2 6.71,0.43 7.17,0.89 C 7.63,1.34 7.86,1.9 7.86,2.57 C 7.86,2.72 7.8,2.86 7.69,2.97 C 7.59,3.07 7.46,3.13 7.3,3.13 C 7.15,3.13 7.02,3.07 6.91,2.97 C 6.79,2.86 6.74,2.72 6.74,2.57 C 6.74,2.22 6.62,1.93 6.38,1.68 C 6.13,1.44 5.84,1.32 5.49,1.32 L 3.52,1.32 C 3.17,1.32 2.88,1.44 2.62,1.68 C 2.38,1.93 2.26,2.22 2.26,2.55 L 2.26,7.63 C 2.26,7.98 2.38,8.27 2.62,8.52 C 2.88,8.76 3.17,8.88 3.52,8.88 L 5.49,8.88 C 5.84,8.88 6.13,8.76 6.38,8.52 C 6.62,8.26 6.74,7.96 6.74,7.62 L 6.74,5.66 L 5.06,5.66 C 4.91,5.66 4.78,5.6 4.67,5.49 C 4.55,5.38 4.5,5.25 4.5,5.1 C 4.5,4.94 4.55,4.81 4.65,4.71 C 4.76,4.6 4.9,4.54 5.06,4.54 L 7.3,4.54 Z", "H": "M 1.7,0.2 C 1.86,0.2 1.99,0.26 2.09,0.37 C 2.2,0.47 2.26,0.6 2.26,0.76 L 2.26,4.54 L 6.74,4.54 L 6.74,0.76 C 6.74,0.61 6.79,0.48 6.91,0.37 C 7.02,0.26 7.15,0.2 7.3,0.2 C 7.46,0.2 7.59,0.26 7.69,0.37 C 7.8,0.47 7.86,0.6 7.86,0.76 L 7.86,9.44 C 7.86,9.6 7.8,9.73 7.69,9.85 C 7.59,9.95 7.46,10 7.3,10 C 7.14,10 7,9.95 6.89,9.85 C 6.79,9.73 6.74,9.6 6.74,9.44 L 6.74,5.66 L 2.26,5.66 L 2.26,9.44 C 2.26,9.6 2.2,9.73 2.09,9.85 C 1.99,9.95 1.86,10 1.7,10 C 1.54,10 1.41,9.95 1.29,9.85 C 1.19,9.73 1.14,9.6 1.14,9.44 L 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 Z", "I": "M 7.69,0.37 C 7.8,0.47 7.86,0.6 7.86,0.76 C 7.86,0.92 7.8,1.05 7.69,1.17 C 7.59,1.27 7.46,1.32 7.3,1.32 L 5.06,1.32 L 5.06,8.88 L 7.3,8.88 C 7.46,8.88 7.59,8.94 7.69,9.05 C 7.8,9.15 7.86,9.28 7.86,9.44 C 7.86,9.6 7.8,9.73 7.69,9.85 C 7.59,9.95 7.46,10 7.3,10 L 1.7,10 C 1.54,10 1.41,9.95 1.29,9.85 C 1.19,9.73 1.14,9.6 1.14,9.44 C 1.14,9.29 1.2,9.16 1.31,9.05 C 1.42,8.94 1.55,8.88 1.7,8.88 L 3.94,8.88 L 3.94,1.32 L 1.7,1.32 C 1.54,1.32 1.41,1.27 1.29,1.17 C 1.19,1.05 1.14,0.92 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 L 7.3,0.2 C 7.46,0.2 7.59,0.26 7.69,0.37 Z", "J": "M 2.26,7.62 C 2.26,7.96 2.38,8.26 2.62,8.52 C 2.88,8.76 3.17,8.88 3.5,8.88 L 5.48,8.88 C 5.82,8.88 6.12,8.76 6.36,8.52 C 6.61,8.26 6.74,7.96 6.74,7.62 L 6.74,1.32 L 1.7,1.32 C 1.54,1.32 1.41,1.27 1.29,1.17 C 1.19,1.05 1.14,0.92 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 L 7.3,0.2 C 7.45,0.2 7.58,0.26 7.69,0.37 C 7.8,0.48 7.86,0.61 7.86,0.76 L 7.86,7.62 C 7.86,8.27 7.62,8.83 7.16,9.3 C 6.69,9.77 6.13,10 5.48,10 L 3.5,10 C 2.85,10 2.29,9.77 1.82,9.3 C 1.37,8.83 1.14,8.27 1.14,7.62 C 1.14,7.47 1.2,7.34 1.31,7.23 C 1.42,7.12 1.55,7.06 1.7,7.06 C 1.86,7.06 1.99,7.12 2.09,7.23 C 2.2,7.33 2.26,7.46 2.26,7.62 Z", "K": "M 1.7,0.2 C 1.86,0.2 1.99,0.26 2.09,0.37 C 2.2,0.47 2.26,0.6 2.26,0.76 L 2.26,4.54 L 6.92,0.35 C 7.04,0.24 7.18,0.19 7.33,0.2 C 7.48,0.21 7.6,0.27 7.71,0.38 C 7.81,0.5 7.85,0.64 7.84,0.8 C 7.84,0.95 7.78,1.07 7.66,1.17 L 3.29,5.1 L 7.66,9.03 C 7.78,9.13 7.84,9.25 7.84,9.41 C 7.85,9.56 7.81,9.7 7.71,9.82 C 7.6,9.93 7.48,9.99 7.33,10 C 7.18,10.01 7.04,9.96 6.92,9.85 L 2.26,5.66 L 2.26,9.44 C 2.26,9.6 2.2,9.73 2.09,9.85 C 1.99,9.95 1.86,10 1.7,10 C 1.54,10 1.41,9.95 1.29,9.85 C 1.19,9.73 1.14,9.6 1.14,9.44 L 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 Z", "L": "M 1.7,0.2 C 1.86,0.2 1.99,0.26 2.09,0.37 C 2.2,0.47 2.26,0.6 2.26,0.76 L 2.26,8.88 L 7.3,8.88 C 7.46,8.88 7.59,8.94 7.69,9.05 C 7.8,9.15 7.86,9.28 7.86,9.44 C 7.86,9.6 7.8,9.73 7.69,9.85 C 7.59,9.95 7.46,10 7.3,10 L 1.7,10 C 1.54,10 1.41,9.95 1.29,9.85 C 1.19,9.73 1.14,9.6 1.14,9.44 L 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 Z", "M": "M 3.94,9.44 L 2.26,4.51 L 2.26,9.44 C 2.26,9.6 2.2,9.73 2.09,9.85 C 1.99,9.95 1.86,10 1.7,10 C 1.54,10 1.41,9.95 1.29,9.85 C 1.19,9.73 1.14,9.6 1.14,9.44 L 1.14,0.76 C 1.14,0.6 1.19,0.47 1.29,0.37 C 1.41,0.26 1.54,0.2 1.7,0.2 C 1.95,0.2 2.14,0.39 2.26,0.76 L 4.5,7.76 L 6.74,0.76 C 6.86,0.39 7.05,0.2 7.3,0.2 C 7.46,0.2 7.59,0.26 7.69,0.37 C 7.8,0.47 7.86,0.6 7.86,0.76 L 7.86,9.44 C 7.86,9.6 7.8,9.73 7.69,9.85 C 7.59,9.95 7.46,10 7.3,10 C 7.14,10 7,9.95 6.89,9.85 C 6.79,9.73 6.74,9.6 6.74,9.44 L 6.74,4.51 L 5.06,9.44 C 4.94,9.81 4.75,10 4.5,10 C 4.25,10 4.06,9.81 3.94,9.44 Z", "N": "M 2.19,0.48 L 6.74,7.62 L 6.74,0.76 C 6.74,0.61 6.79,0.48 6.91,0.37 C 7.02,0.26 7.15,0.2 7.3,0.2 C 7.46,0.2 7.59,0.26 7.69,0.37 C 7.8,0.47 7.86,0.6 7.86,0.76 L 7.86,9.44 C 7.86,9.6 7.8,9.73 7.69,9.85 C 7.59,9.95 7.46,10 7.3,10 C 7.08,10 6.92,9.9 6.79,9.71 L 2.26,2.58 L 2.26,9.44 C 2.26,9.6 2.2,9.73 2.09,9.85 C 1.99,9.95 1.86,10 1.7,10 C 1.54,10 1.41,9.95 1.29,9.85 C 1.19,9.73 1.14,9.6 1.14,9.44 L 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 C 1.9,0.2 2.07,0.29 2.19,0.48 Z", "O": "M 1.14,7.62 L 1.14,2.55 C 1.14,1.9 1.37,1.34 1.82,0.89 C 2.29,0.43 2.85,0.2 3.5,0.2 L 5.49,0.2 C 6.15,0.2 6.7,0.43 7.16,0.89 C 7.62,1.34 7.86,1.9 7.86,2.55 L 7.86,7.62 C 7.86,8.28 7.62,8.85 7.16,9.31 C 6.7,9.77 6.15,10 5.49,10 L 3.5,10 C 2.85,10 2.29,9.77 1.82,9.3 C 1.37,8.83 1.14,8.27 1.14,7.62 Z M 5.49,1.32 L 3.5,1.32 C 3.17,1.32 2.88,1.44 2.62,1.68 C 2.38,1.93 2.26,2.22 2.26,2.55 L 2.26,7.62 C 2.26,7.96 2.38,8.26 2.62,8.52 C 2.88,8.76 3.17,8.88 3.5,8.88 L 5.49,8.88 C 5.84,8.88 6.13,8.76 6.38,8.52 C 6.62,8.26 6.74,7.96 6.74,7.62 L 6.74,2.55 C 6.74,2.22 6.62,1.93 6.38,1.68 C 6.13,1.44 5.84,1.32 5.49,1.32 Z", "P": "M 1.7,0.2 L 5.49,0.2 C 6.15,0.2 6.7,0.43 7.16,0.9 C 7.62,1.36 7.86,1.91 7.86,2.57 L 7.86,3.29 C 7.86,3.96 7.63,4.52 7.17,4.97 C 6.71,5.43 6.16,5.66 5.49,5.66 L 2.26,5.66 L 2.26,9.44 C 2.26,9.6 2.2,9.73 2.09,9.85 C 1.99,9.95 1.86,10 1.7,10 C 1.54,10 1.41,9.95 1.29,9.85 C 1.19,9.73 1.14,9.6 1.14,9.44 L 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 Z M 6.74,3.29 L 6.74,2.57 C 6.74,2.22 6.62,1.93 6.38,1.68 C 6.13,1.44 5.84,1.32 5.49,1.32 L 2.26,1.32 L 2.26,4.54 L 5.49,4.54 C 5.84,4.54 6.13,4.42 6.38,4.18 C 6.62,3.93 6.74,3.64 6.74,3.29 Z", "Q": "M 7.62,6.63 L 6.45,7.8 L 7.68,9.02 C 7.79,9.13 7.84,9.26 7.84,9.41 C 7.85,9.56 7.8,9.69 7.69,9.8 C 7.58,9.92 7.44,9.98 7.29,9.99 C 7.13,9.99 7,9.92 6.89,9.8 L 5.66,8.59 L 4.5,9.75 C 4.33,9.92 4,10 3.5,10 C 2.85,10 2.29,9.77 1.82,9.3 C 1.37,8.83 1.14,8.27 1.14,7.62 L 1.14,2.55 C 1.14,1.9 1.37,1.34 1.82,0.89 C 2.29,0.43 2.85,0.2 3.5,0.2 L 5.49,0.2 C 6.15,0.2 6.7,0.43 7.16,0.89 C 7.62,1.34 7.86,1.9 7.86,2.55 L 7.86,5.94 C 7.86,6.22 7.78,6.45 7.62,6.63 Z M 3.71,5.83 C 3.83,5.72 3.96,5.66 4.11,5.67 C 4.26,5.67 4.4,5.73 4.5,5.84 L 5.65,7 L 6.74,5.93 L 6.74,2.55 C 6.74,2.22 6.62,1.93 6.38,1.68 C 6.13,1.44 5.84,1.32 5.49,1.32 L 3.5,1.32 C 3.17,1.32 2.88,1.44 2.62,1.68 C 2.38,1.93 2.26,2.22 2.26,2.55 L 2.26,7.62 C 2.26,7.96 2.38,8.26 2.62,8.52 C 2.88,8.76 3.17,8.88 3.5,8.88 L 3.77,8.88 L 4.86,7.79 L 3.71,6.63 C 3.61,6.53 3.56,6.4 3.56,6.23 C 3.56,6.07 3.61,5.93 3.71,5.83 Z", "R": "M 1.7,0.2 L 5.49,0.2 C 6.15,0.2 6.7,0.43 7.16,0.9 C 7.62,1.36 7.86,1.91 7.86,2.57 L 7.86,3.29 C 7.86,3.96 7.63,4.52 7.17,4.97 C 6.71,5.43 6.16,5.66 5.49,5.66 L 3.91,5.66 L 7.66,9.03 C 7.78,9.14 7.84,9.26 7.84,9.41 C 7.85,9.56 7.81,9.7 7.71,9.82 C 7.6,9.93 7.48,9.99 7.33,10 C 7.18,10.01 7.04,9.96 6.92,9.85 L 2.26,5.66 L 2.26,9.44 C 2.26,9.6 2.2,9.73 2.09,9.85 C 1.99,9.95 1.86,10 1.7,10 C 1.54,10 1.41,9.95 1.29,9.85 C 1.19,9.73 1.14,9.6 1.14,9.44 L 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 Z M 6.74,3.29 L 6.74,2.57 C 6.74,2.22 6.62,1.93 6.38,1.68 C 6.13,1.44 5.84,1.32 5.49,1.32 L 2.26,1.32 L 2.26,4.54 L 5.49,4.54 C 5.84,4.54 6.13,4.42 6.38,4.18 C 6.62,3.93 6.74,3.64 6.74,3.29 Z", "S": "M 7.69,2.96 C 7.59,3.06 7.46,3.11 7.3,3.11 C 7.14,3.11 7,3.06 6.89,2.96 C 6.79,2.85 6.74,2.71 6.74,2.55 C 6.74,2.22 6.62,1.93 6.38,1.68 C 6.13,1.44 5.84,1.32 5.49,1.32 L 3.5,1.32 C 3.17,1.32 2.88,1.44 2.62,1.68 C 2.38,1.93 2.26,2.22 2.26,2.57 C 2.26,2.9 2.39,3.21 2.67,3.49 C 2.94,3.76 3.29,3.98 3.7,4.16 C 4.12,4.33 4.57,4.53 5.06,4.75 C 5.54,4.96 5.99,5.18 6.4,5.41 C 6.82,5.63 7.17,5.93 7.44,6.32 C 7.72,6.7 7.86,7.13 7.86,7.62 C 7.86,8.28 7.62,8.85 7.16,9.31 C 6.7,9.77 6.15,10 5.49,10 L 3.52,10 C 2.87,10 2.31,9.77 1.84,9.31 C 1.37,8.85 1.14,8.29 1.14,7.63 C 1.14,7.47 1.19,7.34 1.29,7.24 C 1.41,7.13 1.54,7.07 1.7,7.07 C 1.86,7.07 1.99,7.13 2.09,7.24 C 2.2,7.34 2.26,7.47 2.26,7.63 C 2.26,7.98 2.38,8.27 2.62,8.52 C 2.88,8.76 3.17,8.88 3.52,8.88 L 5.51,8.88 C 5.85,8.88 6.14,8.76 6.38,8.52 C 6.62,8.27 6.74,7.97 6.74,7.62 C 6.74,7.28 6.6,6.98 6.32,6.71 C 6.05,6.43 5.7,6.21 5.28,6.04 C 4.87,5.86 4.42,5.66 3.94,5.45 C 3.45,5.23 3,5 2.58,4.78 C 2.17,4.55 1.82,4.25 1.54,3.87 C 1.27,3.48 1.14,3.05 1.14,2.57 C 1.14,1.91 1.37,1.36 1.82,0.9 C 2.29,0.43 2.85,0.2 3.5,0.2 L 5.49,0.2 C 6.15,0.2 6.7,0.43 7.16,0.89 C 7.62,1.34 7.86,1.9 7.86,2.55 C 7.86,2.71 7.8,2.85 7.69,2.96 Z", "T": "M 3.94,9.44 L 3.94,1.32 L 2.26,1.32 L 2.26,2.44 C 2.26,2.6 2.2,2.73 2.09,2.85 C 1.99,2.95 1.86,3 1.7,3 C 1.54,3 1.41,2.95 1.29,2.85 C 1.19,2.73 1.14,2.6 1.14,2.44 L 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 L 7.3,0.2 C 7.46,0.2 7.59,0.26 7.69,0.37 C 7.8,0.47 7.86,0.6 7.86,0.76 L 7.86,2.44 C 7.86,2.6 7.8,2.73 7.69,2.85 C 7.59,2.95 7.46,3 7.3,3 C 7.14,3 7,2.95 6.89,2.85 C 6.79,2.73 6.74,2.6 6.74,2.44 L 6.74,1.32 L 5.06,1.32 L 5.06,9.44 C 5.06,9.6 5,9.73 4.89,9.85 C 4.79,9.95 4.66,10 4.5,10 C 4.35,10 4.22,9.94 4.11,9.83 C 4,9.72 3.94,9.59 3.94,9.44 Z", "U": "M 2.26,0.76 L 2.26,7.62 C 2.26,7.96 2.38,8.26 2.62,8.52 C 2.88,8.76 3.17,8.88 3.5,8.88 L 5.49,8.88 C 5.84,8.88 6.13,8.76 6.38,8.52 C 6.62,8.26 6.74,7.96 6.74,7.62 L 6.74,0.76 C 6.74,0.61 6.79,0.48 6.91,0.37 C 7.02,0.26 7.15,0.2 7.3,0.2 C 7.46,0.2 7.59,0.26 7.69,0.37 C 7.8,0.47 7.86,0.6 7.86,0.76 L 7.86,7.62 C 7.86,8.28 7.62,8.85 7.16,9.31 C 6.7,9.77 6.15,10 5.49,10 L 3.5,10 C 2.85,10 2.29,9.77 1.82,9.3 C 1.37,8.83 1.14,8.27 1.14,7.62 L 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 C 1.86,0.2 1.99,0.26 2.09,0.37 C 2.2,0.47 2.26,0.6 2.26,0.76 Z", "V": "M 4.5,7.61 L 6.75,0.56 C 6.8,0.42 6.89,0.32 7.03,0.26 C 7.18,0.18 7.33,0.17 7.48,0.21 C 7.62,0.26 7.72,0.35 7.79,0.49 C 7.86,0.63 7.88,0.77 7.83,0.91 L 5.06,9.61 C 4.97,9.88 4.78,10.01 4.5,9.99 C 4.23,10.01 4.05,9.88 3.95,9.61 L 1.18,0.91 C 1.14,0.77 1.14,0.63 1.21,0.49 C 1.28,0.35 1.39,0.26 1.53,0.21 C 1.68,0.17 1.83,0.18 1.97,0.26 C 2.12,0.32 2.21,0.42 2.26,0.56 L 4.5,7.61 Z", "W": "M 5.06,0.76 L 6.25,5.69 L 6.74,0.76 C 6.76,0.59 6.81,0.46 6.91,0.35 C 7.01,0.25 7.14,0.2 7.3,0.2 C 7.46,0.2 7.59,0.26 7.71,0.37 C 7.82,0.47 7.87,0.6 7.86,0.76 L 7.02,9.44 C 7,9.6 6.94,9.73 6.84,9.85 C 6.74,9.95 6.61,10 6.46,10 C 6.17,10 5.98,9.81 5.9,9.44 L 4.5,2.86 L 3.1,9.44 C 3.02,9.81 2.83,10 2.54,10 C 2.39,10 2.26,9.95 2.16,9.85 C 2.06,9.73 2,9.6 1.98,9.44 L 1.14,0.76 C 1.13,0.6 1.18,0.47 1.29,0.37 C 1.41,0.26 1.54,0.2 1.7,0.2 C 1.86,0.2 1.98,0.25 2.08,0.35 C 2.18,0.46 2.24,0.59 2.26,0.76 L 2.75,5.69 L 3.94,0.76 C 4.02,0.39 4.21,0.2 4.5,0.2 C 4.79,0.2 4.98,0.39 5.06,0.76 Z", "X": "M 6.82,9.75 L 4.5,6.14 L 2.17,9.75 C 2.09,9.88 1.97,9.96 1.81,10 C 1.66,10.03 1.52,9.99 1.39,9.9 C 1.26,9.82 1.18,9.7 1.14,9.55 C 1.11,9.4 1.14,9.26 1.22,9.13 L 3.83,5.1 L 1.22,1.05 C 1.14,0.92 1.11,0.78 1.14,0.63 C 1.18,0.48 1.26,0.37 1.39,0.28 C 1.52,0.19 1.66,0.16 1.81,0.2 C 1.97,0.23 2.09,0.31 2.17,0.44 L 4.5,4.05 L 6.82,0.44 C 6.91,0.31 7.02,0.23 7.17,0.2 C 7.33,0.16 7.48,0.19 7.61,0.28 C 7.74,0.37 7.82,0.48 7.84,0.63 C 7.88,0.78 7.86,0.92 7.78,1.05 L 5.17,5.1 L 7.78,9.13 C 7.86,9.26 7.88,9.4 7.84,9.55 C 7.82,9.7 7.74,9.82 7.61,9.9 C 7.48,9.99 7.33,10.03 7.17,10 C 7.02,9.96 6.91,9.88 6.82,9.75 Z", "Y": "M 3.94,9.44 L 3.94,5.27 L 1.22,1.05 C 1.14,0.92 1.11,0.78 1.14,0.63 C 1.18,0.48 1.26,0.37 1.39,0.28 C 1.52,0.19 1.66,0.16 1.81,0.2 C 1.97,0.23 2.09,0.31 2.17,0.44 L 4.5,4.05 L 6.82,0.44 C 6.91,0.31 7.02,0.23 7.17,0.2 C 7.33,0.16 7.48,0.19 7.61,0.28 C 7.74,0.37 7.82,0.48 7.84,0.63 C 7.88,0.78 7.86,0.92 7.78,1.05 L 5.06,5.27 L 5.06,9.44 C 5.06,9.6 5,9.73 4.89,9.85 C 4.79,9.95 4.66,10 4.5,10 C 4.35,10 4.22,9.94 4.11,9.83 C 4,9.72 3.94,9.59 3.94,9.44 Z", "Z": "M 1.14,0.76 C 1.14,0.6 1.19,0.47 1.29,0.37 C 1.41,0.26 1.54,0.2 1.7,0.2 L 7.3,0.2 C 7.54,0.2 7.71,0.31 7.79,0.52 C 7.88,0.73 7.86,0.93 7.73,1.12 L 2.72,8.88 L 7.3,8.88 C 7.46,8.88 7.59,8.94 7.69,9.05 C 7.8,9.15 7.86,9.28 7.86,9.44 C 7.86,9.6 7.8,9.73 7.69,9.85 C 7.59,9.95 7.46,10 7.3,10 L 1.7,10 C 1.49,10 1.33,9.9 1.22,9.71 C 1.11,9.51 1.11,9.32 1.22,9.13 L 6.25,1.32 L 1.7,1.32 C 1.55,1.32 1.42,1.26 1.31,1.15 C 1.2,1.04 1.14,0.91 1.14,0.76 Z", "0": "M 6.74,7.8 L 6.74,3.62 L 2.31,8.15 C 2.48,8.64 2.93,8.88 3.64,8.88 L 5.35,8.88 C 5.75,8.88 6.09,8.79 6.35,8.61 C 6.61,8.44 6.74,8.17 6.74,7.8 Z M 2.26,6.57 L 6.68,2.05 C 6.61,1.82 6.48,1.65 6.29,1.52 C 6.1,1.38 5.89,1.32 5.66,1.32 L 3.34,1.32 C 3.04,1.32 2.78,1.43 2.57,1.64 C 2.36,1.85 2.26,2.09 2.26,2.38 L 2.26,6.57 Z M 7.86,2.38 L 7.86,7.8 C 7.86,8.41 7.64,8.93 7.21,9.36 C 6.79,9.78 6.27,10 5.66,10 L 3.34,10 C 2.73,10 2.21,9.78 1.78,9.36 C 1.35,8.93 1.14,8.41 1.14,7.8 L 1.14,2.38 C 1.14,1.78 1.35,1.26 1.78,0.84 C 2.21,0.41 2.73,0.2 3.34,0.2 L 5.66,0.2 C 6.27,0.2 6.79,0.41 7.21,0.84 C 7.64,1.26 7.86,1.78 7.86,2.38 Z", "1": "M 1.14,9.44 C 1.14,9.29 1.19,9.16 1.31,9.05 C 1.42,8.94 1.55,8.88 1.7,8.88 L 3.94,8.88 L 3.94,1.32 L 1.7,1.32 C 1.54,1.32 1.4,1.27 1.29,1.17 C 1.19,1.05 1.14,0.92 1.14,0.76 C 1.14,0.61 1.19,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 L 4.5,0.2 C 4.65,0.2 4.78,0.26 4.89,0.37 C 5,0.48 5.06,0.61 5.06,0.76 L 5.06,8.88 L 7.3,8.88 C 7.46,8.88 7.59,8.94 7.69,9.05 C 7.8,9.15 7.86,9.28 7.86,9.44 C 7.86,9.6 7.8,9.73 7.69,9.85 C 7.59,9.95 7.46,10 7.3,10 L 1.7,10 C 1.54,10 1.4,9.95 1.29,9.85 C 1.19,9.73 1.14,9.6 1.14,9.44 Z", "2": "M 1.14,2.55 C 1.14,1.9 1.37,1.34 1.82,0.89 C 2.29,0.43 2.85,0.2 3.5,0.2 L 5.49,0.2 C 6.15,0.2 6.7,0.43 7.16,0.9 C 7.63,1.36 7.86,1.91 7.86,2.57 C 7.86,2.96 7.78,3.33 7.63,3.67 C 7.49,4.02 7.35,4.28 7.2,4.47 C 7.05,4.66 6.83,4.9 6.53,5.21 L 3.01,8.88 L 7.3,8.88 C 7.46,8.88 7.59,8.94 7.69,9.05 C 7.8,9.15 7.86,9.28 7.86,9.44 C 7.86,9.59 7.8,9.72 7.69,9.83 C 7.58,9.94 7.45,10 7.3,10 L 1.7,10 C 1.55,10 1.42,9.94 1.31,9.83 C 1.19,9.72 1.14,9.59 1.14,9.44 C 1.14,9.28 1.19,9.15 1.28,9.06 L 5.73,4.43 C 6.11,4.03 6.37,3.69 6.51,3.43 C 6.66,3.17 6.74,2.88 6.74,2.57 C 6.74,2.25 6.61,1.96 6.36,1.71 C 6.11,1.45 5.82,1.32 5.49,1.32 L 3.5,1.32 C 3.19,1.32 2.9,1.45 2.64,1.7 C 2.38,1.94 2.26,2.22 2.26,2.55 C 2.26,2.71 2.2,2.85 2.09,2.96 C 1.99,3.06 1.86,3.11 1.7,3.11 C 1.55,3.11 1.42,3.06 1.31,2.94 C 1.19,2.83 1.14,2.7 1.14,2.55 Z", "3": "M 1.14,2.55 C 1.14,1.9 1.37,1.34 1.82,0.89 C 2.29,0.43 2.85,0.2 3.5,0.2 L 5.49,0.2 C 6.15,0.2 6.7,0.43 7.16,0.89 C 7.62,1.34 7.86,1.9 7.86,2.55 L 7.86,3.28 C 7.86,3.95 7.58,4.56 7.02,5.1 C 7.58,5.66 7.86,6.27 7.86,6.92 L 7.86,7.63 C 7.86,8.3 7.63,8.86 7.17,9.31 C 6.71,9.77 6.16,10 5.49,10 L 3.5,10 C 2.84,10 2.28,9.77 1.82,9.31 C 1.37,8.86 1.14,8.3 1.14,7.63 C 1.14,7.47 1.19,7.34 1.29,7.24 C 1.41,7.13 1.54,7.07 1.7,7.07 C 1.86,7.07 1.99,7.13 2.09,7.24 C 2.2,7.34 2.26,7.47 2.26,7.63 C 2.26,7.98 2.38,8.27 2.62,8.52 C 2.87,8.76 3.16,8.88 3.5,8.88 L 5.49,8.88 C 5.84,8.88 6.13,8.76 6.38,8.52 C 6.62,8.27 6.74,7.98 6.74,7.63 L 6.74,6.92 C 6.74,6.57 6.62,6.28 6.38,6.04 C 6.13,5.79 5.84,5.66 5.49,5.66 L 3.94,5.66 C 3.78,5.66 3.65,5.61 3.53,5.51 C 3.43,5.39 3.38,5.26 3.38,5.1 C 3.38,4.94 3.43,4.81 3.53,4.71 C 3.65,4.6 3.78,4.54 3.94,4.54 L 5.49,4.54 C 5.84,4.54 6.13,4.42 6.38,4.18 C 6.62,3.92 6.74,3.62 6.74,3.28 L 6.74,2.55 C 6.74,2.22 6.62,1.93 6.38,1.68 C 6.13,1.44 5.84,1.32 5.49,1.32 L 3.5,1.32 C 3.16,1.32 2.87,1.44 2.62,1.68 C 2.38,1.93 2.26,2.22 2.26,2.55 C 2.26,2.71 2.2,2.85 2.09,2.96 C 1.99,3.06 1.86,3.11 1.7,3.11 C 1.55,3.11 1.42,3.06 1.31,2.94 C 1.2,2.83 1.14,2.7 1.14,2.55 Z", "4": "M 7.86,0.76 L 7.86,9.44 C 7.86,9.6 7.8,9.74 7.69,9.85 C 7.59,9.95 7.46,10 7.3,10 C 7.15,10 7.02,9.95 6.91,9.83 C 6.79,9.72 6.74,9.59 6.74,9.44 L 6.74,7.76 L 1.7,7.76 C 1.47,7.76 1.3,7.65 1.19,7.43 C 1.1,7.2 1.13,7 1.28,6.82 L 6.85,0.43 C 7.02,0.22 7.23,0.16 7.48,0.24 C 7.73,0.32 7.86,0.49 7.86,0.76 Z M 2.85,6.64 L 6.74,6.64 L 6.74,2.3 L 2.85,6.64 Z", "5": "M 2.26,7.63 C 2.26,7.98 2.38,8.27 2.62,8.52 C 2.87,8.76 3.16,8.88 3.5,8.88 L 5.49,8.88 C 5.84,8.88 6.13,8.76 6.38,8.52 C 6.62,8.27 6.74,7.98 6.74,7.63 L 6.74,6.89 C 6.74,6.56 6.62,6.27 6.38,6.02 C 6.13,5.78 5.84,5.66 5.49,5.66 L 1.7,5.66 C 1.54,5.66 1.41,5.61 1.29,5.51 C 1.19,5.39 1.14,5.26 1.14,5.1 L 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 L 7.3,0.2 C 7.46,0.2 7.59,0.26 7.69,0.37 C 7.8,0.47 7.86,0.6 7.86,0.76 C 7.86,0.92 7.8,1.05 7.69,1.17 C 7.59,1.27 7.46,1.32 7.3,1.32 L 2.26,1.32 L 2.26,4.54 L 5.49,4.54 C 6.15,4.54 6.7,4.77 7.16,5.23 C 7.62,5.68 7.86,6.24 7.86,6.89 L 7.86,7.63 C 7.86,8.3 7.63,8.86 7.17,9.31 C 6.71,9.77 6.16,10 5.49,10 L 3.5,10 C 2.84,10 2.28,9.77 1.82,9.31 C 1.37,8.86 1.14,8.3 1.14,7.63 C 1.14,7.47 1.19,7.34 1.29,7.24 C 1.41,7.13 1.54,7.07 1.7,7.07 C 1.86,7.07 1.99,7.13 2.09,7.24 C 2.2,7.34 2.26,7.47 2.26,7.63 Z", "6": "M 5,1 L 3.31,4.54 L 5.49,4.54 C 6.15,4.54 6.7,4.77 7.16,5.23 C 7.62,5.68 7.86,6.24 7.86,6.89 L 7.86,7.63 C 7.86,8.3 7.63,8.86 7.17,9.31 C 6.71,9.77 6.16,10 5.49,10 L 3.5,10 C 2.84,10 2.28,9.77 1.82,9.31 C 1.37,8.86 1.14,8.3 1.14,7.63 L 1.14,6.85 C 1.14,6.73 1.15,6.61 1.17,6.49 C 1.2,6.35 1.21,6.25 1.22,6.18 C 1.24,6.1 1.28,6 1.35,5.86 C 1.41,5.71 1.45,5.62 1.46,5.59 C 1.48,5.55 1.53,5.45 1.61,5.28 C 1.71,5.11 1.75,5.02 1.75,5.02 L 4.01,0.49 C 4.11,0.3 4.28,0.2 4.5,0.2 C 4.68,0.2 4.83,0.29 4.95,0.47 C 5.07,0.63 5.09,0.81 5,1 Z M 5.49,5.66 L 3.5,5.66 C 3.17,5.66 2.88,5.78 2.62,6.01 C 2.38,6.24 2.26,6.52 2.26,6.85 L 2.26,7.63 C 2.26,7.98 2.38,8.27 2.62,8.52 C 2.87,8.76 3.16,8.88 3.5,8.88 L 5.49,8.88 C 5.84,8.88 6.13,8.76 6.38,8.52 C 6.62,8.27 6.74,7.98 6.74,7.63 L 6.74,6.89 C 6.74,6.56 6.62,6.27 6.38,6.02 C 6.13,5.78 5.84,5.66 5.49,5.66 Z", "7": "M 7.8,1.01 L 3.92,9.66 C 3.86,9.8 3.76,9.9 3.62,9.96 C 3.48,10.01 3.33,10.01 3.18,9.94 C 3.04,9.89 2.94,9.79 2.88,9.65 C 2.82,9.51 2.82,9.36 2.89,9.22 L 6.43,1.32 L 1.7,1.32 C 1.54,1.32 1.41,1.27 1.29,1.17 C 1.19,1.05 1.14,0.92 1.14,0.76 C 1.14,0.61 1.2,0.48 1.31,0.37 C 1.42,0.26 1.55,0.2 1.7,0.2 L 7.26,0.2 C 7.47,0.2 7.64,0.28 7.76,0.44 C 7.89,0.6 7.91,0.79 7.8,1.01 Z", "8": "M 5.49,10 L 3.5,10 C 2.84,10 2.28,9.77 1.82,9.31 C 1.37,8.86 1.14,8.3 1.14,7.63 L 1.14,6.92 C 1.14,6.27 1.42,5.66 1.98,5.1 C 1.42,4.56 1.14,3.95 1.14,3.28 L 1.14,2.55 C 1.14,1.9 1.37,1.34 1.82,0.89 C 2.29,0.43 2.85,0.2 3.5,0.2 L 5.49,0.2 C 6.15,0.2 6.7,0.43 7.16,0.89 C 7.62,1.34 7.86,1.9 7.86,2.55 L 7.86,3.28 C 7.86,3.95 7.58,4.56 7.02,5.1 C 7.58,5.66 7.86,6.27 7.86,6.92 L 7.86,7.63 C 7.86,8.3 7.63,8.86 7.17,9.31 C 6.71,9.77 6.16,10 5.49,10 Z M 2.26,2.55 L 2.26,3.28 C 2.26,3.62 2.38,3.92 2.62,4.18 C 2.87,4.42 3.16,4.54 3.5,4.54 L 5.49,4.54 C 5.84,4.54 6.13,4.42 6.38,4.18 C 6.62,3.92 6.74,3.62 6.74,3.28 L 6.74,2.55 C 6.74,2.22 6.62,1.93 6.38,1.68 C 6.13,1.44 5.84,1.32 5.49,1.32 L 3.5,1.32 C 3.16,1.32 2.87,1.44 2.62,1.68 C 2.38,1.93 2.26,2.22 2.26,2.55 Z M 5.49,5.66 L 3.5,5.66 C 3.16,5.66 2.87,5.79 2.62,6.04 C 2.38,6.28 2.26,6.57 2.26,6.92 L 2.26,7.63 C 2.26,7.98 2.38,8.27 2.62,8.52 C 2.87,8.76 3.16,8.88 3.5,8.88 L 5.49,8.88 C 5.84,8.88 6.13,8.76 6.38,8.52 C 6.62,8.27 6.74,7.98 6.74,7.63 L 6.74,6.92 C 6.74,6.57 6.62,6.28 6.38,6.04 C 6.13,5.79 5.84,5.66 5.49,5.66 Z", "9": "M 4,9.2 L 5.69,5.66 L 3.5,5.66 C 2.85,5.66 2.29,5.43 1.82,4.97 C 1.37,4.52 1.14,3.96 1.14,3.31 L 1.14,2.57 C 1.14,1.9 1.37,1.34 1.82,0.89 C 2.28,0.43 2.84,0.2 3.5,0.2 L 5.49,0.2 C 6.16,0.2 6.71,0.43 7.17,0.89 C 7.63,1.34 7.86,1.9 7.86,2.57 L 7.86,3.35 C 7.86,3.47 7.84,3.6 7.82,3.73 C 7.8,3.85 7.78,3.95 7.76,4.02 C 7.75,4.1 7.71,4.21 7.65,4.36 C 7.58,4.5 7.54,4.59 7.52,4.62 C 7.51,4.65 7.46,4.75 7.37,4.92 C 7.29,5.09 7.24,5.17 7.24,5.18 L 4.99,9.71 C 4.89,9.9 4.72,10 4.5,10 C 4.31,10 4.16,9.92 4.04,9.75 C 3.92,9.57 3.91,9.39 4,9.2 Z M 3.5,4.54 L 5.49,4.54 C 5.83,4.54 6.12,4.42 6.36,4.19 C 6.61,3.96 6.74,3.68 6.74,3.35 L 6.74,2.57 C 6.74,2.22 6.62,1.93 6.38,1.68 C 6.13,1.44 5.84,1.32 5.49,1.32 L 3.5,1.32 C 3.16,1.32 2.87,1.44 2.62,1.68 C 2.38,1.93 2.26,2.22 2.26,2.57 L 2.26,3.31 C 2.26,3.64 2.38,3.93 2.62,4.18 C 2.87,4.42 3.16,4.54 3.5,4.54 Z", "$": "M 1.14,7.63 C 1.14,7.47 1.19,7.34 1.29,7.24 C 1.41,7.13 1.54,7.07 1.7,7.07 C 1.86,7.07 1.99,7.13 2.09,7.24 C 2.2,7.34 2.26,7.47 2.26,7.63 C 2.26,7.98 2.38,8.27 2.62,8.52 C 2.88,8.76 3.17,8.88 3.52,8.88 L 5.49,8.88 C 5.84,8.88 6.13,8.76 6.38,8.52 C 6.62,8.27 6.74,7.97 6.74,7.62 C 6.74,7.28 6.6,6.98 6.32,6.71 C 6.05,6.44 5.7,6.22 5.28,6.05 C 4.87,5.87 4.42,5.67 3.94,5.45 C 3.45,5.23 3,5 2.58,4.78 C 2.17,4.55 1.82,4.25 1.54,3.87 C 1.27,3.48 1.14,3.05 1.14,2.57 C 1.14,1.91 1.37,1.36 1.82,0.9 C 2.29,0.43 2.85,0.2 3.5,0.2 L 3.94,0.2 L 3.94,-0.92 C 3.94,-1.08 3.99,-1.21 4.09,-1.31 C 4.21,-1.42 4.34,-1.48 4.5,-1.48 C 4.65,-1.48 4.78,-1.42 4.89,-1.31 C 5,-1.2 5.06,-1.07 5.06,-0.92 L 5.06,0.2 L 5.48,0.2 C 6.14,0.2 6.7,0.43 7.16,0.89 C 7.62,1.34 7.86,1.9 7.86,2.55 C 7.86,2.71 7.8,2.85 7.69,2.96 C 7.59,3.06 7.46,3.11 7.3,3.11 C 7.14,3.11 7,3.06 6.89,2.96 C 6.79,2.85 6.74,2.71 6.74,2.55 C 6.74,2.22 6.61,1.93 6.36,1.68 C 6.12,1.44 5.82,1.32 5.48,1.32 L 3.5,1.32 C 3.17,1.32 2.88,1.44 2.62,1.68 C 2.38,1.93 2.26,2.22 2.26,2.57 C 2.26,2.9 2.39,3.21 2.67,3.49 C 2.94,3.76 3.29,3.98 3.7,4.16 C 4.12,4.33 4.57,4.53 5.06,4.75 C 5.54,4.97 5.99,5.2 6.4,5.42 C 6.82,5.65 7.17,5.95 7.44,6.33 C 7.72,6.7 7.86,7.13 7.86,7.62 C 7.86,8.27 7.62,8.83 7.16,9.3 C 6.69,9.77 6.13,10 5.48,10 L 5.06,10 L 5.06,11.12 C 5.06,11.27 5,11.4 4.89,11.51 C 4.78,11.62 4.65,11.68 4.5,11.68 C 4.34,11.68 4.21,11.62 4.09,11.51 C 3.99,11.41 3.94,11.28 3.94,11.12 L 3.94,10 L 3.52,10 C 2.87,10 2.31,9.77 1.84,9.31 C 1.37,8.85 1.14,8.29 1.14,7.63 Z", ".": "M 3.94,9.44 L 3.94,8.32 C 3.94,8.16 3.99,8.03 4.09,7.93 C 4.21,7.82 4.34,7.76 4.5,7.76 C 4.65,7.76 4.78,7.82 4.89,7.93 C 5,8.04 5.06,8.17 5.06,8.32 L 5.06,9.44 C 5.06,9.6 5,9.74 4.89,9.85 C 4.79,9.95 4.66,10 4.5,10 C 4.34,10 4.21,9.95 4.09,9.85 C 3.99,9.74 3.94,9.6 3.94,9.44 Z", ",": "M 3.94,9.44 L 3.94,8.43 C 3.94,7.99 4.13,7.76 4.5,7.76 C 4.69,7.76 4.83,7.83 4.92,7.96 C 5.01,8.09 5.06,8.25 5.06,8.45 L 5.06,9.54 C 5.06,9.85 5.02,10.1 4.93,10.3 L 4.44,11.53 C 4.38,11.67 4.27,11.71 4.12,11.64 C 3.97,11.58 3.93,11.48 4,11.33 L 4.5,10 C 4.34,10 4.21,9.95 4.09,9.85 C 3.99,9.74 3.94,9.6 3.94,9.44 Z", "·": "M 3.94,5.45 L 3.94,4.68 C 3.94,4.52 3.99,4.39 4.09,4.29 C 4.21,4.18 4.34,4.12 4.5,4.12 C 4.66,4.12 4.79,4.18 4.89,4.29 C 5,4.39 5.06,4.52 5.06,4.68 L 5.06,5.45 C 5.06,5.61 5,5.75 4.89,5.86 C 4.78,5.96 4.65,6.01 4.5,6.01 C 4.34,6.01 4.21,5.96 4.09,5.86 C 3.99,5.75 3.94,5.61 3.94,5.45 Z", "×": "M 7.37,2.23 C 7.48,2.34 7.54,2.48 7.54,2.64 C 7.54,2.79 7.48,2.92 7.37,3.03 L 5.3,5.1 L 7.37,7.17 C 7.48,7.29 7.54,7.43 7.54,7.59 C 7.54,7.74 7.48,7.87 7.37,7.97 C 7.26,8.08 7.13,8.14 6.98,8.14 C 6.83,8.14 6.69,8.08 6.57,7.97 L 4.5,5.9 L 2.43,7.97 C 2.31,8.08 2.17,8.14 2.02,8.14 C 1.87,8.14 1.74,8.08 1.63,7.97 C 1.52,7.87 1.46,7.74 1.46,7.59 C 1.46,7.43 1.52,7.29 1.63,7.17 L 3.7,5.1 L 1.63,3.03 C 1.52,2.92 1.46,2.79 1.46,2.64 C 1.46,2.48 1.52,2.34 1.63,2.23 C 1.73,2.12 1.86,2.06 2.02,2.06 C 2.18,2.06 2.31,2.12 2.43,2.23 L 4.5,4.3 L 6.57,2.23 C 6.68,2.12 6.82,2.06 6.98,2.06 C 7.14,2.06 7.27,2.12 7.37,2.23 Z", "+": "M 4.11,1.92 C 4.23,1.8 4.36,1.74 4.51,1.74 C 4.66,1.74 4.79,1.79 4.89,1.91 C 5,2.01 5.06,2.14 5.06,2.3 L 5.06,4.54 L 7.3,4.54 C 7.44,4.54 7.57,4.6 7.68,4.72 C 7.8,4.83 7.86,4.96 7.86,5.11 C 7.86,5.26 7.8,5.39 7.69,5.5 C 7.59,5.61 7.46,5.66 7.3,5.66 L 5.06,5.66 L 5.06,7.9 C 5.06,8.05 5,8.18 4.89,8.29 C 4.79,8.4 4.66,8.46 4.51,8.46 C 4.35,8.46 4.22,8.41 4.11,8.3 C 4,8.19 3.94,8.06 3.94,7.9 L 3.94,5.66 L 1.7,5.66 C 1.55,5.66 1.42,5.61 1.31,5.5 C 1.2,5.39 1.14,5.26 1.14,5.11 C 1.14,4.95 1.19,4.82 1.29,4.71 C 1.41,4.59 1.54,4.54 1.7,4.54 L 3.94,4.54 L 3.94,2.3 C 3.94,2.16 4,2.03 4.11,1.92 Z", "−": "M 1.21,6.61 L 1.21,5.62 L 7.79,5.62 L 7.79,6.61 L 1.21,6.61 Z", "-": "M 7.68,4.72 C 7.8,4.83 7.86,4.96 7.86,5.11 C 7.86,5.26 7.8,5.39 7.69,5.51 C 7.59,5.61 7.46,5.66 7.3,5.66 L 1.7,5.66 C 1.55,5.66 1.42,5.61 1.31,5.51 C 1.2,5.39 1.14,5.26 1.14,5.11 C 1.14,4.95 1.19,4.82 1.29,4.71 C 1.41,4.6 1.54,4.54 1.7,4.54 L 7.3,4.54 C 7.44,4.54 7.57,4.6 7.68,4.72 Z", "/": "M 7.78,1.05 L 2.17,9.75 C 2.09,9.88 1.97,9.96 1.81,10 C 1.66,10.03 1.52,9.99 1.39,9.9 C 1.26,9.82 1.18,9.7 1.14,9.55 C 1.11,9.4 1.14,9.26 1.22,9.13 L 6.82,0.44 C 6.91,0.31 7.02,0.23 7.17,0.2 C 7.33,0.16 7.48,0.19 7.61,0.28 C 7.74,0.37 7.82,0.48 7.84,0.63 C 7.88,0.78 7.86,0.92 7.78,1.05 Z", "(": "M 6.87,-0.36 C 6.87,-0.2 6.81,-0.07 6.7,0.04 C 6.59,0.15 6.46,0.2 6.3,0.2 C 5.96,0.2 5.67,0.32 5.42,0.56 C 5.18,0.8 5.06,1.1 5.06,1.44 L 5.06,8.74 C 5.06,9.08 5.18,9.38 5.42,9.63 C 5.67,9.88 5.97,10 6.3,10 C 6.46,10 6.59,10.05 6.7,10.17 C 6.81,10.28 6.87,10.41 6.87,10.56 C 6.87,10.72 6.81,10.85 6.7,10.95 C 6.59,11.06 6.46,11.12 6.3,11.12 C 5.65,11.12 5.09,10.88 4.62,10.42 C 4.17,9.96 3.94,9.4 3.94,8.74 L 3.94,1.44 C 3.94,0.78 4.17,0.22 4.62,-0.24 C 5.08,-0.69 5.64,-0.92 6.3,-0.92 C 6.46,-0.92 6.59,-0.87 6.7,-0.75 C 6.81,-0.64 6.87,-0.51 6.87,-0.36 Z", ")": "M 2.29,0.04 C 2.18,-0.07 2.13,-0.2 2.13,-0.36 C 2.13,-0.52 2.18,-0.65 2.29,-0.75 C 2.4,-0.87 2.53,-0.92 2.69,-0.92 C 3.35,-0.92 3.9,-0.69 4.36,-0.22 C 4.83,0.24 5.06,0.79 5.06,1.44 L 5.06,8.74 C 5.06,9.39 4.83,9.95 4.36,10.42 C 3.9,10.88 3.35,11.12 2.69,11.12 C 2.53,11.12 2.4,11.06 2.29,10.95 C 2.18,10.85 2.13,10.72 2.13,10.56 C 2.13,10.4 2.18,10.26 2.29,10.15 C 2.4,10.05 2.53,10 2.69,10 C 3.03,10 3.32,9.88 3.56,9.63 C 3.81,9.38 3.94,9.08 3.94,8.74 L 3.94,1.44 C 3.94,1.1 3.81,0.8 3.56,0.56 C 3.32,0.32 3.03,0.2 2.69,0.2 C 2.53,0.2 2.4,0.15 2.29,0.04 Z", "&": "M 6.64,9.8 L 5.77,8.73 L 5.21,9.36 C 4.84,9.78 4.31,10 3.62,10 C 3,10 2.47,9.78 2.04,9.34 C 1.6,8.9 1.38,8.37 1.38,7.75 C 1.38,7.23 1.58,6.71 1.99,6.19 L 2.92,5.06 L 1.85,3.64 C 1.54,3.24 1.38,2.81 1.38,2.36 C 1.38,1.75 1.59,1.24 2.02,0.83 C 2.46,0.41 2.99,0.2 3.62,0.2 C 4.25,0.2 4.79,0.41 5.23,0.83 C 5.67,1.24 5.9,1.75 5.9,2.36 C 5.9,2.84 5.73,3.29 5.39,3.7 L 4.25,5.07 L 5.84,7.12 L 6.66,6.22 C 6.76,6.11 6.88,6.05 7.03,6.05 C 7.19,6.04 7.33,6.09 7.44,6.19 C 7.55,6.3 7.61,6.43 7.61,6.58 C 7.61,6.73 7.56,6.86 7.45,6.98 L 6.5,7.94 L 7.47,9.09 C 7.57,9.21 7.62,9.35 7.61,9.5 C 7.6,9.64 7.53,9.77 7.41,9.87 C 7.3,9.98 7.16,10.02 7,10 C 6.86,9.99 6.73,9.92 6.64,9.8 Z M 4.49,8.56 L 5.13,7.87 L 3.56,5.9 L 2.79,6.86 C 2.57,7.15 2.46,7.43 2.46,7.7 C 2.46,8.04 2.56,8.32 2.78,8.54 C 3,8.77 3.28,8.88 3.62,8.88 C 3.99,8.88 4.28,8.77 4.49,8.56 Z M 4.81,2.38 C 4.81,2.08 4.69,1.82 4.46,1.63 C 4.22,1.42 3.94,1.32 3.62,1.32 C 3.28,1.32 3,1.42 2.78,1.63 C 2.56,1.82 2.46,2.08 2.46,2.38 C 2.46,2.58 2.54,2.8 2.72,3.04 L 3.6,4.23 L 4.54,3.1 C 4.72,2.86 4.81,2.63 4.81,2.38 Z", "®": "M 7.86,2.09 L 7.86,8.11 C 7.86,8.63 7.67,9.08 7.29,9.45 C 6.9,9.82 6.44,10 5.9,10 L 3.1,10 C 2.56,10 2.1,9.82 1.71,9.45 C 1.33,9.08 1.14,8.63 1.14,8.11 L 1.14,2.09 C 1.14,1.57 1.33,1.12 1.71,0.76 C 2.1,0.39 2.56,0.2 3.1,0.2 L 5.9,0.2 C 6.44,0.2 6.9,0.39 7.29,0.76 C 7.67,1.12 7.86,1.57 7.86,2.09 Z M 7.08,8.11 L 7.08,2.09 C 7.08,1.78 6.96,1.52 6.72,1.29 C 6.49,1.07 6.22,0.96 5.9,0.96 L 3.1,0.96 C 2.78,0.96 2.51,1.07 2.27,1.29 C 2.04,1.52 1.92,1.78 1.92,2.09 L 1.92,8.11 C 1.92,8.43 2.04,8.7 2.26,8.92 C 2.49,9.14 2.77,9.24 3.1,9.24 L 5.9,9.24 C 6.22,9.24 6.5,9.14 6.72,8.92 C 6.96,8.7 7.08,8.43 7.08,8.11 Z M 3.1,2.66 L 4.99,2.66 C 5.32,2.66 5.59,2.78 5.83,3.01 C 6.06,3.25 6.18,3.53 6.18,3.85 L 6.18,4.22 C 6.18,4.54 6.06,4.82 5.83,5.06 C 5.59,5.28 5.32,5.39 4.99,5.39 L 4.21,5.39 L 6.08,7.09 C 6.22,7.21 6.22,7.34 6.09,7.48 C 5.96,7.61 5.83,7.61 5.7,7.49 L 3.38,5.39 L 3.38,7.28 C 3.38,7.37 3.35,7.44 3.29,7.49 C 3.24,7.54 3.17,7.56 3.1,7.56 C 3.02,7.56 2.96,7.54 2.9,7.49 C 2.85,7.44 2.82,7.37 2.82,7.28 L 2.82,2.94 C 2.82,2.87 2.85,2.8 2.9,2.75 C 2.96,2.69 3.02,2.66 3.1,2.66 Z M 5.62,4.22 L 5.62,3.85 C 5.62,3.68 5.56,3.53 5.44,3.41 C 5.32,3.28 5.17,3.22 4.99,3.22 L 3.38,3.22 L 3.38,4.83 L 4.99,4.83 C 5.17,4.83 5.32,4.77 5.44,4.65 C 5.56,4.53 5.62,4.39 5.62,4.22 Z", "'": "M 3.94,2.99 L 3.94,0.76 C 3.94,0.6 3.99,0.47 4.09,0.37 C 4.21,0.26 4.34,0.2 4.5,0.2 C 4.65,0.2 4.78,0.26 4.89,0.37 C 5,0.48 5.06,0.61 5.06,0.76 L 5.06,2.99 C 5.06,3.14 5,3.28 4.89,3.39 C 4.79,3.49 4.66,3.55 4.5,3.55 C 4.34,3.55 4.21,3.49 4.09,3.39 C 3.99,3.28 3.94,3.14 3.94,2.99 Z", "@": "M 5.06,5.10 L 5.06,8.88 L 5.66,8.88 C 5.95,8.88 6.20,8.77 6.42,8.56 C 6.63,8.34 6.74,8.09 6.74,7.80 L 6.74,2.38 C 6.74,2.04 6.60,1.78 6.33,1.60 C 6.07,1.41 5.75,1.32 5.35,1.32 L 3.34,1.32 C 3.07,1.32 2.82,1.43 2.60,1.64 C 2.37,1.86 2.26,2.10 2.26,2.38 C 2.26,2.54 2.20,2.68 2.09,2.79 C 1.99,2.89 1.86,2.94 1.70,2.94 C 1.54,2.94 1.41,2.89 1.29,2.79 C 1.19,2.68 1.14,2.54 1.14,2.38 C 1.14,1.78 1.35,1.26 1.78,0.84 C 2.21,0.41 2.73,0.20 3.34,0.20 L 5.66,0.20 C 6.27,0.20 6.79,0.41 7.22,0.84 C 7.65,1.26 7.86,1.78 7.86,2.38 L 7.86,7.80 C 7.86,8.41 7.65,8.93 7.22,9.36 C 6.79,9.79 6.27,10.00 5.66,10.00 L 3.16,10.00 C 2.60,10.00 2.12,9.80 1.73,9.41 C 1.34,9.01 1.14,8.53 1.14,7.98 L 1.14,6.56 C 1.14,6.00 1.34,5.52 1.73,5.13 C 2.12,4.74 2.60,4.54 3.16,4.54 L 4.50,4.54 C 4.65,4.54 4.78,4.60 4.89,4.71 C 5.00,4.82 5.06,4.95 5.06,5.10 Z M 3.16,8.88 L 3.94,8.88 L 3.94,5.66 L 3.16,5.66 C 2.91,5.66 2.70,5.75 2.53,5.93 C 2.35,6.09 2.26,6.30 2.26,6.56 L 2.26,7.98 C 2.26,8.23 2.35,8.44 2.53,8.61 C 2.70,8.79 2.91,8.88 3.16,8.88 Z", "#": "M 1.31,2.75 C 1.20,2.64 1.14,2.50 1.14,2.34 C 1.14,2.18 1.19,2.05 1.29,1.95 C 1.41,1.84 1.54,1.78 1.70,1.78 L 2.82,1.78 L 2.82,0.76 C 2.82,0.60 2.87,0.47 2.97,0.37 C 3.09,0.26 3.22,0.20 3.38,0.20 C 3.53,0.20 3.66,0.26 3.77,0.37 C 3.88,0.48 3.94,0.61 3.94,0.76 L 3.94,1.78 L 5.06,1.78 L 5.06,0.76 C 5.06,0.60 5.11,0.47 5.21,0.37 C 5.33,0.26 5.46,0.20 5.62,0.20 C 5.77,0.20 5.90,0.26 6.01,0.37 C 6.12,0.48 6.18,0.61 6.18,0.76 L 6.18,1.78 L 7.30,1.78 C 7.46,1.78 7.59,1.84 7.69,1.95 C 7.80,2.05 7.86,2.18 7.86,2.34 C 7.86,2.50 7.80,2.64 7.69,2.75 C 7.59,2.85 7.46,2.90 7.30,2.90 L 6.18,2.90 L 6.18,7.13 L 7.30,7.13 C 7.46,7.13 7.59,7.19 7.69,7.30 C 7.80,7.40 7.86,7.53 7.86,7.69 C 7.86,7.85 7.80,7.98 7.69,8.10 C 7.59,8.20 7.46,8.25 7.30,8.25 L 6.18,8.25 L 6.18,9.44 C 6.18,9.59 6.12,9.72 6.01,9.83 C 5.90,9.94 5.77,10.00 5.62,10.00 C 5.46,10.00 5.33,9.95 5.21,9.85 C 5.11,9.73 5.06,9.60 5.06,9.44 L 5.06,8.25 L 3.94,8.25 L 3.94,9.44 C 3.94,9.59 3.88,9.72 3.77,9.83 C 3.66,9.94 3.53,10.00 3.38,10.00 C 3.22,10.00 3.09,9.95 2.97,9.85 C 2.87,9.73 2.82,9.60 2.82,9.44 L 2.82,8.25 L 1.70,8.25 C 1.55,8.25 1.42,8.20 1.31,8.10 C 1.20,7.98 1.14,7.85 1.14,7.69 C 1.14,7.53 1.19,7.40 1.29,7.30 C 1.41,7.19 1.54,7.13 1.70,7.13 L 2.82,7.13 L 2.82,2.90 L 1.70,2.90 C 1.55,2.90 1.42,2.85 1.31,2.75 Z M 3.94,2.90 L 3.94,7.13 L 5.06,7.13 L 5.06,2.90 L 3.94,2.90 Z", ":": "M 3.94,3.00 L 3.94,1.88 C 3.94,1.72 3.99,1.59 4.09,1.49 C 4.20,1.38 4.34,1.32 4.50,1.32 C 4.65,1.32 4.78,1.38 4.89,1.49 C 5.00,1.60 5.06,1.73 5.06,1.88 L 5.06,3.00 C 5.06,3.16 5.00,3.29 4.89,3.41 C 4.79,3.51 4.66,3.56 4.50,3.56 C 4.34,3.56 4.20,3.51 4.09,3.41 C 3.99,3.29 3.94,3.16 3.94,3.00 Z M 3.94,8.32 L 3.94,7.20 C 3.94,7.04 3.99,6.91 4.09,6.81 C 4.20,6.70 4.34,6.64 4.50,6.64 C 4.65,6.64 4.78,6.70 4.89,6.81 C 5.00,6.92 5.06,7.05 5.06,7.20 L 5.06,8.32 C 5.06,8.48 5.00,8.61 4.89,8.73 C 4.79,8.83 4.66,8.88 4.50,8.88 C 4.34,8.88 4.20,8.83 4.09,8.73 C 3.99,8.61 3.94,8.48 3.94,8.32 Z"}, "top": -0.1, "capH": 10.4}, "B": {"adv": 5.825, "h": 7, "g": {"A": "M 4.61,6.73 L 4.18,5.4 L 1.82,5.4 L 1.4,6.73 C 1.37,6.83 1.3,6.91 1.19,6.96 C 1.09,7.01 0.99,7.01 0.88,6.98 C 0.78,6.95 0.7,6.88 0.65,6.79 C 0.6,6.69 0.6,6.59 0.63,6.48 L 2.61,0.27 C 2.68,0.08 2.81,-0.01 3,0 C 3.2,-0.01 3.33,0.08 3.4,0.27 L 5.38,6.48 C 5.41,6.59 5.4,6.69 5.35,6.79 C 5.3,6.88 5.23,6.95 5.13,6.98 C 5.02,7.01 4.92,7.01 4.81,6.96 C 4.71,6.91 4.64,6.83 4.61,6.73 Z M 3,1.7 L 2.08,4.6 L 3.93,4.6 L 3,1.7 Z", "B": "M 1,0 L 3.71,0 C 4.18,0 4.57,0.16 4.9,0.49 C 5.23,0.82 5.4,1.21 5.4,1.68 L 5.4,2.2 C 5.4,2.68 5.2,3.11 4.8,3.5 C 5.2,3.9 5.4,4.33 5.4,4.8 L 5.4,5.31 C 5.4,5.78 5.24,6.18 4.91,6.51 C 4.58,6.84 4.18,7 3.71,7 L 1,7 C 0.89,7 0.8,6.96 0.72,6.88 C 0.64,6.8 0.6,6.71 0.6,6.6 L 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 Z M 4.6,5.31 L 4.6,4.8 C 4.6,4.55 4.51,4.34 4.34,4.17 C 4.17,3.99 3.96,3.9 3.71,3.9 L 1.4,3.9 L 1.4,6.2 L 3.71,6.2 C 3.96,6.2 4.17,6.11 4.34,5.94 C 4.51,5.77 4.6,5.56 4.6,5.31 Z M 4.6,2.2 L 4.6,1.68 C 4.6,1.44 4.51,1.23 4.34,1.06 C 4.17,0.89 3.96,0.8 3.71,0.8 L 1.4,0.8 L 1.4,3.09 L 3.71,3.09 C 3.96,3.09 4.17,3 4.34,2.83 C 4.51,2.66 4.6,2.45 4.6,2.2 Z", "C": "M 4.6,1.69 C 4.6,1.44 4.51,1.23 4.34,1.06 C 4.17,0.89 3.96,0.8 3.71,0.8 L 2.3,0.8 C 2.05,0.8 1.84,0.89 1.66,1.06 C 1.49,1.23 1.4,1.44 1.4,1.68 L 1.4,5.31 C 1.4,5.54 1.49,5.74 1.67,5.93 C 1.85,6.11 2.06,6.2 2.3,6.2 L 3.71,6.2 C 3.94,6.2 4.14,6.11 4.32,5.93 C 4.51,5.75 4.6,5.54 4.6,5.3 C 4.6,5.19 4.64,5.1 4.72,5.02 C 4.8,4.94 4.89,4.9 5,4.9 C 5.11,4.9 5.21,4.94 5.28,5.02 C 5.36,5.09 5.4,5.19 5.4,5.3 C 5.4,5.77 5.23,6.18 4.9,6.51 C 4.57,6.84 4.18,7 3.71,7 L 2.3,7 C 1.83,7 1.43,6.84 1.1,6.51 C 0.77,6.18 0.6,5.78 0.6,5.31 L 0.6,1.68 C 0.6,1.21 0.76,0.82 1.09,0.49 C 1.42,0.16 1.83,0 2.3,0 L 3.71,0 C 4.18,0 4.58,0.16 4.91,0.49 C 5.24,0.82 5.4,1.22 5.4,1.69 C 5.4,1.8 5.36,1.9 5.28,1.98 C 5.21,2.05 5.11,2.09 5,2.09 C 4.89,2.09 4.8,2.05 4.72,1.98 C 4.64,1.9 4.6,1.8 4.6,1.69 Z", "D": "M 1,0 L 3.71,0 C 4.18,0 4.57,0.16 4.9,0.49 C 5.23,0.82 5.4,1.21 5.4,1.68 L 5.4,5.3 C 5.4,5.77 5.23,6.18 4.9,6.51 C 4.57,6.84 4.18,7 3.71,7 L 1,7 C 0.89,7 0.8,6.96 0.72,6.88 C 0.64,6.8 0.6,6.71 0.6,6.6 L 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 Z M 3.71,0.8 L 1.4,0.8 L 1.4,6.2 L 3.71,6.2 C 3.96,6.2 4.17,6.11 4.34,5.94 C 4.51,5.76 4.6,5.55 4.6,5.3 L 4.6,1.68 C 4.6,1.44 4.51,1.23 4.34,1.06 C 4.17,0.89 3.96,0.8 3.71,0.8 Z", "E": "M 5.28,0.12 C 5.36,0.19 5.4,0.29 5.4,0.4 C 5.4,0.51 5.36,0.61 5.28,0.69 C 5.21,0.76 5.11,0.8 5,0.8 L 1.4,0.8 L 1.4,3.1 L 5,3.1 C 5.11,3.1 5.21,3.14 5.28,3.22 C 5.36,3.29 5.4,3.39 5.4,3.5 C 5.4,3.61 5.36,3.71 5.28,3.79 C 5.21,3.86 5.11,3.9 5,3.9 L 1.4,3.9 L 1.4,6.2 L 5,6.2 C 5.11,6.2 5.21,6.24 5.28,6.32 C 5.36,6.39 5.4,6.49 5.4,6.6 C 5.4,6.71 5.36,6.81 5.28,6.89 C 5.21,6.96 5.11,7 5,7 L 1,7 C 0.89,7 0.79,6.96 0.71,6.89 C 0.64,6.81 0.6,6.71 0.6,6.6 L 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 L 5,0 C 5.11,0 5.21,0.04 5.28,0.12 Z", "F": "M 1.28,6.89 C 1.21,6.96 1.11,7 1,7 C 0.89,7 0.79,6.96 0.71,6.89 C 0.64,6.81 0.6,6.71 0.6,6.6 L 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 L 5,0 C 5.11,0 5.21,0.04 5.28,0.12 C 5.36,0.19 5.4,0.29 5.4,0.4 C 5.4,0.51 5.36,0.61 5.28,0.69 C 5.21,0.76 5.11,0.8 5,0.8 L 1.4,0.8 L 1.4,3.1 L 5,3.1 C 5.11,3.1 5.21,3.14 5.28,3.22 C 5.36,3.29 5.4,3.39 5.4,3.5 C 5.4,3.61 5.36,3.71 5.28,3.79 C 5.21,3.86 5.11,3.9 5,3.9 L 1.4,3.9 L 1.4,6.6 C 1.4,6.71 1.36,6.81 1.28,6.89 Z", "G": "M 5,3.1 C 5.11,3.1 5.2,3.14 5.28,3.22 C 5.36,3.3 5.4,3.39 5.4,3.5 L 5.4,5.3 C 5.4,5.77 5.23,6.18 4.9,6.51 C 4.57,6.84 4.18,7 3.71,7 L 2.3,7 C 1.83,7 1.43,6.84 1.1,6.51 C 0.77,6.18 0.6,5.78 0.6,5.31 L 0.6,1.68 C 0.6,1.21 0.76,0.82 1.09,0.49 C 1.42,0.16 1.83,0 2.3,0 L 3.71,0 C 4.18,0 4.58,0.16 4.91,0.49 C 5.24,0.82 5.4,1.22 5.4,1.69 C 5.4,1.8 5.36,1.9 5.28,1.98 C 5.21,2.05 5.11,2.09 5,2.09 C 4.89,2.09 4.8,2.05 4.72,1.98 C 4.64,1.9 4.6,1.8 4.6,1.69 C 4.6,1.44 4.51,1.23 4.34,1.06 C 4.17,0.89 3.96,0.8 3.71,0.8 L 2.3,0.8 C 2.05,0.8 1.84,0.89 1.66,1.06 C 1.49,1.23 1.4,1.44 1.4,1.68 L 1.4,5.31 C 1.4,5.56 1.49,5.77 1.66,5.94 C 1.84,6.11 2.05,6.2 2.3,6.2 L 3.71,6.2 C 3.96,6.2 4.17,6.11 4.34,5.94 C 4.51,5.76 4.6,5.55 4.6,5.3 L 4.6,3.9 L 3.4,3.9 C 3.29,3.9 3.2,3.86 3.12,3.78 C 3.04,3.7 3,3.61 3,3.5 C 3,3.39 3.04,3.29 3.11,3.22 C 3.19,3.14 3.29,3.1 3.4,3.1 L 5,3.1 Z", "H": "M 1,0 C 1.11,0 1.21,0.04 1.28,0.12 C 1.36,0.19 1.4,0.29 1.4,0.4 L 1.4,3.1 L 4.6,3.1 L 4.6,0.4 C 4.6,0.29 4.64,0.2 4.72,0.12 C 4.8,0.04 4.89,0 5,0 C 5.11,0 5.21,0.04 5.28,0.12 C 5.36,0.19 5.4,0.29 5.4,0.4 L 5.4,6.6 C 5.4,6.71 5.36,6.81 5.28,6.89 C 5.21,6.96 5.11,7 5,7 C 4.89,7 4.79,6.96 4.71,6.89 C 4.64,6.81 4.6,6.71 4.6,6.6 L 4.6,3.9 L 1.4,3.9 L 1.4,6.6 C 1.4,6.71 1.36,6.81 1.28,6.89 C 1.21,6.96 1.11,7 1,7 C 0.89,7 0.79,6.96 0.71,6.89 C 0.64,6.81 0.6,6.71 0.6,6.6 L 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 Z", "I": "M 5.28,0.12 C 5.36,0.19 5.4,0.29 5.4,0.4 C 5.4,0.51 5.36,0.61 5.28,0.69 C 5.21,0.76 5.11,0.8 5,0.8 L 3.4,0.8 L 3.4,6.2 L 5,6.2 C 5.11,6.2 5.21,6.24 5.28,6.32 C 5.36,6.39 5.4,6.49 5.4,6.6 C 5.4,6.71 5.36,6.81 5.28,6.89 C 5.21,6.96 5.11,7 5,7 L 1,7 C 0.89,7 0.79,6.96 0.71,6.89 C 0.64,6.81 0.6,6.71 0.6,6.6 C 0.6,6.49 0.64,6.4 0.72,6.32 C 0.8,6.24 0.89,6.2 1,6.2 L 2.6,6.2 L 2.6,0.8 L 1,0.8 C 0.89,0.8 0.79,0.76 0.71,0.69 C 0.64,0.61 0.6,0.51 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 L 5,0 C 5.11,0 5.21,0.04 5.28,0.12 Z", "J": "M 1.4,5.3 C 1.4,5.55 1.49,5.76 1.66,5.94 C 1.84,6.11 2.05,6.2 2.29,6.2 L 3.7,6.2 C 3.95,6.2 4.16,6.11 4.33,5.94 C 4.51,5.76 4.6,5.55 4.6,5.3 L 4.6,0.8 L 1,0.8 C 0.89,0.8 0.79,0.76 0.71,0.69 C 0.64,0.61 0.6,0.51 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 L 5,0 C 5.11,0 5.2,0.04 5.28,0.12 C 5.36,0.2 5.4,0.29 5.4,0.4 L 5.4,5.3 C 5.4,5.77 5.23,6.17 4.9,6.5 C 4.57,6.83 4.17,7 3.7,7 L 2.29,7 C 1.82,7 1.42,6.83 1.09,6.5 C 0.76,6.17 0.6,5.77 0.6,5.3 C 0.6,5.19 0.64,5.1 0.72,5.02 C 0.8,4.94 0.89,4.9 1,4.9 C 1.11,4.9 1.21,4.94 1.28,5.02 C 1.36,5.09 1.4,5.19 1.4,5.3 Z", "K": "M 1,0 C 1.11,0 1.21,0.04 1.28,0.12 C 1.36,0.19 1.4,0.29 1.4,0.4 L 1.4,3.1 L 4.73,0.11 C 4.82,0.03 4.91,-0.01 5.02,0 C 5.13,0.01 5.22,0.05 5.29,0.13 C 5.36,0.22 5.4,0.32 5.39,0.43 C 5.39,0.54 5.35,0.62 5.26,0.69 L 2.14,3.5 L 5.26,6.31 C 5.35,6.38 5.39,6.47 5.39,6.58 C 5.4,6.69 5.36,6.78 5.29,6.87 C 5.22,6.95 5.13,6.99 5.02,7 C 4.91,7.01 4.82,6.97 4.73,6.89 L 1.4,3.9 L 1.4,6.6 C 1.4,6.71 1.36,6.81 1.28,6.89 C 1.21,6.96 1.11,7 1,7 C 0.89,7 0.79,6.96 0.71,6.89 C 0.64,6.81 0.6,6.71 0.6,6.6 L 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 Z", "L": "M 1,0 C 1.11,0 1.21,0.04 1.28,0.12 C 1.36,0.19 1.4,0.29 1.4,0.4 L 1.4,6.2 L 5,6.2 C 5.11,6.2 5.21,6.24 5.28,6.32 C 5.36,6.39 5.4,6.49 5.4,6.6 C 5.4,6.71 5.36,6.81 5.28,6.89 C 5.21,6.96 5.11,7 5,7 L 1,7 C 0.89,7 0.79,6.96 0.71,6.89 C 0.64,6.81 0.6,6.71 0.6,6.6 L 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 Z", "M": "M 2.6,6.6 L 1.4,3.08 L 1.4,6.6 C 1.4,6.71 1.36,6.81 1.28,6.89 C 1.21,6.96 1.11,7 1,7 C 0.89,7 0.79,6.96 0.71,6.89 C 0.64,6.81 0.6,6.71 0.6,6.6 L 0.6,0.4 C 0.6,0.29 0.64,0.19 0.71,0.12 C 0.79,0.04 0.89,0 1,0 C 1.18,0 1.31,0.13 1.4,0.4 L 3,5.4 L 4.6,0.4 C 4.69,0.13 4.82,0 5,0 C 5.11,0 5.21,0.04 5.28,0.12 C 5.36,0.19 5.4,0.29 5.4,0.4 L 5.4,6.6 C 5.4,6.71 5.36,6.81 5.28,6.89 C 5.21,6.96 5.11,7 5,7 C 4.89,7 4.79,6.96 4.71,6.89 C 4.64,6.81 4.6,6.71 4.6,6.6 L 4.6,3.08 L 3.4,6.6 C 3.31,6.87 3.18,7 3,7 C 2.82,7 2.69,6.87 2.6,6.6 Z", "N": "M 1.35,0.2 L 4.6,5.3 L 4.6,0.4 C 4.6,0.29 4.64,0.2 4.72,0.12 C 4.8,0.04 4.89,0 5,0 C 5.11,0 5.21,0.04 5.28,0.12 C 5.36,0.19 5.4,0.29 5.4,0.4 L 5.4,6.6 C 5.4,6.71 5.36,6.81 5.28,6.89 C 5.21,6.96 5.11,7 5,7 C 4.85,7 4.73,6.93 4.64,6.79 L 1.4,1.7 L 1.4,6.6 C 1.4,6.71 1.36,6.81 1.28,6.89 C 1.21,6.96 1.11,7 1,7 C 0.89,7 0.79,6.96 0.71,6.89 C 0.64,6.81 0.6,6.71 0.6,6.6 L 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 C 1.15,0 1.26,0.07 1.35,0.2 Z", "O": "M 0.6,5.3 L 0.6,1.68 C 0.6,1.21 0.76,0.82 1.09,0.49 C 1.42,0.16 1.82,0 2.29,0 L 3.71,0 C 4.18,0 4.57,0.16 4.9,0.49 C 5.23,0.82 5.4,1.21 5.4,1.68 L 5.4,5.3 C 5.4,5.77 5.23,6.18 4.9,6.51 C 4.57,6.84 4.18,7 3.71,7 L 2.29,7 C 1.82,7 1.42,6.83 1.09,6.5 C 0.76,6.17 0.6,5.77 0.6,5.3 Z M 3.71,0.8 L 2.29,0.8 C 2.05,0.8 1.84,0.89 1.66,1.06 C 1.49,1.23 1.4,1.44 1.4,1.68 L 1.4,5.3 C 1.4,5.55 1.49,5.76 1.66,5.94 C 1.84,6.11 2.05,6.2 2.29,6.2 L 3.71,6.2 C 3.96,6.2 4.17,6.11 4.34,5.94 C 4.51,5.76 4.6,5.55 4.6,5.3 L 4.6,1.68 C 4.6,1.44 4.51,1.23 4.34,1.06 C 4.17,0.89 3.96,0.8 3.71,0.8 Z", "P": "M 1,0 L 3.71,0 C 4.18,0 4.57,0.17 4.9,0.5 C 5.23,0.83 5.4,1.22 5.4,1.69 L 5.4,2.21 C 5.4,2.68 5.24,3.08 4.91,3.41 C 4.58,3.74 4.18,3.9 3.71,3.9 L 1.4,3.9 L 1.4,6.6 C 1.4,6.71 1.36,6.81 1.28,6.89 C 1.21,6.96 1.11,7 1,7 C 0.89,7 0.79,6.96 0.71,6.89 C 0.64,6.81 0.6,6.71 0.6,6.6 L 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 Z M 4.6,2.21 L 4.6,1.69 C 4.6,1.44 4.51,1.23 4.34,1.06 C 4.17,0.89 3.96,0.8 3.71,0.8 L 1.4,0.8 L 1.4,3.1 L 3.71,3.1 C 3.96,3.1 4.17,3.01 4.34,2.84 C 4.51,2.67 4.6,2.46 4.6,2.21 Z", "Q": "M 5.23,4.59 L 4.39,5.43 L 5.27,6.3 C 5.35,6.38 5.39,6.47 5.39,6.58 C 5.4,6.69 5.36,6.78 5.28,6.86 C 5.2,6.94 5.1,6.98 4.99,6.99 C 4.88,6.99 4.79,6.95 4.71,6.86 L 3.83,5.99 L 3,6.82 C 2.88,6.94 2.64,7 2.29,7 C 1.82,7 1.42,6.83 1.09,6.5 C 0.76,6.17 0.6,5.77 0.6,5.3 L 0.6,1.68 C 0.6,1.21 0.76,0.82 1.09,0.49 C 1.42,0.16 1.82,0 2.29,0 L 3.71,0 C 4.18,0 4.57,0.16 4.9,0.49 C 5.23,0.82 5.4,1.21 5.4,1.68 L 5.4,4.1 C 5.4,4.3 5.34,4.46 5.23,4.59 Z M 2.44,4.02 C 2.52,3.94 2.61,3.9 2.72,3.91 C 2.83,3.91 2.93,3.95 3,4.03 L 3.82,4.86 L 4.6,4.09 L 4.6,1.68 C 4.6,1.44 4.51,1.23 4.34,1.06 C 4.17,0.89 3.96,0.8 3.71,0.8 L 2.29,0.8 C 2.05,0.8 1.84,0.89 1.66,1.06 C 1.49,1.23 1.4,1.44 1.4,1.68 L 1.4,5.3 C 1.4,5.55 1.49,5.76 1.66,5.94 C 1.84,6.11 2.05,6.2 2.29,6.2 L 2.48,6.2 L 3.26,5.42 L 2.44,4.59 C 2.37,4.52 2.33,4.43 2.33,4.31 C 2.33,4.19 2.37,4.09 2.44,4.02 Z", "R": "M 1,0 L 3.71,0 C 4.18,0 4.57,0.17 4.9,0.5 C 5.23,0.83 5.4,1.22 5.4,1.69 L 5.4,2.21 C 5.4,2.68 5.24,3.08 4.91,3.41 C 4.58,3.74 4.18,3.9 3.71,3.9 L 2.58,3.9 L 5.26,6.31 C 5.35,6.38 5.39,6.47 5.39,6.58 C 5.4,6.69 5.36,6.78 5.29,6.87 C 5.22,6.95 5.13,6.99 5.02,7 C 4.91,7.01 4.82,6.97 4.73,6.89 L 1.4,3.9 L 1.4,6.6 C 1.4,6.71 1.36,6.81 1.28,6.89 C 1.21,6.96 1.11,7 1,7 C 0.89,7 0.79,6.96 0.71,6.89 C 0.64,6.81 0.6,6.71 0.6,6.6 L 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 Z M 4.6,2.21 L 4.6,1.69 C 4.6,1.44 4.51,1.23 4.34,1.06 C 4.17,0.89 3.96,0.8 3.71,0.8 L 1.4,0.8 L 1.4,3.1 L 3.71,3.1 C 3.96,3.1 4.17,3.01 4.34,2.84 C 4.51,2.67 4.6,2.46 4.6,2.21 Z", "S": "M 5.28,1.97 C 5.21,2.04 5.11,2.08 5,2.08 C 4.89,2.08 4.79,2.04 4.71,1.97 C 4.64,1.89 4.6,1.79 4.6,1.68 C 4.6,1.44 4.51,1.23 4.34,1.06 C 4.17,0.89 3.96,0.8 3.71,0.8 L 2.29,0.8 C 2.05,0.8 1.84,0.89 1.66,1.06 C 1.49,1.23 1.4,1.44 1.4,1.69 C 1.4,1.93 1.5,2.15 1.69,2.35 C 1.89,2.54 2.14,2.7 2.43,2.83 C 2.73,2.95 3.05,3.09 3.4,3.25 C 3.75,3.4 4.07,3.56 4.36,3.72 C 4.66,3.88 4.91,4.1 5.1,4.37 C 5.3,4.64 5.4,4.95 5.4,5.3 C 5.4,5.77 5.23,6.18 4.9,6.51 C 4.57,6.84 4.18,7 3.71,7 L 2.3,7 C 1.83,7 1.43,6.84 1.1,6.51 C 0.77,6.18 0.6,5.78 0.6,5.31 C 0.6,5.2 0.64,5.1 0.71,5.03 C 0.79,4.95 0.89,4.91 1,4.91 C 1.11,4.91 1.21,4.95 1.28,5.03 C 1.36,5.1 1.4,5.2 1.4,5.31 C 1.4,5.56 1.49,5.77 1.66,5.94 C 1.84,6.11 2.05,6.2 2.3,6.2 L 3.72,6.2 C 3.97,6.2 4.17,6.11 4.34,5.94 C 4.51,5.77 4.6,5.55 4.6,5.3 C 4.6,5.06 4.5,4.84 4.3,4.65 C 4.11,4.45 3.86,4.29 3.56,4.17 C 3.27,4.04 2.95,3.9 2.6,3.75 C 2.25,3.59 1.93,3.43 1.63,3.27 C 1.34,3.11 1.09,2.89 0.89,2.62 C 0.7,2.35 0.6,2.04 0.6,1.69 C 0.6,1.22 0.76,0.83 1.09,0.5 C 1.42,0.17 1.82,0 2.29,0 L 3.71,0 C 4.18,0 4.57,0.16 4.9,0.49 C 5.23,0.82 5.4,1.21 5.4,1.68 C 5.4,1.79 5.36,1.89 5.28,1.97 Z", "T": "M 2.6,6.6 L 2.6,0.8 L 1.4,0.8 L 1.4,1.6 C 1.4,1.71 1.36,1.81 1.28,1.89 C 1.21,1.96 1.11,2 1,2 C 0.89,2 0.79,1.96 0.71,1.89 C 0.64,1.81 0.6,1.71 0.6,1.6 L 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 L 5,0 C 5.11,0 5.21,0.04 5.28,0.12 C 5.36,0.19 5.4,0.29 5.4,0.4 L 5.4,1.6 C 5.4,1.71 5.36,1.81 5.28,1.89 C 5.21,1.96 5.11,2 5,2 C 4.89,2 4.79,1.96 4.71,1.89 C 4.64,1.81 4.6,1.71 4.6,1.6 L 4.6,0.8 L 3.4,0.8 L 3.4,6.6 C 3.4,6.71 3.36,6.81 3.28,6.89 C 3.21,6.96 3.11,7 3,7 C 2.89,7 2.8,6.96 2.72,6.88 C 2.64,6.8 2.6,6.71 2.6,6.6 Z", "U": "M 1.4,0.4 L 1.4,5.3 C 1.4,5.55 1.49,5.76 1.66,5.94 C 1.84,6.11 2.05,6.2 2.29,6.2 L 3.71,6.2 C 3.96,6.2 4.17,6.11 4.34,5.94 C 4.51,5.76 4.6,5.55 4.6,5.3 L 4.6,0.4 C 4.6,0.29 4.64,0.2 4.72,0.12 C 4.8,0.04 4.89,0 5,0 C 5.11,0 5.21,0.04 5.28,0.12 C 5.36,0.19 5.4,0.29 5.4,0.4 L 5.4,5.3 C 5.4,5.77 5.23,6.18 4.9,6.51 C 4.57,6.84 4.18,7 3.71,7 L 2.29,7 C 1.82,7 1.42,6.83 1.09,6.5 C 0.76,6.17 0.6,5.77 0.6,5.3 L 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 C 1.11,0 1.21,0.04 1.28,0.12 C 1.36,0.19 1.4,0.29 1.4,0.4 Z", "V": "M 3,5.29 L 4.61,0.26 C 4.64,0.16 4.71,0.09 4.81,0.04 C 4.92,-0.01 5.02,-0.02 5.13,0.01 C 5.23,0.04 5.3,0.11 5.35,0.21 C 5.4,0.3 5.41,0.41 5.38,0.51 L 3.4,6.72 C 3.33,6.92 3.2,7 3,6.99 C 2.81,7 2.68,6.92 2.61,6.72 L 0.63,0.51 C 0.6,0.41 0.6,0.3 0.65,0.21 C 0.7,0.11 0.78,0.04 0.88,0.01 C 0.99,-0.02 1.09,-0.01 1.19,0.04 C 1.3,0.09 1.37,0.16 1.4,0.26 L 3,5.29 Z", "W": "M 3.4,0.4 L 4.25,3.92 L 4.6,0.4 C 4.61,0.28 4.65,0.18 4.72,0.11 C 4.79,0.04 4.89,0 5,0 C 5.11,0 5.21,0.04 5.29,0.12 C 5.37,0.19 5.41,0.29 5.4,0.4 L 4.8,6.6 C 4.79,6.71 4.74,6.81 4.67,6.89 C 4.6,6.96 4.51,7 4.4,7 C 4.19,7 4.06,6.87 4,6.6 L 3,1.9 L 2,6.6 C 1.94,6.87 1.81,7 1.6,7 C 1.49,7 1.4,6.96 1.33,6.89 C 1.26,6.81 1.21,6.71 1.2,6.6 L 0.6,0.4 C 0.59,0.29 0.63,0.19 0.71,0.12 C 0.79,0.04 0.89,0 1,0 C 1.11,0 1.2,0.04 1.27,0.11 C 1.34,0.18 1.39,0.28 1.4,0.4 L 1.75,3.92 L 2.6,0.4 C 2.66,0.13 2.79,0 3,0 C 3.21,0 3.34,0.13 3.4,0.4 Z", "X": "M 4.66,6.82 L 3,4.24 L 1.34,6.82 C 1.28,6.91 1.19,6.97 1.08,7 C 0.97,7.02 0.87,7 0.78,6.93 C 0.69,6.87 0.63,6.79 0.6,6.68 C 0.58,6.57 0.6,6.47 0.66,6.38 L 2.52,3.5 L 0.66,0.61 C 0.6,0.52 0.58,0.42 0.6,0.31 C 0.63,0.2 0.69,0.12 0.78,0.06 C 0.87,-0.01 0.97,-0.03 1.08,0 C 1.19,0.02 1.28,0.08 1.34,0.17 L 3,2.75 L 4.66,0.17 C 4.72,0.08 4.8,0.02 4.91,0 C 5.02,-0.03 5.13,-0.01 5.22,0.06 C 5.31,0.12 5.37,0.2 5.39,0.31 C 5.42,0.42 5.4,0.52 5.34,0.61 L 3.48,3.5 L 5.34,6.38 C 5.4,6.47 5.42,6.57 5.39,6.68 C 5.37,6.79 5.31,6.87 5.22,6.93 C 5.13,7 5.02,7.02 4.91,7 C 4.8,6.97 4.72,6.91 4.66,6.82 Z", "Y": "M 2.6,6.6 L 2.6,3.62 L 0.66,0.61 C 0.6,0.52 0.58,0.42 0.6,0.31 C 0.63,0.2 0.69,0.12 0.78,0.06 C 0.87,-0.01 0.97,-0.03 1.08,0 C 1.19,0.02 1.28,0.08 1.34,0.17 L 3,2.75 L 4.66,0.17 C 4.72,0.08 4.8,0.02 4.91,0 C 5.02,-0.03 5.13,-0.01 5.22,0.06 C 5.31,0.12 5.37,0.2 5.39,0.31 C 5.42,0.42 5.4,0.52 5.34,0.61 L 3.4,3.62 L 3.4,6.6 C 3.4,6.71 3.36,6.81 3.28,6.89 C 3.21,6.96 3.11,7 3,7 C 2.89,7 2.8,6.96 2.72,6.88 C 2.64,6.8 2.6,6.71 2.6,6.6 Z", "Z": "M 0.6,0.4 C 0.6,0.29 0.64,0.19 0.71,0.12 C 0.79,0.04 0.89,0 1,0 L 5,0 C 5.17,0 5.29,0.08 5.35,0.23 C 5.42,0.38 5.4,0.52 5.31,0.66 L 1.73,6.2 L 5,6.2 C 5.11,6.2 5.21,6.24 5.28,6.32 C 5.36,6.39 5.4,6.49 5.4,6.6 C 5.4,6.71 5.36,6.81 5.28,6.89 C 5.21,6.96 5.11,7 5,7 L 1,7 C 0.85,7 0.74,6.93 0.66,6.79 C 0.58,6.65 0.58,6.51 0.66,6.38 L 4.25,0.8 L 1,0.8 C 0.89,0.8 0.8,0.76 0.72,0.68 C 0.64,0.6 0.6,0.51 0.6,0.4 Z", "0": "M 4.6,5.43 L 4.6,2.44 L 1.44,5.68 C 1.56,6.03 1.88,6.2 2.39,6.2 L 3.61,6.2 C 3.9,6.2 4.13,6.14 4.32,6.01 C 4.51,5.88 4.6,5.69 4.6,5.43 Z M 1.4,4.55 L 4.56,1.32 C 4.51,1.16 4.41,1.03 4.28,0.94 C 4.15,0.85 4,0.8 3.83,0.8 L 2.17,0.8 C 1.96,0.8 1.77,0.88 1.62,1.03 C 1.47,1.18 1.4,1.35 1.4,1.56 L 1.4,4.55 Z M 5.4,1.56 L 5.4,5.43 C 5.4,5.86 5.25,6.23 4.94,6.54 C 4.63,6.85 4.26,7 3.83,7 L 2.17,7 C 1.74,7 1.37,6.85 1.06,6.54 C 0.75,6.23 0.6,5.86 0.6,5.43 L 0.6,1.56 C 0.6,1.13 0.75,0.76 1.06,0.46 C 1.37,0.15 1.74,0 2.17,0 L 3.83,0 C 4.26,0 4.63,0.15 4.94,0.46 C 5.25,0.76 5.4,1.13 5.4,1.56 Z", "1": "M 0.6,6.6 C 0.6,6.49 0.64,6.4 0.72,6.32 C 0.8,6.24 0.89,6.2 1,6.2 L 2.6,6.2 L 2.6,0.8 L 1,0.8 C 0.89,0.8 0.79,0.76 0.71,0.69 C 0.64,0.61 0.6,0.51 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 L 3,0 C 3.11,0 3.2,0.04 3.28,0.12 C 3.36,0.2 3.4,0.29 3.4,0.4 L 3.4,6.2 L 5,6.2 C 5.11,6.2 5.21,6.24 5.28,6.32 C 5.36,6.39 5.4,6.49 5.4,6.6 C 5.4,6.71 5.36,6.81 5.28,6.89 C 5.21,6.96 5.11,7 5,7 L 1,7 C 0.89,7 0.79,6.96 0.71,6.89 C 0.64,6.81 0.6,6.71 0.6,6.6 Z", "2": "M 0.6,1.68 C 0.6,1.21 0.76,0.82 1.09,0.49 C 1.42,0.16 1.82,0 2.29,0 L 3.71,0 C 4.18,0 4.57,0.17 4.9,0.5 C 5.23,0.83 5.4,1.22 5.4,1.69 C 5.4,1.97 5.35,2.23 5.24,2.48 C 5.14,2.73 5.04,2.92 4.93,3.05 C 4.82,3.18 4.66,3.36 4.45,3.58 L 1.94,6.2 L 5,6.2 C 5.11,6.2 5.21,6.24 5.28,6.32 C 5.36,6.39 5.4,6.49 5.4,6.6 C 5.4,6.71 5.36,6.8 5.28,6.88 C 5.2,6.96 5.11,7 5,7 L 1,7 C 0.89,7 0.8,6.96 0.72,6.88 C 0.64,6.8 0.6,6.71 0.6,6.6 C 0.6,6.49 0.63,6.4 0.7,6.33 L 3.88,3.02 C 4.15,2.73 4.34,2.5 4.44,2.31 C 4.55,2.12 4.6,1.92 4.6,1.69 C 4.6,1.46 4.51,1.26 4.33,1.08 C 4.15,0.89 3.94,0.8 3.71,0.8 L 2.29,0.8 C 2.06,0.8 1.86,0.89 1.67,1.07 C 1.49,1.24 1.4,1.45 1.4,1.68 C 1.4,1.79 1.36,1.89 1.28,1.97 C 1.21,2.04 1.11,2.08 1,2.08 C 0.89,2.08 0.8,2.04 0.72,1.96 C 0.64,1.88 0.6,1.79 0.6,1.68 Z", "3": "M 0.6,1.68 C 0.6,1.21 0.76,0.82 1.09,0.49 C 1.42,0.16 1.82,0 2.29,0 L 3.71,0 C 4.18,0 4.57,0.16 4.9,0.49 C 5.23,0.82 5.4,1.21 5.4,1.68 L 5.4,2.2 C 5.4,2.68 5.2,3.11 4.8,3.5 C 5.2,3.9 5.4,4.33 5.4,4.8 L 5.4,5.31 C 5.4,5.78 5.24,6.18 4.91,6.51 C 4.58,6.84 4.18,7 3.71,7 L 2.29,7 C 1.82,7 1.42,6.84 1.09,6.51 C 0.76,6.18 0.6,5.78 0.6,5.31 C 0.6,5.2 0.64,5.1 0.71,5.03 C 0.79,4.95 0.89,4.91 1,4.91 C 1.11,4.91 1.21,4.95 1.28,5.03 C 1.36,5.1 1.4,5.2 1.4,5.31 C 1.4,5.56 1.49,5.77 1.66,5.94 C 1.83,6.11 2.04,6.2 2.29,6.2 L 3.71,6.2 C 3.96,6.2 4.17,6.11 4.34,5.94 C 4.51,5.77 4.6,5.56 4.6,5.31 L 4.6,4.8 C 4.6,4.55 4.51,4.34 4.34,4.17 C 4.17,3.99 3.96,3.9 3.71,3.9 L 2.6,3.9 C 2.49,3.9 2.39,3.86 2.31,3.79 C 2.24,3.71 2.2,3.61 2.2,3.5 C 2.2,3.39 2.24,3.29 2.31,3.22 C 2.39,3.14 2.49,3.1 2.6,3.1 L 3.71,3.1 C 3.96,3.1 4.17,3.01 4.34,2.84 C 4.51,2.66 4.6,2.45 4.6,2.2 L 4.6,1.68 C 4.6,1.44 4.51,1.23 4.34,1.06 C 4.17,0.89 3.96,0.8 3.71,0.8 L 2.29,0.8 C 2.04,0.8 1.83,0.89 1.66,1.06 C 1.49,1.23 1.4,1.44 1.4,1.68 C 1.4,1.79 1.36,1.89 1.28,1.97 C 1.21,2.04 1.11,2.08 1,2.08 C 0.89,2.08 0.8,2.04 0.72,1.96 C 0.64,1.88 0.6,1.79 0.6,1.68 Z", "4": "M 5.4,0.4 L 5.4,6.6 C 5.4,6.71 5.36,6.81 5.28,6.89 C 5.21,6.96 5.11,7 5,7 C 4.89,7 4.8,6.96 4.72,6.88 C 4.64,6.8 4.6,6.71 4.6,6.6 L 4.6,5.4 L 1,5.4 C 0.83,5.4 0.71,5.32 0.64,5.16 C 0.57,5 0.59,4.86 0.7,4.73 L 4.68,0.16 C 4.8,0.01 4.95,-0.03 5.13,0.03 C 5.31,0.08 5.4,0.21 5.4,0.4 Z M 1.82,4.6 L 4.6,4.6 L 4.6,1.5 L 1.82,4.6 Z", "5": "M 1.4,5.31 C 1.4,5.56 1.49,5.77 1.66,5.94 C 1.83,6.11 2.04,6.2 2.29,6.2 L 3.71,6.2 C 3.96,6.2 4.17,6.11 4.34,5.94 C 4.51,5.77 4.6,5.56 4.6,5.31 L 4.6,4.78 C 4.6,4.54 4.51,4.33 4.34,4.16 C 4.17,3.99 3.96,3.9 3.71,3.9 L 1,3.9 C 0.89,3.9 0.79,3.86 0.71,3.79 C 0.64,3.71 0.6,3.61 0.6,3.5 L 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 L 5,0 C 5.11,0 5.21,0.04 5.28,0.12 C 5.36,0.19 5.4,0.29 5.4,0.4 C 5.4,0.51 5.36,0.61 5.28,0.69 C 5.21,0.76 5.11,0.8 5,0.8 L 1.4,0.8 L 1.4,3.1 L 3.71,3.1 C 4.18,3.1 4.57,3.26 4.9,3.59 C 5.23,3.92 5.4,4.31 5.4,4.78 L 5.4,5.31 C 5.4,5.78 5.24,6.18 4.91,6.51 C 4.58,6.84 4.18,7 3.71,7 L 2.29,7 C 1.82,7 1.42,6.84 1.09,6.51 C 0.76,6.18 0.6,5.78 0.6,5.31 C 0.6,5.2 0.64,5.1 0.71,5.03 C 0.79,4.95 0.89,4.91 1,4.91 C 1.11,4.91 1.21,4.95 1.28,5.03 C 1.36,5.1 1.4,5.2 1.4,5.31 Z", "6": "M 3.36,0.57 L 2.15,3.1 L 3.71,3.1 C 4.18,3.1 4.57,3.26 4.9,3.59 C 5.23,3.92 5.4,4.31 5.4,4.78 L 5.4,5.31 C 5.4,5.78 5.24,6.18 4.91,6.51 C 4.58,6.84 4.18,7 3.71,7 L 2.29,7 C 1.82,7 1.42,6.84 1.09,6.51 C 0.76,6.18 0.6,5.78 0.6,5.31 L 0.6,4.75 C 0.6,4.66 0.61,4.58 0.62,4.49 C 0.64,4.4 0.65,4.32 0.66,4.27 C 0.67,4.22 0.7,4.14 0.75,4.04 C 0.8,3.93 0.82,3.87 0.83,3.85 C 0.84,3.82 0.88,3.75 0.94,3.63 C 1.01,3.51 1.04,3.45 1.04,3.44 L 2.65,0.21 C 2.72,0.07 2.84,0 3,0 C 3.13,0 3.24,0.06 3.32,0.19 C 3.41,0.31 3.42,0.44 3.36,0.57 Z M 3.71,3.9 L 2.29,3.9 C 2.05,3.9 1.84,3.98 1.66,4.15 C 1.49,4.32 1.4,4.52 1.4,4.75 L 1.4,5.31 C 1.4,5.56 1.49,5.77 1.66,5.94 C 1.83,6.11 2.04,6.2 2.29,6.2 L 3.71,6.2 C 3.96,6.2 4.17,6.11 4.34,5.94 C 4.51,5.77 4.6,5.56 4.6,5.31 L 4.6,4.78 C 4.6,4.54 4.51,4.33 4.34,4.16 C 4.17,3.99 3.96,3.9 3.71,3.9 Z", "7": "M 5.36,0.58 L 2.59,6.76 C 2.54,6.86 2.47,6.93 2.37,6.97 C 2.27,7.01 2.17,7.01 2.06,6.96 C 1.96,6.92 1.89,6.85 1.84,6.75 C 1.8,6.65 1.8,6.55 1.85,6.44 L 4.38,0.8 L 1,0.8 C 0.89,0.8 0.79,0.76 0.71,0.69 C 0.64,0.61 0.6,0.51 0.6,0.4 C 0.6,0.29 0.64,0.2 0.72,0.12 C 0.8,0.04 0.89,0 1,0 L 4.97,0 C 5.12,0 5.24,0.06 5.33,0.17 C 5.42,0.28 5.43,0.42 5.36,0.58 Z", "8": "M 3.71,7 L 2.29,7 C 1.82,7 1.42,6.84 1.09,6.51 C 0.76,6.18 0.6,5.78 0.6,5.31 L 0.6,4.8 C 0.6,4.33 0.8,3.9 1.2,3.5 C 0.8,3.11 0.6,2.68 0.6,2.2 L 0.6,1.68 C 0.6,1.21 0.76,0.82 1.09,0.49 C 1.42,0.16 1.82,0 2.29,0 L 3.71,0 C 4.18,0 4.57,0.16 4.9,0.49 C 5.23,0.82 5.4,1.21 5.4,1.68 L 5.4,2.2 C 5.4,2.68 5.2,3.11 4.8,3.5 C 5.2,3.9 5.4,4.33 5.4,4.8 L 5.4,5.31 C 5.4,5.78 5.24,6.18 4.91,6.51 C 4.58,6.84 4.18,7 3.71,7 Z M 1.4,1.68 L 1.4,2.2 C 1.4,2.45 1.49,2.66 1.66,2.84 C 1.83,3.01 2.04,3.1 2.29,3.1 L 3.71,3.1 C 3.96,3.1 4.17,3.01 4.34,2.84 C 4.51,2.66 4.6,2.45 4.6,2.2 L 4.6,1.68 C 4.6,1.44 4.51,1.23 4.34,1.06 C 4.17,0.89 3.96,0.8 3.71,0.8 L 2.29,0.8 C 2.04,0.8 1.83,0.89 1.66,1.06 C 1.49,1.23 1.4,1.44 1.4,1.68 Z M 3.71,3.9 L 2.29,3.9 C 2.04,3.9 1.83,3.99 1.66,4.17 C 1.49,4.34 1.4,4.55 1.4,4.8 L 1.4,5.31 C 1.4,5.56 1.49,5.77 1.66,5.94 C 1.83,6.11 2.04,6.2 2.29,6.2 L 3.71,6.2 C 3.96,6.2 4.17,6.11 4.34,5.94 C 4.51,5.77 4.6,5.56 4.6,5.31 L 4.6,4.8 C 4.6,4.55 4.51,4.34 4.34,4.17 C 4.17,3.99 3.96,3.9 3.71,3.9 Z", "9": "M 2.64,6.43 L 3.85,3.9 L 2.29,3.9 C 1.82,3.9 1.42,3.74 1.09,3.41 C 0.76,3.08 0.6,2.69 0.6,2.22 L 0.6,1.69 C 0.6,1.22 0.76,0.82 1.09,0.49 C 1.42,0.16 1.82,0 2.29,0 L 3.71,0 C 4.18,0 4.58,0.16 4.91,0.49 C 5.24,0.82 5.4,1.22 5.4,1.69 L 5.4,2.25 C 5.4,2.34 5.39,2.43 5.37,2.52 C 5.36,2.61 5.34,2.68 5.33,2.73 C 5.32,2.78 5.3,2.86 5.25,2.97 C 5.2,3.07 5.17,3.13 5.16,3.16 C 5.15,3.18 5.12,3.25 5.05,3.37 C 4.99,3.49 4.96,3.55 4.96,3.56 L 3.35,6.79 C 3.28,6.93 3.16,7 3,7 C 2.87,7 2.76,6.94 2.67,6.82 C 2.59,6.69 2.58,6.56 2.64,6.43 Z M 2.29,3.1 L 3.71,3.1 C 3.95,3.1 4.16,3.02 4.33,2.85 C 4.51,2.68 4.6,2.48 4.6,2.25 L 4.6,1.69 C 4.6,1.44 4.51,1.23 4.34,1.06 C 4.17,0.89 3.96,0.8 3.71,0.8 L 2.29,0.8 C 2.04,0.8 1.83,0.89 1.66,1.06 C 1.49,1.23 1.4,1.44 1.4,1.69 L 1.4,2.22 C 1.4,2.46 1.49,2.67 1.66,2.84 C 1.83,3.01 2.04,3.1 2.29,3.1 Z", "$": "M 0.6,5.31 C 0.6,5.2 0.64,5.1 0.71,5.03 C 0.79,4.95 0.89,4.91 1,4.91 C 1.11,4.91 1.21,4.95 1.28,5.03 C 1.36,5.1 1.4,5.2 1.4,5.31 C 1.4,5.56 1.49,5.77 1.66,5.94 C 1.84,6.11 2.05,6.2 2.3,6.2 L 3.71,6.2 C 3.96,6.2 4.17,6.11 4.34,5.94 C 4.51,5.77 4.6,5.55 4.6,5.3 C 4.6,5.06 4.5,4.84 4.3,4.65 C 4.11,4.46 3.86,4.3 3.56,4.18 C 3.27,4.05 2.95,3.91 2.6,3.75 C 2.25,3.59 1.93,3.43 1.63,3.27 C 1.34,3.11 1.09,2.89 0.89,2.62 C 0.7,2.35 0.6,2.04 0.6,1.69 C 0.6,1.22 0.76,0.83 1.09,0.5 C 1.42,0.17 1.82,0 2.29,0 L 2.6,0 L 2.6,-0.8 C 2.6,-0.91 2.64,-1.01 2.71,-1.08 C 2.79,-1.16 2.89,-1.2 3,-1.2 C 3.11,-1.2 3.2,-1.16 3.28,-1.08 C 3.36,-1 3.4,-0.91 3.4,-0.8 L 3.4,0 L 3.7,0 C 4.17,0 4.57,0.16 4.9,0.49 C 5.23,0.82 5.4,1.21 5.4,1.68 C 5.4,1.79 5.36,1.89 5.28,1.97 C 5.21,2.04 5.11,2.08 5,2.08 C 4.89,2.08 4.79,2.04 4.71,1.97 C 4.64,1.89 4.6,1.79 4.6,1.68 C 4.6,1.44 4.51,1.23 4.33,1.06 C 4.16,0.89 3.95,0.8 3.7,0.8 L 2.29,0.8 C 2.05,0.8 1.84,0.89 1.66,1.06 C 1.49,1.23 1.4,1.44 1.4,1.69 C 1.4,1.93 1.5,2.15 1.69,2.35 C 1.89,2.54 2.14,2.7 2.43,2.83 C 2.73,2.95 3.05,3.09 3.4,3.25 C 3.75,3.41 4.07,3.57 4.36,3.73 C 4.66,3.89 4.91,4.11 5.1,4.38 C 5.3,4.65 5.4,4.95 5.4,5.3 C 5.4,5.77 5.23,6.17 4.9,6.5 C 4.57,6.83 4.17,7 3.7,7 L 3.4,7 L 3.4,7.8 C 3.4,7.91 3.36,8 3.28,8.08 C 3.2,8.16 3.11,8.2 3,8.2 C 2.89,8.2 2.79,8.16 2.71,8.08 C 2.64,8.01 2.6,7.91 2.6,7.8 L 2.6,7 L 2.3,7 C 1.83,7 1.43,6.84 1.1,6.51 C 0.77,6.18 0.6,5.78 0.6,5.31 Z", ".": "M 2.6,6.6 L 2.6,5.8 C 2.6,5.68 2.64,5.59 2.71,5.52 C 2.79,5.44 2.89,5.4 3,5.4 C 3.11,5.4 3.2,5.44 3.28,5.52 C 3.36,5.6 3.4,5.69 3.4,5.8 L 3.4,6.6 C 3.4,6.71 3.36,6.81 3.28,6.89 C 3.21,6.96 3.11,7 3,7 C 2.89,7 2.79,6.96 2.71,6.89 C 2.64,6.81 2.6,6.71 2.6,6.6 Z", ",": "M 2.6,6.6 L 2.6,5.88 C 2.6,5.56 2.73,5.4 3,5.4 C 3.13,5.4 3.23,5.45 3.3,5.54 C 3.37,5.63 3.4,5.75 3.4,5.89 L 3.4,6.67 C 3.4,6.89 3.37,7.07 3.31,7.21 L 2.96,8.09 C 2.91,8.19 2.84,8.21 2.73,8.17 C 2.62,8.13 2.59,8.05 2.64,7.95 L 3,7 C 2.89,7 2.79,6.96 2.71,6.89 C 2.64,6.81 2.6,6.71 2.6,6.6 Z", "·": "M 2.6,3.75 L 2.6,3.2 C 2.6,3.09 2.64,2.99 2.71,2.92 C 2.79,2.84 2.89,2.8 3,2.8 C 3.11,2.8 3.21,2.84 3.28,2.92 C 3.36,2.99 3.4,3.09 3.4,3.2 L 3.4,3.75 C 3.4,3.86 3.36,3.96 3.28,4.04 C 3.2,4.11 3.11,4.15 3,4.15 C 2.89,4.15 2.79,4.11 2.71,4.04 C 2.64,3.96 2.6,3.86 2.6,3.75 Z", "×": "M 5.05,1.45 C 5.13,1.53 5.17,1.62 5.17,1.74 C 5.17,1.84 5.13,1.94 5.05,2.02 L 3.57,3.5 L 5.05,4.98 C 5.13,5.07 5.17,5.17 5.17,5.28 C 5.17,5.38 5.13,5.47 5.05,5.55 C 4.97,5.63 4.88,5.67 4.77,5.67 C 4.66,5.67 4.57,5.63 4.48,5.55 L 3,4.07 L 1.52,5.55 C 1.43,5.63 1.34,5.67 1.23,5.67 C 1.12,5.67 1.03,5.63 0.95,5.55 C 0.87,5.47 0.83,5.38 0.83,5.28 C 0.83,5.17 0.87,5.07 0.95,4.98 L 2.43,3.5 L 0.95,2.02 C 0.87,1.94 0.83,1.84 0.83,1.74 C 0.83,1.62 0.87,1.53 0.95,1.45 C 1.02,1.37 1.12,1.33 1.23,1.33 C 1.34,1.33 1.44,1.37 1.52,1.45 L 3,2.93 L 4.48,1.45 C 4.56,1.37 4.66,1.33 4.77,1.33 C 4.88,1.33 4.98,1.37 5.05,1.45 Z", "+": "M 2.72,1.23 C 2.81,1.15 2.9,1.1 3.01,1.1 C 3.12,1.1 3.21,1.14 3.28,1.22 C 3.36,1.29 3.4,1.39 3.4,1.5 L 3.4,3.1 L 5,3.1 C 5.1,3.1 5.19,3.15 5.27,3.23 C 5.36,3.31 5.4,3.4 5.4,3.51 C 5.4,3.62 5.36,3.71 5.28,3.79 C 5.21,3.87 5.11,3.9 5,3.9 L 3.4,3.9 L 3.4,5.5 C 3.4,5.61 3.36,5.7 3.28,5.78 C 3.21,5.86 3.12,5.9 3.01,5.9 C 2.9,5.9 2.8,5.87 2.72,5.79 C 2.64,5.71 2.6,5.62 2.6,5.5 L 2.6,3.9 L 1,3.9 C 0.89,3.9 0.8,3.87 0.72,3.79 C 0.64,3.71 0.6,3.62 0.6,3.51 C 0.6,3.4 0.64,3.3 0.71,3.22 C 0.79,3.14 0.89,3.1 1,3.1 L 2.6,3.1 L 2.6,1.5 C 2.6,1.4 2.64,1.31 2.72,1.23 Z", "−": "M 0.65,4.58 L 0.65,3.87 L 5.35,3.87 L 5.35,4.58 L 0.65,4.58 Z", "-": "M 5.27,3.23 C 5.36,3.31 5.4,3.4 5.4,3.51 C 5.4,3.62 5.36,3.71 5.28,3.79 C 5.21,3.87 5.11,3.9 5,3.9 L 1,3.9 C 0.89,3.9 0.8,3.87 0.72,3.79 C 0.64,3.71 0.6,3.62 0.6,3.51 C 0.6,3.4 0.64,3.3 0.71,3.22 C 0.79,3.14 0.89,3.1 1,3.1 L 5,3.1 C 5.1,3.1 5.19,3.15 5.27,3.23 Z", "/": "M 5.34,0.61 L 1.34,6.82 C 1.28,6.91 1.19,6.97 1.08,7 C 0.97,7.02 0.87,7 0.78,6.93 C 0.69,6.87 0.63,6.79 0.6,6.68 C 0.58,6.57 0.6,6.47 0.66,6.38 L 4.66,0.17 C 4.72,0.08 4.8,0.02 4.91,0 C 5.02,-0.03 5.13,-0.01 5.22,0.06 C 5.31,0.12 5.37,0.2 5.39,0.31 C 5.42,0.42 5.4,0.52 5.34,0.61 Z", "(": "M 4.69,-0.4 C 4.69,-0.29 4.65,-0.19 4.57,-0.11 C 4.5,-0.04 4.4,-0 4.29,-0 C 4.04,-0 3.83,0.09 3.66,0.26 C 3.49,0.43 3.4,0.64 3.4,0.89 L 3.4,6.1 C 3.4,6.35 3.49,6.56 3.66,6.74 C 3.84,6.91 4.05,7 4.29,7 C 4.4,7 4.5,7.04 4.57,7.12 C 4.65,7.2 4.69,7.29 4.69,7.4 C 4.69,7.51 4.65,7.61 4.57,7.68 C 4.5,7.76 4.4,7.8 4.29,7.8 C 3.82,7.8 3.42,7.63 3.09,7.3 C 2.76,6.97 2.6,6.57 2.6,6.1 L 2.6,0.89 C 2.6,0.42 2.76,0.02 3.09,-0.31 C 3.42,-0.64 3.82,-0.8 4.29,-0.8 C 4.4,-0.8 4.5,-0.76 4.57,-0.68 C 4.65,-0.6 4.69,-0.51 4.69,-0.4 Z", ")": "M 1.42,-0.11 C 1.35,-0.19 1.31,-0.29 1.31,-0.4 C 1.31,-0.51 1.35,-0.61 1.42,-0.68 C 1.5,-0.76 1.6,-0.8 1.71,-0.8 C 2.18,-0.8 2.57,-0.63 2.9,-0.3 C 3.23,0.03 3.4,0.42 3.4,0.89 L 3.4,6.1 C 3.4,6.57 3.23,6.97 2.9,7.3 C 2.57,7.63 2.18,7.8 1.71,7.8 C 1.6,7.8 1.5,7.76 1.42,7.68 C 1.35,7.61 1.31,7.51 1.31,7.4 C 1.31,7.29 1.35,7.19 1.42,7.11 C 1.5,7.04 1.6,7 1.71,7 C 1.95,7 2.16,6.91 2.33,6.74 C 2.51,6.56 2.6,6.35 2.6,6.1 L 2.6,0.89 C 2.6,0.64 2.51,0.43 2.33,0.26 C 2.16,0.09 1.95,-0 1.71,-0 C 1.6,-0 1.5,-0.04 1.42,-0.11 Z", "&": "M 4.53,6.86 L 3.91,6.09 L 3.51,6.54 C 3.24,6.85 2.86,7 2.37,7 C 1.93,7 1.55,6.84 1.24,6.53 C 0.93,6.22 0.77,5.84 0.77,5.39 C 0.77,5.02 0.92,4.65 1.21,4.28 L 1.87,3.47 L 1.11,2.46 C 0.88,2.17 0.77,1.87 0.77,1.54 C 0.77,1.11 0.92,0.74 1.23,0.45 C 1.54,0.15 1.92,0 2.37,0 C 2.82,0 3.21,0.15 3.52,0.45 C 3.84,0.74 4,1.11 4,1.54 C 4,1.89 3.88,2.21 3.64,2.5 L 2.82,3.48 L 3.96,4.94 L 4.54,4.3 C 4.61,4.22 4.7,4.18 4.81,4.18 C 4.92,4.17 5.02,4.21 5.1,4.28 C 5.18,4.36 5.22,4.45 5.22,4.56 C 5.22,4.67 5.18,4.76 5.11,4.84 L 4.43,5.53 L 5.12,6.35 C 5.19,6.44 5.23,6.53 5.22,6.64 C 5.21,6.75 5.17,6.84 5.08,6.91 C 5,6.98 4.9,7.01 4.79,7 C 4.68,6.99 4.6,6.95 4.53,6.86 Z M 2.99,5.97 L 3.45,5.48 L 2.33,4.07 L 1.78,4.76 C 1.62,4.97 1.54,5.17 1.54,5.36 C 1.54,5.6 1.62,5.8 1.77,5.96 C 1.93,6.12 2.13,6.2 2.37,6.2 C 2.64,6.2 2.84,6.12 2.99,5.97 Z M 3.22,1.56 C 3.22,1.34 3.14,1.16 2.97,1.02 C 2.8,0.87 2.6,0.8 2.37,0.8 C 2.13,0.8 1.93,0.87 1.77,1.02 C 1.62,1.16 1.54,1.34 1.54,1.56 C 1.54,1.7 1.6,1.86 1.73,2.03 L 2.36,2.88 L 3.03,2.07 C 3.16,1.9 3.22,1.73 3.22,1.56 Z", "®": "M 5.4,1.35 L 5.4,5.65 C 5.4,6.02 5.26,6.34 4.99,6.61 C 4.72,6.87 4.39,7 4,7 L 2,7 C 1.61,7 1.28,6.87 1.01,6.61 C 0.74,6.34 0.6,6.02 0.6,5.65 L 0.6,1.35 C 0.6,0.98 0.74,0.66 1.01,0.4 C 1.28,0.13 1.61,0 2,0 L 4,0 C 4.39,0 4.72,0.13 4.99,0.4 C 5.26,0.66 5.4,0.98 5.4,1.35 Z M 4.84,5.65 L 4.84,1.35 C 4.84,1.13 4.76,0.94 4.59,0.78 C 4.42,0.62 4.23,0.54 4,0.54 L 2,0.54 C 1.77,0.54 1.58,0.62 1.41,0.78 C 1.24,0.94 1.16,1.13 1.16,1.35 L 1.16,5.65 C 1.16,5.88 1.24,6.07 1.4,6.23 C 1.57,6.38 1.77,6.46 2,6.46 L 4,6.46 C 4.23,6.46 4.43,6.38 4.59,6.23 C 4.76,6.07 4.84,5.88 4.84,5.65 Z M 2,1.76 L 3.35,1.76 C 3.58,1.76 3.78,1.84 3.95,2.01 C 4.12,2.18 4.2,2.38 4.2,2.61 L 4.2,2.87 C 4.2,3.1 4.12,3.3 3.95,3.47 C 3.78,3.63 3.58,3.71 3.35,3.71 L 2.79,3.71 L 4.13,4.92 C 4.23,5.01 4.23,5.1 4.14,5.2 C 4.05,5.29 3.95,5.3 3.86,5.21 L 2.2,3.71 L 2.2,5.06 C 2.2,5.12 2.18,5.17 2.14,5.21 C 2.1,5.24 2.05,5.26 2,5.26 C 1.95,5.26 1.9,5.24 1.86,5.21 C 1.82,5.17 1.8,5.12 1.8,5.06 L 1.8,1.96 C 1.8,1.91 1.82,1.86 1.86,1.82 C 1.9,1.78 1.95,1.76 2,1.76 Z M 3.8,2.87 L 3.8,2.61 C 3.8,2.48 3.76,2.38 3.67,2.29 C 3.58,2.2 3.48,2.16 3.35,2.16 L 2.2,2.16 L 2.2,3.31 L 3.35,3.31 C 3.48,3.31 3.58,3.27 3.67,3.18 C 3.76,3.09 3.8,2.99 3.8,2.87 Z", "'": "M 2.6,1.99 L 2.6,0.4 C 2.6,0.29 2.64,0.19 2.71,0.12 C 2.79,0.04 2.89,0 3,0 C 3.11,0 3.2,0.04 3.28,0.12 C 3.36,0.2 3.4,0.29 3.4,0.4 L 3.4,1.99 C 3.4,2.1 3.36,2.2 3.28,2.28 C 3.21,2.35 3.11,2.39 3,2.39 C 2.89,2.39 2.79,2.35 2.71,2.28 C 2.64,2.2 2.6,2.1 2.6,1.99 Z"}, "top": -0.3, "capH": 7.6}, "C": {"adv": 7.55, "h": 12, "g": {"0": "M 6.08,8.96 L 6.08,5.07 L 1.97,9.28 C 2.13,9.73 2.54,9.96 3.21,9.96 L 4.79,9.96 C 5.16,9.96 5.47,9.88 5.71,9.71 C 5.96,9.55 6.08,9.29 6.08,8.96 Z M 1.92,7.81 L 6.03,3.61 C 5.96,3.41 5.84,3.24 5.66,3.12 C 5.49,3 5.29,2.94 5.08,2.94 L 2.92,2.94 C 2.64,2.94 2.4,3.04 2.2,3.24 C 2.01,3.43 1.92,3.66 1.92,3.93 L 1.92,7.81 Z M 7.12,3.93 L 7.12,8.96 C 7.12,9.52 6.92,10 6.52,10.4 C 6.12,10.8 5.64,11 5.08,11 L 2.92,11 C 2.36,11 1.88,10.8 1.48,10.4 C 1.08,10 0.88,9.52 0.88,8.96 L 0.88,3.93 C 0.88,3.36 1.08,2.89 1.48,2.5 C 1.88,2.1 2.36,1.9 2.92,1.9 L 5.08,1.9 C 5.64,1.9 6.12,2.1 6.52,2.5 C 6.92,2.89 7.12,3.36 7.12,3.93 Z", "1": "M 0.88,10.48 C 0.88,10.34 0.93,10.22 1.03,10.11 C 1.14,10.01 1.26,9.96 1.4,9.96 L 3.48,9.96 L 3.48,2.94 L 1.4,2.94 C 1.25,2.94 1.13,2.89 1.02,2.79 C 0.93,2.69 0.88,2.57 0.88,2.42 C 0.88,2.28 0.93,2.16 1.03,2.05 C 1.14,1.95 1.26,1.9 1.4,1.9 L 4,1.9 C 4.14,1.9 4.26,1.95 4.36,2.05 C 4.47,2.16 4.52,2.28 4.52,2.42 L 4.52,9.96 L 6.6,9.96 C 6.75,9.96 6.87,10.01 6.96,10.11 C 7.07,10.21 7.12,10.33 7.12,10.48 C 7.12,10.63 7.07,10.75 6.96,10.86 C 6.87,10.95 6.75,11 6.6,11 L 1.4,11 C 1.25,11 1.13,10.95 1.02,10.86 C 0.93,10.75 0.88,10.63 0.88,10.48 Z", "2": "M 0.88,4.08 C 0.88,3.48 1.09,2.96 1.52,2.54 C 1.95,2.11 2.47,1.9 3.08,1.9 L 4.92,1.9 C 5.53,1.9 6.04,2.12 6.47,2.55 C 6.9,2.97 7.12,3.49 7.12,4.09 C 7.12,4.46 7.05,4.8 6.91,5.12 C 6.78,5.44 6.65,5.69 6.51,5.86 C 6.37,6.04 6.16,6.27 5.88,6.55 L 2.62,9.96 L 6.6,9.96 C 6.75,9.96 6.87,10.01 6.96,10.11 C 7.07,10.21 7.12,10.33 7.12,10.48 C 7.12,10.62 7.07,10.74 6.96,10.84 C 6.86,10.95 6.74,11 6.6,11 L 1.4,11 C 1.26,11 1.14,10.95 1.03,10.84 C 0.93,10.74 0.88,10.62 0.88,10.48 C 0.88,10.33 0.92,10.21 1.01,10.13 L 5.14,5.82 C 5.5,5.45 5.74,5.14 5.87,4.9 C 6.01,4.66 6.08,4.39 6.08,4.09 C 6.08,3.8 5.96,3.54 5.73,3.3 C 5.49,3.06 5.23,2.94 4.92,2.94 L 3.08,2.94 C 2.78,2.94 2.51,3.06 2.27,3.29 C 2.04,3.52 1.92,3.78 1.92,4.08 C 1.92,4.23 1.87,4.36 1.76,4.46 C 1.67,4.55 1.55,4.6 1.4,4.6 C 1.26,4.6 1.14,4.55 1.03,4.45 C 0.93,4.34 0.88,4.22 0.88,4.08 Z", "3": "M 0.88,4.08 C 0.88,3.48 1.09,2.96 1.52,2.54 C 1.95,2.11 2.47,1.9 3.08,1.9 L 4.92,1.9 C 5.53,1.9 6.04,2.11 6.47,2.54 C 6.9,2.96 7.12,3.48 7.12,4.08 L 7.12,4.76 C 7.12,5.38 6.86,5.95 6.34,6.45 C 6.86,6.97 7.12,7.53 7.12,8.14 L 7.12,8.8 C 7.12,9.42 6.91,9.94 6.48,10.36 C 6.06,10.79 5.54,11 4.92,11 L 3.08,11 C 2.46,11 1.94,10.79 1.52,10.36 C 1.09,9.94 0.88,9.42 0.88,8.8 C 0.88,8.65 0.93,8.53 1.02,8.44 C 1.13,8.33 1.25,8.28 1.4,8.28 C 1.55,8.28 1.67,8.33 1.76,8.44 C 1.87,8.53 1.92,8.65 1.92,8.8 C 1.92,9.12 2.03,9.39 2.26,9.62 C 2.48,9.85 2.75,9.96 3.08,9.96 L 4.92,9.96 C 5.24,9.96 5.52,9.85 5.74,9.62 C 5.97,9.39 6.08,9.12 6.08,8.8 L 6.08,8.14 C 6.08,7.82 5.97,7.54 5.74,7.32 C 5.52,7.08 5.24,6.97 4.92,6.97 L 3.48,6.97 C 3.33,6.97 3.21,6.92 3.1,6.83 C 3.01,6.72 2.96,6.6 2.96,6.45 C 2.96,6.3 3.01,6.18 3.1,6.08 C 3.21,5.98 3.33,5.93 3.48,5.93 L 4.92,5.93 C 5.24,5.93 5.52,5.82 5.74,5.59 C 5.97,5.36 6.08,5.08 6.08,4.76 L 6.08,4.08 C 6.08,3.77 5.97,3.5 5.74,3.28 C 5.52,3.05 5.24,2.94 4.92,2.94 L 3.08,2.94 C 2.75,2.94 2.48,3.05 2.26,3.28 C 2.03,3.5 1.92,3.77 1.92,4.08 C 1.92,4.23 1.87,4.36 1.76,4.46 C 1.67,4.55 1.55,4.6 1.4,4.6 C 1.26,4.6 1.14,4.55 1.03,4.45 C 0.93,4.34 0.88,4.22 0.88,4.08 Z", "4": "M 7.12,2.42 L 7.12,10.48 C 7.12,10.63 7.07,10.75 6.96,10.86 C 6.87,10.95 6.75,11 6.6,11 C 6.46,11 6.34,10.95 6.24,10.85 C 6.13,10.74 6.08,10.62 6.08,10.48 L 6.08,8.92 L 1.4,8.92 C 1.18,8.92 1.03,8.82 0.93,8.61 C 0.84,8.4 0.87,8.21 1.01,8.05 L 6.18,2.11 C 6.34,1.92 6.53,1.86 6.77,1.94 C 7,2.01 7.12,2.17 7.12,2.42 Z M 2.46,7.88 L 6.08,7.88 L 6.08,3.85 L 2.46,7.88 Z", "5": "M 1.92,8.8 C 1.92,9.12 2.03,9.39 2.26,9.62 C 2.48,9.85 2.75,9.96 3.08,9.96 L 4.92,9.96 C 5.24,9.96 5.52,9.85 5.74,9.62 C 5.97,9.39 6.08,9.12 6.08,8.8 L 6.08,8.11 C 6.08,7.8 5.97,7.53 5.74,7.31 C 5.52,7.08 5.24,6.97 4.92,6.97 L 1.4,6.97 C 1.25,6.97 1.13,6.92 1.02,6.83 C 0.93,6.72 0.88,6.6 0.88,6.45 L 0.88,2.42 C 0.88,2.28 0.93,2.16 1.03,2.05 C 1.14,1.95 1.26,1.9 1.4,1.9 L 6.6,1.9 C 6.75,1.9 6.87,1.95 6.96,2.05 C 7.07,2.15 7.12,2.27 7.12,2.42 C 7.12,2.57 7.07,2.69 6.96,2.79 C 6.87,2.89 6.75,2.94 6.6,2.94 L 1.92,2.94 L 1.92,5.93 L 4.92,5.93 C 5.53,5.93 6.04,6.14 6.47,6.57 C 6.9,6.99 7.12,7.51 7.12,8.11 L 7.12,8.8 C 7.12,9.42 6.91,9.94 6.48,10.36 C 6.06,10.79 5.54,11 4.92,11 L 3.08,11 C 2.46,11 1.94,10.79 1.52,10.36 C 1.09,9.94 0.88,9.42 0.88,8.8 C 0.88,8.65 0.93,8.53 1.02,8.44 C 1.13,8.33 1.25,8.28 1.4,8.28 C 1.55,8.28 1.67,8.33 1.76,8.44 C 1.87,8.53 1.92,8.65 1.92,8.8 Z", "6": "M 4.47,2.64 L 2.89,5.93 L 4.92,5.93 C 5.53,5.93 6.04,6.14 6.47,6.57 C 6.9,6.99 7.12,7.51 7.12,8.11 L 7.12,8.8 C 7.12,9.42 6.91,9.94 6.48,10.36 C 6.06,10.79 5.54,11 4.92,11 L 3.08,11 C 2.46,11 1.94,10.79 1.52,10.36 C 1.09,9.94 0.88,9.42 0.88,8.8 L 0.88,8.07 C 0.88,7.96 0.89,7.85 0.91,7.74 C 0.93,7.61 0.95,7.52 0.96,7.45 C 0.97,7.38 1.01,7.28 1.07,7.15 C 1.14,7.01 1.17,6.93 1.18,6.9 C 1.2,6.87 1.24,6.77 1.32,6.62 C 1.41,6.46 1.45,6.38 1.45,6.37 L 3.54,2.17 C 3.64,1.99 3.79,1.9 4,1.9 C 4.17,1.9 4.31,1.98 4.42,2.15 C 4.53,2.3 4.54,2.47 4.47,2.64 Z M 4.92,6.97 L 3.08,6.97 C 2.76,6.97 2.49,7.08 2.26,7.29 C 2.03,7.51 1.92,7.77 1.92,8.07 L 1.92,8.8 C 1.92,9.12 2.03,9.39 2.26,9.62 C 2.48,9.85 2.75,9.96 3.08,9.96 L 4.92,9.96 C 5.24,9.96 5.52,9.85 5.74,9.62 C 5.97,9.39 6.08,9.12 6.08,8.8 L 6.08,8.11 C 6.08,7.8 5.97,7.53 5.74,7.31 C 5.52,7.08 5.24,6.97 4.92,6.97 Z", "7": "M 7.07,2.65 L 3.47,10.69 C 3.4,10.82 3.31,10.91 3.18,10.96 C 3.05,11.01 2.92,11.01 2.78,10.95 C 2.65,10.89 2.55,10.8 2.49,10.67 C 2.44,10.54 2.44,10.41 2.5,10.27 L 5.79,2.94 L 1.4,2.94 C 1.25,2.94 1.13,2.89 1.02,2.79 C 0.93,2.69 0.88,2.57 0.88,2.42 C 0.88,2.28 0.93,2.16 1.03,2.05 C 1.14,1.95 1.26,1.9 1.4,1.9 L 6.56,1.9 C 6.76,1.9 6.92,1.97 7.03,2.12 C 7.15,2.27 7.16,2.44 7.07,2.65 Z", "8": "M 4.92,11 L 3.08,11 C 2.46,11 1.94,10.79 1.52,10.36 C 1.09,9.94 0.88,9.42 0.88,8.8 L 0.88,8.14 C 0.88,7.53 1.14,6.97 1.66,6.45 C 1.14,5.95 0.88,5.38 0.88,4.76 L 0.88,4.08 C 0.88,3.48 1.09,2.96 1.52,2.54 C 1.95,2.11 2.47,1.9 3.08,1.9 L 4.92,1.9 C 5.53,1.9 6.04,2.11 6.47,2.54 C 6.9,2.96 7.12,3.48 7.12,4.08 L 7.12,4.76 C 7.12,5.38 6.86,5.95 6.34,6.45 C 6.86,6.97 7.12,7.53 7.12,8.14 L 7.12,8.8 C 7.12,9.42 6.91,9.94 6.48,10.36 C 6.06,10.79 5.54,11 4.92,11 Z M 1.92,4.08 L 1.92,4.76 C 1.92,5.08 2.03,5.36 2.26,5.59 C 2.48,5.82 2.75,5.93 3.08,5.93 L 4.92,5.93 C 5.24,5.93 5.52,5.82 5.74,5.59 C 5.97,5.36 6.08,5.08 6.08,4.76 L 6.08,4.08 C 6.08,3.77 5.97,3.5 5.74,3.28 C 5.52,3.05 5.24,2.94 4.92,2.94 L 3.08,2.94 C 2.75,2.94 2.48,3.05 2.26,3.28 C 2.03,3.5 1.92,3.77 1.92,4.08 Z M 4.92,6.97 L 3.08,6.97 C 2.75,6.97 2.48,7.08 2.26,7.32 C 2.03,7.54 1.92,7.82 1.92,8.14 L 1.92,8.8 C 1.92,9.12 2.03,9.39 2.26,9.62 C 2.48,9.85 2.75,9.96 3.08,9.96 L 4.92,9.96 C 5.24,9.96 5.52,9.85 5.74,9.62 C 5.97,9.39 6.08,9.12 6.08,8.8 L 6.08,8.14 C 6.08,7.82 5.97,7.54 5.74,7.32 C 5.52,7.08 5.24,6.97 4.92,6.97 Z", "9": "M 3.53,10.26 L 5.1,6.97 L 3.08,6.97 C 2.47,6.97 1.95,6.76 1.52,6.33 C 1.09,5.91 0.88,5.39 0.88,4.78 L 0.88,4.09 C 0.88,3.48 1.09,2.96 1.52,2.54 C 1.94,2.11 2.46,1.9 3.08,1.9 L 4.92,1.9 C 5.54,1.9 6.06,2.11 6.48,2.54 C 6.91,2.96 7.12,3.48 7.12,4.09 L 7.12,4.82 C 7.12,4.94 7.11,5.05 7.08,5.17 C 7.06,5.29 7.04,5.38 7.03,5.45 C 7.02,5.52 6.99,5.62 6.92,5.76 C 6.86,5.89 6.82,5.97 6.81,6.01 C 6.8,6.03 6.75,6.12 6.66,6.28 C 6.59,6.43 6.55,6.52 6.55,6.53 L 4.45,10.72 C 4.36,10.91 4.21,11 4,11 C 3.83,11 3.68,10.92 3.57,10.76 C 3.47,10.6 3.45,10.43 3.53,10.26 Z M 3.08,5.93 L 4.92,5.93 C 5.23,5.93 5.5,5.82 5.73,5.6 C 5.96,5.39 6.08,5.13 6.08,4.82 L 6.08,4.09 C 6.08,3.77 5.97,3.5 5.74,3.28 C 5.52,3.05 5.24,2.94 4.92,2.94 L 3.08,2.94 C 2.75,2.94 2.48,3.05 2.26,3.28 C 2.03,3.5 1.92,3.77 1.92,4.09 L 1.92,4.78 C 1.92,5.1 2.03,5.37 2.26,5.59 C 2.48,5.82 2.75,5.93 3.08,5.93 Z", "+": "M 3.63,3.5 C 3.75,3.38 3.87,3.33 4.01,3.33 C 4.15,3.33 4.27,3.38 4.36,3.48 C 4.47,3.58 4.52,3.7 4.52,3.85 L 4.52,5.93 L 6.6,5.93 C 6.73,5.93 6.85,5.98 6.95,6.1 C 7.06,6.2 7.12,6.32 7.12,6.46 C 7.12,6.6 7.07,6.72 6.96,6.83 C 6.87,6.92 6.75,6.97 6.6,6.97 L 4.52,6.97 L 4.52,9.05 C 4.52,9.19 4.47,9.31 4.36,9.41 C 4.27,9.52 4.15,9.57 4.01,9.57 C 3.87,9.57 3.74,9.52 3.63,9.43 C 3.53,9.32 3.48,9.2 3.48,9.05 L 3.48,6.97 L 1.4,6.97 C 1.26,6.97 1.14,6.92 1.03,6.83 C 0.93,6.72 0.88,6.6 0.88,6.46 C 0.88,6.31 0.93,6.19 1.02,6.08 C 1.13,5.98 1.25,5.93 1.4,5.93 L 3.48,5.93 L 3.48,3.85 C 3.48,3.72 3.53,3.6 3.63,3.5 Z"}, "top": 1.6, "capH": 9.7}};
+  const phone = document.getElementById('phone');
+  const $ = id => document.getElementById(id);
+  const cart = $('cart');
+  let state = 'product';
+  let addedTimer = null;
+
+  // --- flow ---
+  $('panel').addEventListener('click', (e) => { if (e.target.closest('.btn')) return; if (state === 'product') { if (inBag) { openBag(); return; } phone.classList.add('is-open'); state = 'sheet'; haptic([6]); } });
+  $('scrim').addEventListener('click', () => { if (state === 'sheet') closeSheet(); });
+  $('scrim').addEventListener('touchend', (e) => { if (state === 'sheet') { e.preventDefault(); closeSheet(); } }, { passive: false });
+  let inBag = false;
+  function closeSheet(){
+    phone.classList.remove('is-open', 'is-sizing', 'bag-swap', 'bag-enter'); state = 'product';
+    if (phone.classList.contains('is-bagview')) { closeBagView(); }
+    if (inBag) {                                   // the boot is in the bag: the bar becomes Checkout, the sheet stays in its bagged state
+      phone.classList.add('has-bag');
+      clearTimeout(addedTimer);
+      setTimeout(() => { labAdd.classList.add('hide'); labAdded.classList.add('hide'); labKeep.classList.remove('hide'); }, 500);
+    } else resetAdd();
+  }
+
+  const labAdd = document.querySelector('.lab-add'), labAdded = document.querySelector('.lab-added'), labKeep = document.querySelector('.lab-keep');
+  $('add').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (labKeep.classList.contains('hide') === false) { switchToBag(false); return; }
+    if (!labAdd.classList.contains('hide')) {
+      labAdd.classList.add('hide');
+      labAdded.classList.remove('hide');
+      inBag = true; lines = [{ size: size, qty: 1 }]; updateCart();
+      cart.classList.add('one','bump');
+      haptic([10]);
+      setTimeout(() => cart.classList.remove('bump'), 520);
+      addedTimer = setTimeout(() => { labAdded.classList.add('hide'); labKeep.classList.remove('hide'); }, 1150);   // the check lands, then Continue to cart
+    }
+  });
+  function resetAdd(){ clearTimeout(addedTimer); setTimeout(() => { labKeep.classList.add('hide'); labAdded.classList.add('hide'); labAdd.classList.remove('hide'); }, 500); }
+
+  function openPay(e){ e.stopPropagation(); if (state !== 'sheet') return; $('amt').textContent = '$' + (inBag ? total() : PRICE).toLocaleString('en-US') + '.00'; phone.classList.add('is-pay'); state = 'pay'; haptic([8]); }
+  $('applepay').addEventListener('click', openPay);
+  $('bagpay').addEventListener('click', openPay);
+  function pay(){
+    if (state !== 'pay' || phone.classList.contains('is-paid')) return;
+    phone.classList.add('is-paid'); haptic([10, 40, 20]);
+    renderOrder('Apple Pay');
+    setTimeout(() => { phone.classList.add('is-placed'); state = 'placed'; }, 1200);
+  }
+  function cancelPay(){
+    if (state !== 'pay' || phone.classList.contains('is-paid')) return;
+    phone.classList.remove('is-pay'); state = 'sheet';
+  }
+  $('confirm').addEventListener('click', pay);
+  $('pay').addEventListener('dblclick', pay);                  // double-click anywhere on the sheet, like the side button
+  let lastPayTap = 0;
+  $('pay').addEventListener('touchend', (e) => { if (dragJustEnded) { lastPayTap = 0; return; } const n = Date.now(); if (n - lastPayTap < 320) { e.preventDefault(); pay(); } lastPayTap = n; }, { passive: false });
+  $('payx').addEventListener('click', (e) => { e.stopPropagation(); cancelPay(); });
+  $('payscrim').addEventListener('click', cancelPay);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { if (state === 'pay') cancelPay(); else if (state === 'sheet') closeSheet(); }
+  });
+  $('keep2').addEventListener('click', () => {
+    phone.classList.remove('is-placed','is-paid','is-pay','is-open');
+    cart.classList.remove('one'); inBag = false; lines = []; phone.classList.remove('has-bag', 'is-bagview', 'bag-swap', 'bag-enter'); panel.style.height = ''; updateCart(); resetAdd(); state = 'product';
+  });
+  $('back').addEventListener('click', () => { if (state === 'sheet') closeSheet(); });
+
+
+  // ---------- live text in NB Architekt (glyphs cut from the Figma file) ----------
+  function T(str, st, cls){
+    const f = NB[st], s = String(str).toUpperCase(), w = +(s.length * f.adv).toFixed(2);
+    let p = '';
+    for (let i = 0; i < s.length; i++) { const d = f.g[s[i]]; if (d) p += '<path transform="translate(' + (i * f.adv).toFixed(3) + ' 0)" d="' + d + '"/>'; }
+    return '<svg class="g ' + (cls || '') + '" viewBox="0 ' + f.top + ' ' + w + ' ' + f.capH + '" style="width:calc(var(--u)*' + w + ');height:calc(var(--u)*' + f.capH + ')" fill="currentColor" aria-label="' + s + '">' + p + '</svg>';
+  }
+  const ICON = {
+    minus: '<svg viewBox="0 0 12 12"><path d="M1.5 6h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    plus:  '<svg viewBox="0 0 12 12"><path d="M1.5 6h9M6 1.5v9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+  };
+
+  // ---------- bag ----------
+  const PRICE = 290;
+  const SIZES = ['7','7.5','8','8.5','9','9.5','10','10.5','11','11.5','12','12.5','13','13.5','14'];
+  let lines = [], picking = null, methodsOpen = false;
+  const panel = $('panel'), bag = $('bag');
+  const total = () => lines.reduce((a, l) => a + l.qty * PRICE, 0);
+  const count = () => lines.reduce((a, l) => a + l.qty, 0);
+
+  function updateCart(){
+    const n = count(), n1 = cart.querySelector('.n1');
+    if (n >= 1) { const tmp = document.createElement('div'); tmp.innerHTML = T(n > 99 ? '99+' : n, 'C', 'n1'); const fresh = tmp.firstChild; n1.replaceWith(fresh); if (n > 1) { cart.classList.remove('bump'); void cart.offsetWidth; cart.classList.add('bump'); setTimeout(() => cart.classList.remove('bump'), 520); } }
+    cart.classList.toggle('one', n >= 1);
+  }
+
+  function renderBag(){
+    $('lines').innerHTML = lines.map((l, i) =>
+      '<div class="line" data-i="' + i + '">' +
+        '<div class="szchip' + (picking === i ? ' editing' : '') + '" data-act="size">' + T("MEN'S " + l.size, 'B') + '</div>' +
+        '<div class="step"><i data-act="dec" aria-label="Decrease">' + ICON.minus + '</i><span class="n">' + T(l.qty, 'A') + '</span><i data-act="inc" aria-label="Increase">' + ICON.plus + '</i></div>' +
+      '</div>').join('');
+    $('addsize').innerHTML = T('+ Add another size', 'B');
+    $('addsize').classList.toggle('on', picking === 'new');
+    const cur = typeof picking === 'number' ? lines[picking].size : null;
+    $('pickhead').innerHTML = T(picking === 'new' ? 'Add a size' : 'Change size', 'B');
+    $('grid').innerHTML = SIZES.map(z => '<div class="cell' + (z === cur ? ' sel' : '') + '" data-size="' + z + '">' + T(z, 'A') + '</div>').join('');
+    $('totL').innerHTML = T(count() > 1 ? 'Total · ' + count() + ' pairs' : 'Total', 'A');
+    $('totR').innerHTML = T('$' + total().toLocaleString('en-US'), 'A');
+    $('methods').innerHTML = ['Credit or debit card', 'Shop Pay', 'PayPal', 'Afterpay'].map(m => '<div class="m" data-method="' + m + '">' + T(m, 'A') + '</div>').join('') + '<div class="pad"></div>';
+    $('more').innerHTML = '<div class="lab">' + T(methodsOpen ? 'Fewer options' : 'More payment options', 'A') + '</div>';
+    sizeDrawers();
+  }
+  function sizeDrawers(){
+    const pk = $('picker'), me = $('methods');
+    pk.style.maxHeight = picking !== null ? pk.scrollHeight + 'px' : '0px';
+    me.style.maxHeight = methodsOpen ? me.scrollHeight + 'px' : '0px';
+    // panel height = the bag's height once the drawers finish moving
+    const target = bag.offsetHeight - pk.offsetHeight - me.offsetHeight + (picking !== null ? pk.scrollHeight : 0) + (methodsOpen ? me.scrollHeight : 0);
+    if (phone.classList.contains('is-open') && phone.classList.contains('is-bagview')) panel.style.height = 'calc(' + target + 'px + var(--sab))';
+  }
+  function openBag(){
+    picking = null; methodsOpen = false;
+    phone.classList.add('is-bagview');
+    renderBag();
+    void panel.offsetHeight;                       // commit the hidden starting state so the build plays
+    phone.classList.add('is-open'); state = 'sheet'; haptic([6]);
+    sizeDrawers();
+  }
+  function closeBagView(){
+    panel.style.height = '';
+    picking = null; methodsOpen = false;
+    setTimeout(() => { if (!phone.classList.contains('is-open')) phone.classList.remove('is-bagview'); }, 560);
+  }
+  function emptied(){
+    inBag = false; lines = []; updateCart(); cart.classList.remove('one');
+    phone.classList.remove('has-bag'); closeSheet(); resetAdd();
+  }
+
+  bag.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const t = e.target.closest('[data-act],[data-size],[data-method],#addsize,#more');
+    if (!t) return;
+    if (t.id === 'addsize') { picking = picking === 'new' ? null : 'new'; methodsOpen = false; renderBag(); return; }
+    if (t.id === 'more') { methodsOpen = !methodsOpen; picking = null; renderBag(); return; }
+    if (t.dataset.method) { checkoutWith(t.dataset.method); return; }
+    if (t.dataset.size) {
+      const z = t.dataset.size;
+      if (picking === 'new') {
+        const hit = lines.find(l => l.size === z); if (hit) hit.qty++; else lines.push({ size: z, qty: 1 });
+      } else if (typeof picking === 'number') {
+        const line = lines[picking], other = lines.find((l, k) => l.size === z && k !== picking);
+        if (other) { other.qty += line.qty; lines.splice(picking, 1); } else line.size = z;
+      }
+      picking = null; haptic([6]); updateCart(); renderBag(); return;
+    }
+    const i = +t.closest('.line').dataset.i, act = t.dataset.act;
+    if (act === 'inc') { lines[i].qty = Math.min(9, lines[i].qty + 1); haptic([4]); }
+    if (act === 'dec') {
+      if (lines[i].qty > 1) lines[i].qty--;
+      else { lines.splice(i, 1); if (!lines.length) { emptied(); return; } }
+      haptic([4]);
+    }
+    if (act === 'size') { picking = picking === i ? null : i; methodsOpen = false; }
+    updateCart(); renderBag();
+  });
+  // ---------- size chip: change size from the Get it now sheet ----------
+  let size = '9';
+  function renderChip(){ $('chip').innerHTML = T('Your size · ' + size, 'B'); }
+  function renderSizer(){
+    $('szgrid').innerHTML = SIZES.map((z, i) => '<div class="cell' + (z === size ? ' sel' : '') + '" data-size="' + z + '" style="--i:' + i + '">' + T(z, 'A') + '</div>').join('');
+  }
+  renderChip(); renderSizer();
+  $('chip').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (state !== 'sheet' || phone.classList.contains('is-bagview')) return;
+    const opening = !phone.classList.contains('is-sizing');
+    if (opening) renderSizer();
+    phone.classList.toggle('is-sizing', opening); haptic([5]);
+  });
+  $('szgrid').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const c = e.target.closest('.cell'); if (!c) return;
+    size = c.dataset.size;
+    $('szgrid').querySelectorAll('.cell').forEach(el => el.classList.toggle('sel', el === c));
+    renderChip(); haptic([6]);
+    setTimeout(() => phone.classList.remove('is-sizing'), 180);
+  });
+
+  // the third state of the add button reads Continue to cart
+  labKeep.innerHTML = T('Continue to cart', 'A');
+
+  // turn the open Get it now sheet into the checkout view, payment options showing
+  function switchToBag(withMethods){
+    if (state !== 'sheet' || phone.classList.contains('is-bagview')) return;
+    haptic([6]);
+    phone.classList.add('bag-swap');                      // current contents lift and fade
+    setTimeout(() => {
+      if (!phone.classList.contains('is-open')) return;   // sheet was closed mid-swap
+      picking = null; methodsOpen = !!withMethods;
+      phone.classList.add('bag-enter', 'is-bagview');
+      renderBag();
+      void panel.offsetHeight;                            // commit the hidden starting state
+      phone.classList.remove('bag-enter', 'bag-swap');    // checkout parts build in on the usual delays
+      sizeDrawers();
+    }, 190);
+  }
+
+  // ---------- swipe down to dismiss: the sheet and the Apple Pay sheet ----------
+  let dragJustEnded = false;
+  function dismissible(el, scrim, canDrag, close){
+    let id = null, y0 = 0, x0 = 0, dragging = false, off = 0, samples = [], H = 1, swallow = false;
+    el.addEventListener('pointerdown', (e) => {
+      if (!canDrag() || id !== null) return;
+      id = e.pointerId; y0 = e.clientY; x0 = e.clientX; dragging = false; off = 0; samples = [[e.timeStamp, 0]];
+      H = el.getBoundingClientRect().height;
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== id) return;
+      const dy = e.clientY - y0, dx = e.clientX - x0;
+      if (!dragging) {
+        if (dy > 8 && dy > Math.abs(dx)) {
+          dragging = true; try { el.setPointerCapture(id); } catch (_) {}
+          el.style.transition = 'none'; if (scrim) scrim.style.transition = 'none';
+        } else if (Math.abs(dy) > 8 || Math.abs(dx) > 8) { id = null; return; }
+        else return;
+      }
+      off = dy > 0 ? dy : dy * 0.18;                          // resists being pulled up
+      el.style.transform = 'translate3d(0,' + off.toFixed(1) + 'px,0)';
+      if (scrim) scrim.style.opacity = String(Math.max(0, 1 - Math.max(0, off) / H));
+      samples.push([e.timeStamp, off]); if (samples.length > 6) samples.shift();
+    });
+    function end(e){
+      if (e.pointerId !== id) return;
+      id = null;
+      if (!dragging) return;
+      dragging = false; swallow = true; dragJustEnded = true; setTimeout(() => { swallow = false; dragJustEnded = false; }, 350);
+      const a = samples[0], b = samples[samples.length - 1];
+      const v = (b[1] - a[1]) / Math.max(1, b[0] - a[0]);   // px per ms, positive is downward
+      el.style.transition = ''; if (scrim) { scrim.style.transition = ''; scrim.style.opacity = ''; }
+      el.style.transform = '';
+      if (off > H * 0.25 || (v > 0.55 && off > 12)) { haptic([6]); close(); }
+    }
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('click', (e) => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
+  dismissible(panel, $('scrim'), () => state === 'sheet' && phone.classList.contains('is-open'), closeSheet);
+  dismissible($('pay'), $('payscrim'), () => state === 'pay' && !phone.classList.contains('is-paid'), cancelPay);
+
+  // ---------- order placed: built from the actual order ----------
+  const L = (str, dim) => '<span class="ln' + (dim ? ' dim' : '') + '">' + T(str, 'A') + '</span>';
+  function money(n){ return '$' + n.toLocaleString('en-US'); }
+  function arrives(){
+    const d = new Date(); d.setDate(d.getDate() + 2);
+    return d.toLocaleDateString('en-US', { weekday: 'short' }) + ', ' + d.toLocaleDateString('en-US', { month: 'short' }) + ' ' + d.getDate();
+  }
+  function renderOrder(method){
+    const ls = lines.length ? lines : [{ size: size, qty: 1 }];
+    const sum = ls.reduce((a, l) => a + l.qty * PRICE, 0);
+    const num = 'AA-' + String(10000 + Math.floor(Math.random() * 90000));
+    let d = 0.12;
+    const rise = () => { const v = d.toFixed(2); d += 0.05; return 'rise" style="--d:' + v + 's'; };
+    let h = '<div class="ocard ohead ' + rise() + '">' +
+        '<div class="oring"><svg viewBox="0 0 14 14"><path d="M2.5 7.5 L5.5 10.5 L11.5 4" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" pathLength="14"/></svg></div>' +
+        '<div class="oblock"><div class="orow">' + L('Order placed') + L('Order# ' + num + '.', true) + '</div><div class="orule"></div>' +
+        '<div>' + L('Confirmation and tracking', true) + L('are on their way to', true) + L('hello@aaronjackson.studio.', true) + '</div></div></div>';
+    ls.forEach(l => {
+      h += '<div class="ocard oitem ' + rise() + '"><div class="othumb"><img src="order-thumb.webp" alt=""></div>' +
+           '<div class="otext"><div class="oname">' + TITLE + '</div>' +
+           L("Men's US " + l.size + ' · ' + (l.qty > 1 ? l.qty + ' × ' : '') + money(PRICE), true) + '</div></div>';
+    });
+    const row = (k, v) => '<div class="orow">' + L(k, true) + L(v) + '</div>';
+    h += '<div class="ocard osum ' + rise() + '">' + row('Ships to', 'Middleton, ID') + '<div class="orule"></div>' +
+         row('Arrives', arrives()) + '<div class="orule"></div>' + row('Paid', money(sum) + ' · ' + method) + '</div>';
+    $('ocontent').innerHTML = h;
+    $('keep2').style.setProperty('--d', Math.max(0.34, d + 0.04).toFixed(2) + 's');
+  }
+  const TITLE = document.querySelector('.panel .inner .title').innerHTML;
+  $('keep2').innerHTML = T('Keep shopping', 'A');
+
+  // non-Apple Pay methods hand off to a full checkout; in the prototype they complete the order
+  function checkoutWith(method){
+    renderOrder({ 'Credit or debit card': 'Card' }[method] || method);
+    state = 'placed'; haptic([10, 40, 20]);
+    setTimeout(() => { phone.classList.add('is-placed'); }, 250);
+  }
+
+  function haptic(p){ if (navigator.vibrate) try { navigator.vibrate(p); } catch(e){} }
+
+  // --- boot loop ---
+  const vid = $('loop');
+  const play = () => { const p = vid.play(); if (p && p.catch) p.catch(() => {}); };
+  play();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !userPaused) play(); });
+  ['touchend','click'].forEach(ev => document.addEventListener(ev, () => { if (!userPaused) play(); }, { once: true, passive: true }));
+  // --- carousel: hand-driven, spring-settled, infinite by wrapping each slide around a circle ---
+  const stage = $('stage');
+  const slides = [...stage.querySelectorAll('.slide')];
+  const N = slides.length;
+  const pars = slides.map(sl => sl.querySelector('.par'));
+  const dots = [...$('dots').children];
+  // keyframes along t = (dot index - position): x centre in pill units, diameter, opacity
+  const KF = [[-1, 4.5, 2, 0], [-0.5, 8.5, 3.5, 0], [0, 12.5, 5, 1], [1, 22, 4, 1], [2, 31.5, 4, 0.5], [3, 39.5, 1, 0]];
+  function kf(t){
+    if (t <= KF[0][0]) return KF[0].slice(1);
+    for (let i = 1; i < KF.length; i++) if (t <= KF[i][0]) {
+      const a = KF[i - 1], b = KF[i], p = (t - a[0]) / (b[0] - a[0]);
+      return [a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p, a[3] + (b[3] - a[3]) * p];
+    }
+    return KF[KF.length - 1].slice(1);
+  }
+  let onPhoto = false;
+  function renderDots(){
+    const u = $('dots').clientWidth / 44, base = Math.floor(pos);
+    const off = onPhoto ? [255, 255, 255, 0.4] : [0, 0, 0, 0.2];
+    for (let j = -1; j < 4; j++) {
+      const k = base + j, t = k - pos, el = dots[mod(k, 5)];
+      const [x, d, o] = kf(t);
+      const w = Math.max(0, 1 - Math.abs(t));                 // 1 in the active slot, 0 one slot away
+      const c = off.map((v, i) => i < 3 ? Math.round(v + (255 - v) * w) : v + (1 - v) * w);
+      el.style.background = 'rgba(' + c.join(',') + ')';
+      el.style.opacity = o.toFixed(3);
+      el.style.transform = 'translate3d(' + ((x - 3) * u).toFixed(2) + 'px,0,0) scale(' + (d / 6).toFixed(4) + ')';
+    }
+  }
+  const PAR = 0.36;                     // inner layer travels 36% slower than the slide
+  const mod = (a, n) => ((a % n) + n) % n;
+  const wrapRel = r => { r = mod(r + N / 2, N) - N / 2; return r; };   // nearest copy of a slide around the circle
+  let pos = 0, vel = 0, target = 0, anim = false, real = 0, userPaused = false;
+  let W = stage.clientWidth;
+  addEventListener('resize', () => { W = stage.clientWidth; render(); });
+
+  function render(){
+    for (let k = 0; k < N; k++) {
+      const rel = wrapRel(k - pos);                       // slides from current position, -N/2..N/2
+      const visible = Math.abs(rel) < 1.001;
+      slides[k].style.visibility = visible ? 'visible' : 'hidden';
+      if (!visible) continue;
+      slides[k].style.transform = 'translate3d(' + (rel * W).toFixed(2) + 'px,0,0)';
+      pars[k].style.transform = 'translate3d(' + (-rel * W * PAR).toFixed(2) + 'px,0,0)';
+    }
+    const r = mod(Math.round(pos), N);
+    real = r;
+    onPhoto = r !== 0; $('dots').classList.toggle('photo', onPhoto);
+    renderDots();
+    const bootOn = Math.abs(wrapRel(0 - pos)) < 0.999;      // slide 1 anywhere on screen
+    if (bootOn && !userPaused) { if (vid.paused) play(); } else if (!bootOn && !vid.paused) vid.pause();
+  }
+
+  // spring: tuned like an iOS page settle (response ~0.42s, slightly under critical damping)
+  const STIFF = 230, DAMP = 2 * Math.sqrt(STIFF) * 0.92;
+  let last = 0;
+  function step(t){
+    if (!anim) return;
+    const dt = Math.min(0.032, (t - (last || t)) / 1000) || 0.016; last = t;
+    const a = -STIFF * (pos - target) - DAMP * vel;
+    vel += a * dt; pos += vel * dt;
+    if (Math.abs(pos - target) < 0.0005 && Math.abs(vel) < 0.002) { pos = target; vel = 0; anim = false; }
+    render();
+    if (anim) requestAnimationFrame(step);
+  }
+  function settleTo(t, v0){ target = t; vel = v0; if (!anim) { anim = true; last = 0; requestAnimationFrame(step); } }
+
+  // gesture
+  let g = null;                                   // active pointer gesture
+  const samples = [];
+  stage.addEventListener('pointerdown', (e) => {
+    if (state !== 'product') return;
+    stage.setPointerCapture(e.pointerId);
+    anim = false;                                 // grab it mid-flight
+    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: pos, t0: performance.now(), moved: false, start: Math.round(pos) };
+    samples.length = 0; samples.push([g.t0, e.clientX]);
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x0;
+    if (Math.abs(dx) > 6) g.moved = true;
+    pos = g.p0 - dx / W;
+    const t = performance.now(); samples.push([t, e.clientX]);
+    while (samples.length > 2 && t - samples[0][0] > 90) samples.shift();
+    render();
+  });
+  function release(e){
+    if (!g || e.pointerId !== g.id) return;
+    const t = performance.now();
+    let v = 0;                                          // finger velocity, slides per second (positive = forward)
+    if (samples.length > 1) { const [ta, xa] = samples[0], [tb, xb] = samples[samples.length - 1]; if (tb > ta) v = -((xb - xa) / W) / ((tb - ta) / 1000); }
+    if (!g.moved && t - g.t0 < 350) { g = null; tap(); return; }
+    // project where the flick is heading, then move at most one slide from where the gesture began
+    let to = Math.round(pos + v * 0.16);
+    to = Math.max(g.start - 1, Math.min(g.start + 1, to));
+    g = null;
+    settleTo(to, v);
+  }
+  stage.addEventListener('pointerup', release);
+  stage.addEventListener('pointercancel', release);
+
+  function go(d){ const base = anim ? target : Math.round(pos); settleTo(base + d, vel); }
+  document.addEventListener('keydown', (e) => {
+    if (state !== 'product') return;
+    if (e.key === 'ArrowRight') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+  });
+
+  // tap the boot to pause / resume (slide 1 only)
+  function tap(){
+    if (state !== 'product' || real !== 0) return;
+    userPaused = !userPaused;
+    if (userPaused) vid.pause(); else play();
+    phone.classList.toggle('is-paused', userPaused);
+    haptic([5]);
+  }
+  render();
+})();
+</script>
+</body>
+</html>
+'''
+
+rep = {
+  '__BACK__': glyph('back'),
+  '__HEART__': glyph('heart'),
+  '__CART__': glyph('cart'),
+  '__BAG0__N': glyph('bag-0', cls='n0'),
+  '__BAG1__N': glyph('bag-1', cls='n1'),
+  '__TITLE__': glyph('title'),
+  '__PRICE__': glyph('price'),
+  '__GET__': glyph('btn-get-it-now'),
+  '__CHECKOUT__': glyph('btn-checkout-bar'),
+  '__CHIP__': glyph('chip-your-size-9'),
+  '__ADD__': glyph('btn-add-to-bag'),
+  '__ADDED__': glyph('btn-added-to-bag', cls='t'),
+  '__KEEP__': glyph('btn-keep-shopping'),
+  '__APPLEPAY__': glyph('btn-apple-pay'),
+  '__APPLEPAY2__': glyph('btn-apple-pay-2'),
+  '__KEEP2__': glyph('btn-keep-shopping-2'),
+}
+for k, v in rep.items():
+    html = html.replace(k, v)
+open('/home/claude/proto/index.html', 'w').write(html)
+print(len(html)//1024, 'KB')
