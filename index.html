@@ -139,7 +139,11 @@ body{display:flex;align-items:center;justify-content:center}
 .methods .m{height:calc(var(--u)*52);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:flex;align-items:center;padding:0 calc(var(--u)*18);margin-bottom:calc(var(--u)*8);cursor:pointer}
 .methods .m:active{background:rgba(255,255,255,.12)}
 .methods .pad{height:calc(var(--u)*16)}
-.bbtns{display:flex;flex-direction:column-reverse;gap:calc(var(--u)*8);height:calc(var(--u)*104)}
+.bbtns{display:flex;flex-direction:column-reverse}
+.bbtns #bagpay{margin-bottom:calc(var(--u)*8);transition:margin var(--dur-sheet) var(--ease-sheet),opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
+.bbtns #more{transition:flex-basis var(--dur-sheet) var(--ease-sheet),opacity .3s var(--ease-fade),transform var(--dur-move) var(--ease-move)}
+.phone.methods-open .bbtns #more{flex-basis:0!important;opacity:0!important;pointer-events:none}
+.phone.methods-open .bbtns #bagpay{margin-bottom:0}
 .bbtns .btn{flex:0 0 calc(var(--u)*48)}
 .pay .amt{position:absolute;left:calc(var(--u)*18);top:calc(var(--u)*332);font-family:ui-rounded,"SF Pro Rounded","SF Compact Rounded",-apple-system,system-ui,sans-serif;font-weight:500;font-size:calc(var(--u)*30);line-height:calc(var(--u)*36);letter-spacing:calc(var(--u)*0.73);color:#333;mix-blend-mode:multiply;font-variant-numeric:tabular-nums}
 
@@ -239,7 +243,7 @@ body{display:flex;align-items:center;justify-content:center}
 
 /* states */
 .phone.is-open .scrim{opacity:1;pointer-events:auto;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity var(--dur-scrim) var(--ease-fade),-webkit-backdrop-filter 1.1s var(--ease-fade),backdrop-filter 1.1s var(--ease-fade)}
-.phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*271 + var(--sab));border-radius:calc(var(--u)*16) calc(var(--u)*16) 0 0;cursor:default}
+.phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*271 + var(--sab));border-radius:calc(var(--u)*24) calc(var(--u)*24) 0 0;cursor:default}
 .phone.is-open .panel .lab-get{opacity:0;transition:opacity .14s var(--ease-out)}
 .panel .lab-co{opacity:0}
 .panel .lab-co .g{width:calc(var(--u)*64);height:calc(var(--u)*10)}
@@ -281,7 +285,7 @@ body{display:flex;align-items:center;justify-content:center}
 .order .g{color:#fff}
 .order .okeep .g{color:#000}
 .ocontent{position:absolute;left:calc(var(--u)*16);top:calc(var(--u)*97 + var(--hdr));width:calc(var(--u)*370);display:flex;flex-direction:column;gap:calc(var(--u)*4)}
-.ocard{background:rgba(255,255,255,.05);border-radius:calc(var(--u)*8)}
+.ocard{background:rgba(255,255,255,.05);border-radius:calc(var(--u)*12)}
 .ohead{padding:calc(var(--u)*16);display:flex;flex-direction:column;gap:calc(var(--u)*16)}
 .oring{width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:50%;background:#fff;display:grid;place-items:center;transform:scale(.5);opacity:0;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .2s var(--ease-out)}
 .phone.is-placed .oring{transform:none;opacity:1;transition-delay:.14s}
@@ -809,7 +813,8 @@ body{display:flex;align-items:center;justify-content:center}
     $('totL').innerHTML = T(count() > 1 ? 'Total · ' + count() + ' pairs' : 'Total', 'A');
     $('totR').innerHTML = T('$' + total().toLocaleString('en-US'), 'A');
     $('methods').innerHTML = ['Credit or debit card', 'Shop Pay', 'PayPal', 'Afterpay'].map(m => '<div class="m" data-method="' + m + '">' + T(m, 'A') + '</div>').join('') + '<div class="pad"></div>';
-    $('more').innerHTML = '<div class="lab">' + T(methodsOpen ? 'Fewer options' : 'More payment options', 'A') + '</div>';
+    $('more').innerHTML = '<div class="lab">' + T('More payment options', 'A') + '</div>';
+    phone.classList.toggle('methods-open', methodsOpen);
     sizeDrawers();
   }
   function sizeDrawers(){
@@ -817,7 +822,8 @@ body{display:flex;align-items:center;justify-content:center}
     pk.style.maxHeight = picking !== null ? pk.scrollHeight + 'px' : '0px';
     me.style.maxHeight = methodsOpen ? me.scrollHeight + 'px' : '0px';
     // panel height = the bag's height once the drawers finish moving
-    const target = bag.offsetHeight - pk.offsetHeight - me.offsetHeight + (picking !== null ? pk.scrollHeight : 0) + (methodsOpen ? me.scrollHeight : 0);
+    const u = phone.getBoundingClientRect().width / 402, bb = bag.querySelector('.bbtns');
+    const target = bag.offsetHeight - pk.offsetHeight - me.offsetHeight - bb.offsetHeight + (picking !== null ? pk.scrollHeight : 0) + (methodsOpen ? me.scrollHeight : 0) + (methodsOpen ? 48 : 104) * u;
     if (phone.classList.contains('is-open') && phone.classList.contains('is-bagview')) panel.style.height = 'calc(' + target + 'px + var(--sab))';
   }
   function openBag(){
@@ -843,7 +849,7 @@ body{display:flex;align-items:center;justify-content:center}
     const t = e.target.closest('[data-act],[data-size],[data-method],#addsize,#more');
     if (!t) return;
     if (t.id === 'addsize') { picking = picking === 'new' ? null : 'new'; methodsOpen = false; renderBag(); return; }
-    if (t.id === 'more') { methodsOpen = !methodsOpen; picking = null; renderBag(); return; }
+    if (t.id === 'more') { methodsOpen = true; picking = null; renderBag(); return; }
     if (t.dataset.method) { checkoutWith(t.dataset.method); return; }
     if (t.dataset.size) {
       const z = t.dataset.size;
@@ -944,7 +950,7 @@ body{display:flex;align-items:center;justify-content:center}
         off = Math.max(-H * 0.04, Math.min(range, d > 0 ? d : d * 0.18));
         const h = H - off, p = Math.max(0, off) / range;          // p: 0 open, 1 bar
         el.style.height = h.toFixed(1) + 'px';
-        el.style.borderRadius = (16 * u() * (1 - p)).toFixed(2) + 'px ' + (16 * u() * (1 - p)).toFixed(2) + 'px 0 0';
+        el.style.borderRadius = (24 * u() * (1 - p)).toFixed(2) + 'px ' + (24 * u() * (1 - p)).toFixed(2) + 'px 0 0';
         const c = Math.round(15 * (1 - p));                          // #0f0f0f open, #000 bar
         el.style.backgroundColor = 'rgb(' + c + ',' + c + ',' + c + ')';
         if (mover) mover.style.transform = 'translate3d(0,' + Math.max(0, off).toFixed(1) + 'px,0)';
