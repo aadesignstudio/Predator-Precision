@@ -140,6 +140,13 @@ body{display:flex;align-items:center;justify-content:center}
 .addsize{height:calc(var(--u)*31);display:flex;align-items:center;align-self:flex-start;cursor:pointer;opacity:.5;margin-bottom:calc(var(--u)*16)}
 .addsize.on{opacity:1}
 .drawer{overflow:hidden;max-height:0;transition:max-height var(--dur-sheet) var(--ease-sheet)}
+.picker .pk-in{padding-top:calc(var(--u)*8)}
+.gtog{position:relative;height:calc(var(--u)*44);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.1);padding:calc(var(--u)*2);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*4);margin-bottom:calc(var(--u)*36)}
+.gtog .thumb{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*2);bottom:calc(var(--u)*2);width:calc(50% - var(--u)*4);border-radius:calc(var(--u)*10);background:#fff;transition:transform .5s var(--ease-move)}
+.gtog.w .thumb{transform:translateX(calc(100% + var(--u)*4))}
+.gopt{position:relative;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gopt .g{color:#fff;transition:color .35s var(--ease-fade)}
+.gtog:not(.w) .gopt[data-g=M] .g,.gtog.w .gopt[data-g=W] .g{color:#0e0e0e}
 .picker .head{height:calc(var(--u)*24);display:flex;align-items:flex-start;opacity:.5}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*8);padding-bottom:calc(var(--u)*24)}
 .cell{height:calc(var(--u)*43);border-radius:calc(var(--u)*8);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
@@ -436,7 +443,7 @@ body{display:flex;align-items:center;justify-content:center}
       <div class="bag-title">__TITLE__</div>
       <div id="lines"></div>
       <div class="addsize" id="addsize"></div>
-      <div class="drawer picker" id="picker"><div class="head" id="pickhead"></div><div class="grid4" id="grid"></div></div>
+      <div class="drawer picker" id="picker"><div class="pk-in"><div class="head" id="genhead"></div><div class="gtog" id="gtog" role="radiogroup" aria-label="Gender"><i class="thumb"></i><div class="gopt" data-g="M" role="radio"></div><div class="gopt" data-g="W" role="radio"></div></div><div class="head" id="pickhead"></div><div class="grid4" id="grid"></div></div></div>
       <div class="rule"></div>
       <div class="total"><span class="l" id="totL"></span><span class="r" id="totR"></span></div>
       <div class="drawer methods" id="methods"></div>
@@ -600,6 +607,9 @@ body{display:flex;align-items:center;justify-content:center}
   // ---------- bag ----------
   const PRICE = 290;
   const SIZES = ['7','7.5','8','8.5','9','9.5','10','10.5','11','11.5','12','12.5','13','13.5','14'];
+  const WSIZES = SIZES.map(z => String(+z + 1));          // women's US runs one above men's
+  const GLABEL = { M: "Men's", W: "Women's" };
+  let pickG = 'M';
   let lineSeq = 0;
   let lines = [], picking = null, methodsOpen = true;   // the cart always shows every way to pay
   const panel = $('panel'), bag = $('bag');
@@ -612,17 +622,41 @@ body{display:flex;align-items:center;justify-content:center}
     cart.classList.toggle('one', n >= 1);
   }
 
+  function gridSizes(){ return pickG === 'W' ? WSIZES : SIZES; }
+  function renderGrid(){
+    const cur = typeof picking === 'number' && lines[picking] && (lines[picking].g || 'M') === pickG ? lines[picking].size : null;
+    $('grid').innerHTML = gridSizes().map(z => '<div class="cell' + (z === cur ? ' sel' : '') + '" data-size="' + z + '">' + T(z, 'A') + '</div>').join('');
+  }
+  // switching gender: the thumb slides, and the numbers change in a wave from top left, cells holding still
+  function setGender(g){
+    if (g === pickG) return;
+    pickG = g; haptic([5]);
+    $('gtog').classList.toggle('w', g === 'W');
+    document.querySelectorAll('#gtog .gopt').forEach(o => o.setAttribute('aria-checked', o.dataset.g === g));
+    const sizes = gridSizes(), cur = typeof picking === 'number' && (lines[picking].g || 'M') === g ? lines[picking].size : null;
+    $('grid').querySelectorAll('.cell').forEach((c, i) => {
+      const r = Math.floor(i / 4), k = i % 4, d = (r + k) * 34, z = sizes[i];
+      const old = c.querySelector('.g');
+      const out = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, delay: d, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' });
+      out.onfinish = () => {
+        c.dataset.size = z; c.classList.toggle('sel', z === cur); c.innerHTML = T(z, 'A');
+        c.querySelector('.g').animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(0.25, 0.9, 0.3, 1)' });
+      };
+    });
+  }
   function renderBag(){
     $('lines').innerHTML = lines.map((l, i) =>
       '<div class="line" data-i="' + i + '" data-key="' + (l.id || (l.id = ++lineSeq)) + '">' +
-        '<div class="szchip' + (picking === i ? ' editing' : '') + '" data-act="size">' + T("MEN'S " + l.size, 'B') + '</div>' +
+        '<div class="szchip' + (picking === i ? ' editing' : '') + '" data-act="size">' + T(GLABEL[l.g || 'M'] + ' ' + l.size, 'B') + '</div>' +
         '<div class="step"><i data-act="dec" aria-label="Decrease">' + ICON.minus + '</i><span class="n">' + T(l.qty, 'A') + '</span><i data-act="inc" aria-label="Increase">' + ICON.plus + '</i></div>' +
       '</div>').join('');
     $('addsize').innerHTML = T('+ Add another size', 'B');
     $('addsize').classList.toggle('on', picking === 'new');
-    const cur = typeof picking === 'number' ? lines[picking].size : null;
     $('pickhead').innerHTML = T(picking === 'new' ? 'Add a size' : 'Change size', 'B');
-    $('grid').innerHTML = SIZES.map(z => '<div class="cell' + (z === cur ? ' sel' : '') + '" data-size="' + z + '">' + T(z, 'A') + '</div>').join('');
+    $('genhead').innerHTML = T('Gender', 'B');
+    document.querySelectorAll('#gtog .gopt').forEach(o => { o.innerHTML = T(GLABEL[o.dataset.g], 'A'); o.setAttribute('aria-checked', o.dataset.g === pickG); });
+    $('gtog').classList.toggle('w', pickG === 'W');
+    renderGrid();
     $('totL').innerHTML = T(count() > 1 ? 'Total · ' + count() + ' pairs' : 'Total', 'A');
     $('totR').innerHTML = T('$' + total().toLocaleString('en-US'), 'A');
     $('methods').innerHTML = ['Credit or debit card', 'Shop Pay', 'PayPal', 'Afterpay'].map(m => '<div class="m" data-method="' + m + '">' + T(m, 'A') + '</div>').join('') + '<div class="pad"></div>';
@@ -732,30 +766,32 @@ body{display:flex;align-items:center;justify-content:center}
     }
     // size cells arriving: a diagonal wave from top left to bottom right
     if (!hadPicker && $('picker').offsetHeight > 0) {
-      const head = $('picker').querySelector('.head');
-      head.animate([{ opacity: 0 }, { opacity: .5 }], { duration: 400, delay: 120, easing: EASE_FADE, fill: 'backwards' });
+      // gender label, toggle, then Add a size, in reading order
+      [[$('genhead'), .5, 120], [$('gtog'), 1, 160], [$('pickhead'), .5, 220]].forEach(([el, o, d]) =>
+        el.animate([{ opacity: 0, transform: 'translateY(' + (6 * u) + 'px)' }, { opacity: o, transform: 'none' }], { duration: 480, delay: d, easing: EASE_MOVE, fill: 'backwards' }));
       $('grid').querySelectorAll('.cell').forEach((el, i) => {
         const r = Math.floor(i / 4), c = i % 4;
         el.animate([{ opacity: 0, transform: 'translate(' + (-4 * u) + 'px,' + (-6 * u) + 'px) scale(.96)' }, { opacity: 1, transform: 'none' }],
-          { duration: 480, delay: 170 + (r + c) * 34, easing: EASE_MOVE, fill: 'backwards' });
+          { duration: 480, delay: 250 + (r + c) * 34, easing: EASE_MOVE, fill: 'backwards' });
       });
     }
   }
 
   bag.addEventListener('click', (e) => {
     e.stopPropagation();
-    const t = e.target.closest('[data-act],[data-size],[data-method],#addsize,#more');
+    const t = e.target.closest('[data-act],[data-size],[data-method],[data-g],#addsize,#more');
     if (!t) return;
-    if (t.id === 'addsize') { morphBag(() => { picking = picking === 'new' ? null : 'new'; renderBag(); }); return; }
+    if (t.id === 'addsize') { morphBag(() => { picking = picking === 'new' ? null : 'new'; if (picking === 'new') pickG = (lines[lines.length - 1] || {}).g || 'M'; renderBag(); }); return; }
+    if (t.dataset.g) { setGender(t.dataset.g); return; }
     if (t.id === 'more') { methodsOpen = true; picking = null; renderBag(); return; }
     if (t.dataset.method) { checkoutWith(t.dataset.method); return; }
     if (t.dataset.size) {
       const z = t.dataset.size;
       if (picking === 'new') {
-        const hit = lines.find(l => l.size === z); if (hit) hit.qty++; else lines.push({ size: z, qty: 1 });
+        const hit = lines.find(l => l.size === z && (l.g || 'M') === pickG); if (hit) hit.qty++; else lines.push({ size: z, g: pickG, qty: 1 });
       } else if (typeof picking === 'number') {
-        const line = lines[picking], other = lines.find((l, k) => l.size === z && k !== picking);
-        if (other) { other.qty += line.qty; lines.splice(picking, 1); } else line.size = z;
+        const line = lines[picking], other = lines.find((l, k) => l.size === z && (l.g || 'M') === pickG && k !== picking);
+        if (other) { other.qty += line.qty; lines.splice(picking, 1); } else { line.size = z; line.g = pickG; }
       }
       haptic([6]); morphBag(() => { picking = null; updateCart(); renderBag(); }); return;
     }
@@ -768,7 +804,7 @@ body{display:flex;align-items:center;justify-content:center}
       else { lines.splice(i, 1); if (!lines.length) { emptied(); return; } }
       haptic([4]);
     }
-    if (act === 'size') { picking = picking === i ? null : i;  }
+    if (act === 'size') { picking = picking === i ? null : i; if (picking === i) pickG = lines[i].g || 'M'; }
     if (act === 'size' || removing) morphBag(() => { updateCart(); renderBag(); });
     else { updateCart(); renderBag(); }
   });
@@ -947,7 +983,7 @@ body{display:flex;align-items:center;justify-content:center}
     ls.forEach(l => {
       h += '<div class="ocard oitem ' + rise() + '"><div class="othumb"><img src="order-thumb.webp" alt=""></div>' +
            '<div class="otext"><div class="oname">' + TITLE + '</div>' +
-           L("Men's US " + l.size + ' · ' + (l.qty > 1 ? l.qty + ' × ' : '') + money(PRICE), true) + '</div></div>';
+           L(GLABEL[l.g || 'M'] + ' US ' + l.size + ' · ' + (l.qty > 1 ? l.qty + ' × ' : '') + money(PRICE), true) + '</div></div>';
     });
     const row = (k, v) => '<div class="orow">' + L(k, true) + L(v) + '</div>';
     h += '<div class="ocard osum ' + rise() + '">' + row('Ships to', o.shipTo || 'Middleton, ID') + '<div class="orule"></div>' +
@@ -1011,7 +1047,7 @@ body{display:flex;align-items:center;justify-content:center}
   const shipCost = () => ship === 'exp' ? 20 : 0;
   function renderCheckout(){
     $('cksum').innerHTML = lines.map(l => '<div class="ck-item"><div class="othumb"><img src="order-thumb.webp" alt=""></div><div class="otext"><div class="oname">' + TITLE + '</div>' +
-      L("Men's US " + l.size + ' · ' + (l.qty > 1 ? l.qty + ' × ' : '') + money(PRICE), true) + '</div></div>').join('');
+      L(GLABEL[l.g || 'M'] + ' US ' + l.size + ' · ' + (l.qty > 1 ? l.qty + ' × ' : '') + money(PRICE), true) + '</div></div>').join('');
     const row = (k, v, dim) => '<div class="ck-row">' + L(k, dim) + L(v, dim) + '</div>';
     $('cktot').innerHTML = row('Subtotal', money(subtotal()), true) + row('Shipping', shipCost() ? money(shipCost()) : 'Free', true) + '<div class="ck-rule"></div>' + row('Total', money(subtotal() + shipCost()));
     document.querySelectorAll('#ck .opt').forEach(o => o.classList.toggle('on', o.dataset.ship === ship));
