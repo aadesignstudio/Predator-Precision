@@ -57,7 +57,7 @@ body{display:flex;align-items:center;justify-content:center}
   .phone .panel,.phone .order,.phone .payscrim{position:fixed}
   /* 16 under the buttons on phones; the 40 in Figma was home-indicator clearance */
   html .phone.is-open .panel{height:calc(var(--u)*263.6 + var(--sab))}
-  html .phone.is-open.is-sizing .panel{height:calc(var(--u)*611.6 + var(--sab))}
+  html .phone.is-open.is-sizing .panel{height:calc(var(--u)*623.6 + var(--sab))}
   html .bag{padding-bottom:calc(var(--u)*16)}
   html .okeep{bottom:calc(var(--u)*16 + var(--sab))}
   /* Apple Pay on phones: the sheet starts just under the browser top, the cue sits by the side button */
@@ -140,7 +140,7 @@ body{display:flex;align-items:center;justify-content:center}
 .addsize{height:calc(var(--u)*31);display:flex;align-items:center;align-self:flex-start;cursor:pointer;opacity:.5;margin-bottom:calc(var(--u)*16)}
 .addsize.on{opacity:1}
 .drawer{overflow:hidden;max-height:0;transition:max-height var(--dur-sheet) var(--ease-sheet)}
-.picker .pk-in{padding-top:calc(var(--u)*8)}
+.picker .pk-in{padding-top:calc(var(--u)*20)}   /* 16 under Add another size + 20 = 36 above Gender, same as toggle to Add a size */
 .gtog{position:relative;height:calc(var(--u)*44);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.1);padding:calc(var(--u)*2);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*4);margin-bottom:calc(var(--u)*36)}
 .gtog .thumb{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*2);bottom:calc(var(--u)*2);width:calc(50% - var(--u)*4);border-radius:calc(var(--u)*10);background:#fff;transition:transform .5s var(--ease-move)}
 .gtog.w .thumb{transform:translateX(calc(100% + var(--u)*4))}
@@ -227,7 +227,7 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-sizing .panel .chip{background:#fff}
 .phone.is-sizing .panel .chip .g{color:#0e0e0e}
 /* size picker inside the Get it now sheet */
-.sizer{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*139);width:calc(var(--u)*370)}
+.sizer{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*151);width:calc(var(--u)*370)}
 .sizer .head{height:calc(var(--u)*24);display:flex;align-items:flex-start}
 .sizer .head .g{color:#fff}
 .sizer > *{opacity:0}
@@ -240,8 +240,8 @@ body{display:flex;align-items:center;justify-content:center}
 .sizer .cell{transition:background-color .2s var(--ease-out)}
 .phone.sz-show .sizer{pointer-events:auto!important}
 .btns{transition:top var(--dur-sheet) var(--ease-sheet)!important}
-.phone.is-sizing .btns{top:calc(var(--u)*491.6)}
-.phone.is-open.is-sizing .panel{height:calc(var(--u)*635.6 + var(--sab))}
+.phone.is-sizing .btns{top:calc(var(--u)*503.6)}
+.phone.is-open.is-sizing .panel{height:calc(var(--u)*647.6 + var(--sab))}
 .btns{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*143.6);width:calc(var(--u)*370);height:calc(var(--u)*104);display:flex;flex-direction:column;gap:calc(var(--u)*8);opacity:1!important;transform:none!important}
 .btn{flex:0 0 calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;opacity:0;transform:translateY(calc(var(--u)*12));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .btn:active{transform:scale(.97)!important}
