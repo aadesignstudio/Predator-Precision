@@ -262,6 +262,7 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-open .panel .inner > .price{opacity:.5}
 .phone.is-open .panel .title{transition-delay:.16s}
 .phone.is-open .panel .chip{transition:opacity var(--dur-fade) var(--ease-fade) .24s,transform var(--dur-move) var(--ease-move) .24s,background-color .2s var(--ease-out)!important}
+.phone.is-open.bag-swap .panel .chip{transition:opacity .28s var(--ease-fade),transform .4s var(--ease-move),background-color .2s var(--ease-out)!important}
 .phone.is-open .panel .price{transition-delay:.26s}
 .phone.is-open .btn{opacity:1;transform:none}
 .phone.is-open .btn.sec{transition-delay:.3s}
@@ -379,6 +380,8 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-placed .ck{opacity:0;transition:opacity .4s var(--ease-fade) .5s}
 
 .phone.is-placed .scrim,.phone.is-placed .panel,.phone.is-placed .pay,.phone.is-placed .cue{transition-delay:.5s;opacity:0}
+.phone.is-placed.is-leaving .panel{opacity:1}
+.phone.snap *,.phone.snap *::before,.phone.snap *::after{transition:none!important}
 
 
 </style>
@@ -747,7 +750,7 @@ body{display:flex;align-items:center;justify-content:center}
       cart.classList.add('one','bump');
       haptic([10]);
       setTimeout(() => cart.classList.remove('bump'), 520);
-      addedTimer = setTimeout(() => { labAdded.classList.add('hide'); labKeep.classList.remove('hide'); }, 1150);   // the check lands, then Continue to cart
+      addedTimer = setTimeout(() => { labAdded.classList.add('hide'); labKeep.classList.remove('hide'); }, 1150);   // the check lands, then View bag
     }
   });
   function resetAdd(){ clearTimeout(addedTimer); setTimeout(() => { labKeep.classList.add('hide'); labAdded.classList.add('hide'); labAdd.classList.remove('hide'); }, 500); }
@@ -774,9 +777,27 @@ body{display:flex;align-items:center;justify-content:center}
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { if (state === 'pay') cancelPay(); else if (state === 'checkout') closeCheckout(); else if (state === 'sheet') closeSheet(); }
   });
+  // Keep shopping plays the order screen's entrance backwards: the button and cards drop away bottom first,
+  // the page underneath is reset out of sight, then the dark screen fades off the product page and its video
   $('keep2').addEventListener('click', () => {
-    phone.classList.remove('is-placed','is-paid','is-pay','is-open','is-checkout'); ship = 'std';
-    cart.classList.remove('one'); inBag = false; lines = []; phone.classList.remove('has-bag', 'is-bagview', 'bag-swap', 'bag-enter'); panel.style.height = ''; updateCart(); resetAdd(); state = 'product';
+    if (state !== 'placed' || phone.classList.contains('is-leaving')) return;
+    haptic([6]); phone.classList.add('is-leaving');
+    const u = phone.getBoundingClientRect().width / 402;
+    const items = [...$('ocontent').children, $('keep2')].reverse();
+    const anims = items.map((el, i) => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(' + (12 * u) + 'px)' }],
+      { duration: 380, delay: i * 55, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' }));
+    setTimeout(() => {
+      // reset everything under the dark screen with no motion
+      phone.classList.add('snap');
+      phone.classList.remove('is-paid', 'is-pay', 'is-open', 'is-checkout', 'is-sizing', 'has-bag', 'is-bagview', 'bag-swap', 'bag-enter');
+      ship = 'std'; cart.classList.remove('one'); inBag = false; lines = []; picking = null; panel.style.height = '';
+      updateCart(); clearTimeout(addedTimer); labKeep.classList.add('hide'); labAdded.classList.add('hide'); labAdd.classList.remove('hide');
+      if (window.__carouselHome) window.__carouselHome();
+      void phone.offsetHeight; phone.classList.remove('snap'); void phone.offsetHeight;
+      state = 'product';
+      phone.classList.remove('is-placed');             // the dark screen fades off
+      setTimeout(() => { phone.classList.remove('is-leaving'); anims.forEach(a => a.cancel()); }, 700);
+    }, 380 + (items.length - 1) * 55);
   });
   $('back').addEventListener('click', () => { if (state === 'sheet') closeSheet(); });
 
@@ -1023,8 +1044,8 @@ body{display:flex;align-items:center;justify-content:center}
   // primary buttons: Buy with Apple Pay
   $('applepay').innerHTML = T('Buy with Apple Pay', 'A');
   $('bagpay').innerHTML = T('Buy with Apple Pay', 'A');
-  // the third state of the add button reads Continue to cart
-  labKeep.innerHTML = T('Continue to cart', 'A');
+  // the third state of the add button reads View bag
+  labKeep.innerHTML = T('View bag', 'A');
 
   // turn the open Get it now sheet into the checkout view, payment options showing
   function switchToBag(withMethods){
@@ -1408,6 +1429,7 @@ body{display:flex;align-items:center;justify-content:center}
   stage.addEventListener('pointercancel', release);
 
   function go(d){ const base = anim ? target : Math.round(pos); settleTo(base + d, vel); }
+  window.__carouselHome = () => { pos = 0; target = 0; vel = 0; anim = false; render(); const v = $('loop'); if (v) { try { v.currentTime = 0; } catch (_) {} const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
   document.addEventListener('keydown', (e) => {
     if (state !== 'product') return;
     if (e.key === 'ArrowRight') go(1);
