@@ -599,7 +599,7 @@ body{display:flex;align-items:center;justify-content:center}
   // ---------- bag ----------
   const PRICE = 290;
   const SIZES = ['7','7.5','8','8.5','9','9.5','10','10.5','11','11.5','12','12.5','13','13.5','14'];
-  let lines = [], picking = null, methodsOpen = false;
+  let lines = [], picking = null, methodsOpen = true;   // the cart always shows every way to pay
   const panel = $('panel'), bag = $('bag');
   const total = () => lines.reduce((a, l) => a + l.qty * PRICE, 0);
   const count = () => lines.reduce((a, l) => a + l.qty, 0);
@@ -631,14 +631,15 @@ body{display:flex;align-items:center;justify-content:center}
   function sizeDrawers(){
     const pk = $('picker'), me = $('methods');
     pk.style.maxHeight = picking !== null ? pk.scrollHeight + 'px' : '0px';
-    me.style.maxHeight = methodsOpen ? me.scrollHeight + 'px' : '0px';
+    const showM = methodsOpen && picking === null;          // the size grid and the payment list take turns
+    me.style.maxHeight = showM ? me.scrollHeight + 'px' : '0px';
     // panel height = the bag's height once the drawers finish moving
     const u = phone.getBoundingClientRect().width / 402, bb = bag.querySelector('.bbtns');
-    const target = bag.offsetHeight - pk.offsetHeight - me.offsetHeight - bb.offsetHeight + (picking !== null ? pk.scrollHeight : 0) + (methodsOpen ? me.scrollHeight : 0) + (methodsOpen ? 48 : 104) * u;
+    const target = bag.offsetHeight - pk.offsetHeight - me.offsetHeight - bb.offsetHeight + (picking !== null ? pk.scrollHeight : 0) + (showM ? me.scrollHeight : 0) + (methodsOpen ? 48 : 104) * u;
     if (phone.classList.contains('is-open') && phone.classList.contains('is-bagview')) panel.style.height = 'calc(' + target + 'px + var(--sab))';
   }
   function openBag(){
-    picking = null; methodsOpen = false;
+    picking = null; 
     phone.classList.add('is-bagview');
     renderBag();
     void panel.offsetHeight;                       // commit the hidden starting state so the build plays
@@ -647,7 +648,7 @@ body{display:flex;align-items:center;justify-content:center}
   }
   function closeBagView(){
     panel.style.height = '';
-    picking = null; methodsOpen = false;
+    picking = null; 
     setTimeout(() => { if (!phone.classList.contains('is-open')) phone.classList.remove('is-bagview'); }, 640);
   }
   function emptied(){
@@ -659,7 +660,7 @@ body{display:flex;align-items:center;justify-content:center}
     e.stopPropagation();
     const t = e.target.closest('[data-act],[data-size],[data-method],#addsize,#more');
     if (!t) return;
-    if (t.id === 'addsize') { picking = picking === 'new' ? null : 'new'; methodsOpen = false; renderBag(); return; }
+    if (t.id === 'addsize') { picking = picking === 'new' ? null : 'new';  renderBag(); return; }
     if (t.id === 'more') { methodsOpen = true; picking = null; renderBag(); return; }
     if (t.dataset.method) { checkoutWith(t.dataset.method); return; }
     if (t.dataset.size) {
@@ -679,7 +680,7 @@ body{display:flex;align-items:center;justify-content:center}
       else { lines.splice(i, 1); if (!lines.length) { emptied(); return; } }
       haptic([4]);
     }
-    if (act === 'size') { picking = picking === i ? null : i; methodsOpen = false; }
+    if (act === 'size') { picking = picking === i ? null : i;  }
     updateCart(); renderBag();
   });
   // ---------- size chip: change size from the Get it now sheet ----------
@@ -718,7 +719,7 @@ body{display:flex;align-items:center;justify-content:center}
     phone.classList.add('bag-swap');                      // current contents lift and fade
     setTimeout(() => {
       if (!phone.classList.contains('is-open')) return;   // sheet was closed mid-swap
-      picking = null; methodsOpen = !!withMethods;
+      picking = null; methodsOpen = true;
       phone.classList.add('bag-enter', 'is-bagview');
       renderBag();
       void panel.offsetHeight;                            // commit the hidden starting state
