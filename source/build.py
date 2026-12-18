@@ -8,6 +8,7 @@ def glyph(name, cls='', w=None, h=None, extra=''):
     inner = re.sub(r' id="[^"]*"', '', inner)
     if 'stroke=' in inner and 'fill=' not in inner: inner = inner.replace('<path ', '<path fill="none" ')
     w = w or g['w']; h = h or g['h']
+    if name.startswith('btn-'): w, h = w * 16 / 14, h * 16 / 14   # button labels drawn at 14, shown at 16
     return f'<svg class="g {cls}" viewBox="{g["vb"]}" width="{w:.2f}" height="{h:.2f}" {extra} aria-hidden="true">{inner}</svg>'
 
 html = r'''<!DOCTYPE html>
@@ -23,6 +24,8 @@ html = r'''<!DOCTYPE html>
 <style>
 :root{
   --u: calc(100vw / 402);
+  /* type sizes are absolute pixels, never scaled: A 16 bold, B 12 regular, C 12 (glyph art was drawn at 14, 10 and 13) */
+  --kA: calc(var(--u) * 16 / 14); --kB: calc(var(--u) * 12 / 10); --kC: calc(var(--u) * 12 / 13);   /* the desktop preview is a scaled picture of a phone */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   /* motion kit */
   --ease-fade: cubic-bezier(0.45, 0, 0.2, 1);    /* opacity: eases in, settles softly, never snaps */
@@ -47,6 +50,7 @@ body{display:flex;align-items:center;justify-content:center}
 .phone{position:relative;isolation:isolate;width:calc(var(--u)*402);height:100dvh;max-height:calc(var(--u)*874 + var(--sab));background:var(--paper);overflow:hidden}
 @media (min-aspect-ratio: 402/874) and (min-width: 521px){ .phone{height:calc(var(--u)*874)} }
 @media (max-width: 520px){
+  :root{ --kA: calc(16px / 14); --kB: calc(12px / 10); --kC: calc(12px / 13); }   /* on a real phone, type is absolute: 16 and 12 */
   /* real phone browser: no fake status bar, 48 tall bar, image area fills what is left */
   :root{ --barh: calc(var(--u)*58.4 + var(--sab)); --stop: calc(var(--u)*156); --hdr: calc(var(--u)*-32); --dotgap: calc(var(--u)*24); }
   html,body{background:#fff}
@@ -56,8 +60,8 @@ body{display:flex;align-items:center;justify-content:center}
      The prototype fills the screen on phones, so fixing these changes nothing visually. */
   .phone .panel,.phone .order,.phone .payscrim{position:fixed}
   /* 16 under the buttons on phones; the 40 in Figma was home-indicator clearance */
-  html .phone.is-open .panel{height:calc(var(--u)*248.76 + var(--sab))}
-  html .phone.is-open.is-sizing .panel{height:calc(var(--u)*611.16 + var(--sab))}
+  html .phone.is-open .panel{height:calc(var(--u)*253.44 + var(--sab))}
+  html .phone.is-open.is-sizing .panel{height:calc(var(--u)*619.52 + var(--sab))}
   html .bag{padding-bottom:calc(var(--u)*16)}
   html .okeep{bottom:calc(var(--u)*16 + var(--sab))}
   /* Apple Pay on phones: the sheet starts just under the browser top, the cue sits by the side button */
@@ -77,7 +81,7 @@ body{display:flex;align-items:center;justify-content:center}
 .cart .shell{position:absolute;left:0;top:0;width:calc(var(--u)*18);height:calc(var(--u)*15)}
 .cart .shell .g,.heart .g{width:100%;height:100%}
 .cart .count{position:absolute;left:0;top:0;translate:0 calc(var(--u)*1.65);width:100%;height:calc(var(--u)*9.7);display:grid;place-items:center;transform-origin:50% 60%}
-.cart .count .g{width:calc(var(--u)*6.84);height:calc(var(--u)*9.7);position:absolute;left:50%;top:0;transform:translateX(-50%);transition:opacity .22s var(--ease-out), transform .36s var(--ease-out)}
+.cart .count .g{width:calc(6.84 * var(--kC));height:calc(9.7 * var(--kC));position:absolute;left:50%;top:0;transform:translateX(-50%);transition:opacity .22s var(--ease-out), transform .36s var(--ease-out)}
 .cart .count .n1{opacity:0;transform:translate(-50%,40%)}
 .cart.one .count .n0{opacity:0;transform:translate(-50%,-40%)}
 .cart.one .count .n1{opacity:1;transform:translateX(-50%)}
@@ -85,9 +89,9 @@ body{display:flex;align-items:center;justify-content:center}
 @keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.35)}100%{transform:scale(1)}}
 
 /* product */
-.title{left:calc(var(--u)*16);top:calc(var(--u)*109 + var(--hdr));width:calc(var(--u)*153.5);height:calc(var(--u)*23.4)}
+.title{left:calc(var(--u)*16);top:calc(var(--u)*109 + var(--hdr));width:calc(153.5 * var(--kA));height:calc(23.4 * var(--kA))}
 .title .g,.price .g{width:100%;height:100%}
-.price{left:calc(var(--u)*16);top:calc(var(--u)*150 + var(--hdr));width:calc(var(--u)*31.7);height:calc(var(--u)*13.2);opacity:.5}
+.price{left:calc(var(--u)*16);top:calc(var(--u)*150 + var(--hdr));width:calc(31.7 * var(--kA));height:calc(13.2 * var(--kA));opacity:.5}
 .stage{left:-1px;top:var(--stop);width:calc(100% + 2px);height:calc(100% - var(--stop) - var(--barh) + 4px);overflow:hidden;background:#fff;touch-action:none;cursor:grab}
 .stage:active{cursor:grabbing}
 .slide{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;will-change:transform;backface-visibility:hidden}
@@ -139,20 +143,20 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-open .bag > #addsize{opacity:.5}
 .phone.is-open .bag > #addsize.on{opacity:1}
 .bag .g{color:#fff;display:block}
-.lbl{box-sizing:border-box;height:calc(var(--u)*25.2);padding-top:calc(var(--u)*.8);display:flex;align-items:flex-start;flex:none}
+.lbl{box-sizing:border-box;height:calc(var(--u)*27.04);padding-top:calc(var(--u)*.96);display:flex;align-items:flex-start;flex:none}
 .lbl .g{color:rgba(255,255,255,.5)}
-.lbl.note{height:calc(var(--u)*12.88);padding-top:calc(var(--u)*1.24);margin-top:calc(var(--u)*8);margin-bottom:calc(var(--u)*24)}
-.bag-title{margin-top:calc(var(--u)*1.18);margin-bottom:calc(var(--u)*20.68)}
-.bag-title .g{width:calc(var(--u)*153.5);height:calc(var(--u)*23.4)}
+.lbl.note{height:calc(var(--u)*14.72);padding-top:calc(var(--u)*1.417);margin-top:calc(var(--u)*8);margin-bottom:calc(var(--u)*24)}
+.bag-title{margin-top:calc(var(--u)*1.349);margin-bottom:calc(var(--u)*21.348)}
+.bag-title .g{width:calc(153.5 * var(--kA));height:calc(23.4 * var(--kA))}
 .line{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*40);margin-bottom:calc(var(--u)*8)}
-.szchip{height:calc(var(--u)*31);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
+.szchip{height:calc(var(--u)*32);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
 .szchip.editing{background:#fff}.szchip.editing .g{color:#000}
 .step{display:flex;align-items:center;gap:calc(var(--u)*6)}
 .step i{width:calc(var(--u)*40);height:calc(var(--u)*40);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;transition:transform .2s var(--ease-out),background .2s}
 .step i:active{transform:scale(.92);background:rgba(255,255,255,.12)}
 .step i svg{width:calc(var(--u)*12);height:calc(var(--u)*12);color:#fff;overflow:visible}
 .step .n{min-width:calc(var(--u)*26);display:grid;place-items:center}
-.addsize{height:calc(var(--u)*31);display:flex;align-items:center;align-self:flex-start;cursor:pointer;opacity:.5;margin-top:calc(var(--u)*.6);margin-bottom:calc(var(--u)*13.1)}
+.addsize{height:calc(var(--u)*31);display:flex;align-items:center;align-self:flex-start;cursor:pointer;opacity:.5;margin-top:calc(var(--u)*2.02);margin-bottom:calc(var(--u)*14.02)}
 .addsize.on{opacity:1}
 .drawer{overflow:hidden;max-height:0;transition:max-height var(--dur-sheet) var(--ease-sheet)}
 .picker .pk-in{padding-top:calc(var(--u)*12)}   /* 16 under Add another size + 20 = 36 above Gender, same as toggle to Add a size */
@@ -162,13 +166,13 @@ body{display:flex;align-items:center;justify-content:center}
 .gopt{position:relative;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gopt .g{color:#fff;transition:color .35s var(--ease-fade)}
 .gtog:not(.w) .gopt[data-g=M] .g,.gtog.w .gopt[data-g=W] .g{color:#0e0e0e}
-.picker .head{box-sizing:border-box;height:calc(var(--u)*25.2);padding-top:calc(var(--u)*.8);display:flex;align-items:flex-start;opacity:.5}
+.picker .head{box-sizing:border-box;height:calc(var(--u)*27.04);padding-top:calc(var(--u)*.96);display:flex;align-items:flex-start;opacity:.5}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*8);padding-bottom:calc(var(--u)*24)}
 .cell{height:calc(var(--u)*43);border-radius:calc(var(--u)*8);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
 .cell:active{background:rgba(255,255,255,.12)}
 .cell.sel{background:#fff}.cell.sel .g{color:#000}
 .rule{height:1px;background:rgba(255,255,255,.1);margin-bottom:calc(var(--u)*24)}
-.total{display:flex;justify-content:space-between;align-items:center;height:calc(var(--u)*12.88);margin-bottom:0}   /* hugs the text box (14 × 92%) */
+.total{display:flex;justify-content:space-between;align-items:center;height:calc(var(--u)*14.72);margin-bottom:0}   /* hugs the text box (16 × 92%) */
 .total .l .g{color:rgba(255,255,255,.5)}
 .methods .m,.m.ghost{height:calc(var(--u)*52);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:flex;align-items:center;padding:0 calc(var(--u)*18);margin-bottom:calc(var(--u)*8);cursor:pointer}
 .methods .m:active{background:rgba(255,255,255,.12)}
@@ -230,20 +234,20 @@ body{display:flex;align-items:center;justify-content:center}
 .panel{left:-1px;bottom:0;width:calc(100% + 2px);height:var(--barh);background:#000;border-radius:0;overflow:hidden;transition:height var(--dur-sheet) var(--ease-sheet),background-color .5s var(--ease-fade),border-radius .5s var(--ease-fade),transform .5s var(--ease-out),filter .5s var(--ease-out),opacity .5s var(--ease-out);will-change:height,transform;cursor:pointer}
 /* the label is pinned to the bottom of the bar, where it rests, so the collapsing sheet never carries it: it only fades */
 .panel .lab-get{position:absolute;left:0;right:0;bottom:calc(var(--u)*45.6 + var(--sab));display:flex;justify-content:center;transition:opacity .3s var(--ease-out) .24s}
-.panel .lab-get .g{color:#fff;width:calc(var(--u)*80.4);height:calc(var(--u)*10.4)}
+.panel .lab-get .g{color:#fff;width:calc(80.4 * var(--kA));height:calc(10.4 * var(--kA))}
 .panel .inner{position:absolute;inset:0;pointer-events:none}
 .panel .inner > *{opacity:0;transform:translateY(calc(var(--u)*10));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
-.panel .title{top:calc(var(--u)*25.18);left:calc(var(--u)*16 + 1px)}
+.panel .title{top:calc(var(--u)*25.349);left:calc(var(--u)*16 + 1px)}
 .panel .title .g,.panel .price .g{color:#fff}
-.panel .price{top:calc(var(--u)*82.66);left:auto;right:calc(var(--u)*16 + 1px)}
-.chip{left:calc(var(--u)*16 + 1px);right:auto;top:calc(var(--u)*73.76);height:calc(var(--u)*31);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.panel .price{top:calc(var(--u)*77.44 + (var(--u)*32 - 13.2 * var(--kA)) / 2);left:auto;right:calc(var(--u)*16 + 1px)}
+.chip{left:calc(var(--u)*16 + 1px);right:auto;top:calc(var(--u)*77.44);height:calc(var(--u)*32);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .chip .g{color:#fff;transition:color .2s var(--ease-out)}
 .chip{transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move),background-color .2s var(--ease-out)!important}
 .phone.is-sizing .panel .chip{background:#fff}
 .phone.is-sizing .panel .chip .g{color:#0e0e0e}
 /* size picker inside the Get it now sheet */
-.sizer{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*140.76);width:calc(var(--u)*370)}
-.sizer .head{box-sizing:border-box;height:calc(var(--u)*25.2);padding-top:calc(var(--u)*.8);display:flex;align-items:flex-start}
+.sizer{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*145.44);width:calc(var(--u)*370)}
+.sizer .head{box-sizing:border-box;height:calc(var(--u)*27.04);padding-top:calc(var(--u)*.96);display:flex;align-items:flex-start}
 .sizer .head .g{color:#fff}
 .sizer > *{opacity:0}
 .phone.sz-show .sizer > .head{opacity:.5}
@@ -255,9 +259,9 @@ body{display:flex;align-items:center;justify-content:center}
 .sizer .cell{transition:background-color .2s var(--ease-out)}
 .phone.sz-show .sizer{pointer-events:auto!important}
 .btns{transition:top var(--dur-sheet) var(--ease-sheet)!important}
-.phone.is-sizing .btns{top:calc(var(--u)*491.16)}
-.phone.is-open.is-sizing .panel{height:calc(var(--u)*635.16 + var(--sab))}
-.btns{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*128.76);width:calc(var(--u)*370);height:calc(var(--u)*104);display:flex;flex-direction:column;gap:calc(var(--u)*8);opacity:1!important;transform:none!important}
+.phone.is-sizing .btns{top:calc(var(--u)*499.52)}
+.phone.is-open.is-sizing .panel{height:calc(var(--u)*643.52 + var(--sab))}
+.btns{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*133.44);width:calc(var(--u)*370);height:calc(var(--u)*104);display:flex;flex-direction:column;gap:calc(var(--u)*8);opacity:1!important;transform:none!important}
 .btn{flex:0 0 calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;opacity:0;transform:translateY(calc(var(--u)*12));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .btn:active{transform:scale(.97)!important}
 .btn.sec{background:rgba(255,255,255,.05)}
@@ -266,8 +270,8 @@ body{display:flex;align-items:center;justify-content:center}
 .btn.pri .g{color:#0e0e0e;width:calc(var(--u)*72);height:calc(var(--u)*10)}
 .btn .lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*10);transition:opacity .3s var(--ease-fade),transform .45s var(--ease-move)}
 .btn .lab.hide{opacity:0;transform:translateY(calc(var(--u)*5));pointer-events:none}
-.lab-add .g{width:calc(var(--u)*80.4);height:calc(var(--u)*10.4)}
-.lab-added .g.t{width:calc(var(--u)*96.6);height:calc(var(--u)*10.4)}
+.lab-add .g{width:calc(80.4 * var(--kA));height:calc(10.4 * var(--kA))}
+.lab-added .g.t{width:calc(96.6 * var(--kA));height:calc(10.4 * var(--kA))}
 .lab-keep .g{color:#fff}
 /* switching the open sheet into the checkout view */
 .phone.bag-swap .panel .inner > *:not(.title):not(.chip){opacity:0!important;transform:translateY(calc(var(--u)*-6))!important;transition:opacity .28s var(--ease-fade),transform .4s var(--ease-move)!important}
@@ -282,10 +286,10 @@ body{display:flex;align-items:center;justify-content:center}
 
 /* states */
 .phone.is-open .scrim{opacity:1;pointer-events:auto;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity var(--dur-scrim) var(--ease-fade),-webkit-backdrop-filter 1.1s var(--ease-fade),backdrop-filter 1.1s var(--ease-fade)}
-.phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*272.76 + var(--sab));border-radius:calc(var(--u)*24) calc(var(--u)*24) 0 0;cursor:default}
+.phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*277.44 + var(--sab));border-radius:calc(var(--u)*24) calc(var(--u)*24) 0 0;cursor:default}
 .phone.is-open .panel .lab-get{opacity:0;transition:opacity .14s var(--ease-out)}
 .panel .lab-co{opacity:0}
-.panel .lab-co .g{width:calc(var(--u)*64);height:calc(var(--u)*10)}
+.panel .lab-co .g{width:calc(64 * var(--kA));height:calc(10 * var(--kA))}
 .phone.has-bag .panel .lab-gin{opacity:0}
 .phone.has-bag:not(.is-open) .panel .lab-co{opacity:1}
 .phone.is-open .panel .inner{pointer-events:auto}
@@ -341,8 +345,9 @@ body{display:flex;align-items:center;justify-content:center}
 .othumb{width:calc(var(--u)*68);height:calc(var(--u)*68);border-radius:calc(var(--u)*6);background:#fff;overflow:hidden;flex:none}
 .othumb img{width:100%;height:100%;display:block}
 .otext{display:flex;flex-direction:column;gap:calc(var(--u)*8)}
-.oname{height:calc(var(--u)*26)}
-.oname .g{width:calc(var(--u)*153.5);height:calc(var(--u)*23.4);display:block;color:#fff;position:relative;top:calc(var(--u)*2.25)}
+.olines{display:flex;flex-direction:column;gap:calc(2.48 * var(--kA))}   /* 92% leading at 16 */
+.oname{height:calc(26 * var(--kA))}
+.oname .g{width:calc(153.5 * var(--kA));height:calc(23.4 * var(--kA));display:block;color:#fff;position:relative;top:calc(2.25 * var(--kA))}
 .osum{padding:calc(var(--u)*16);display:flex;flex-direction:column;gap:calc(var(--u)*12)}
 .okeep{position:absolute;left:calc(var(--u)*16);bottom:calc(var(--u)*40 + var(--sab));width:calc(var(--u)*370);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);background:#fcfcfc;color:#000;display:grid;place-items:center;cursor:pointer}
 .okeep:active{transform:scale(.98)!important}
@@ -640,7 +645,7 @@ body{display:flex;align-items:center;justify-content:center}
     const f = NB[st], s = String(str).toUpperCase(), w = +(s.length * f.adv).toFixed(2);
     let p = '';
     for (let i = 0; i < s.length; i++) { const d = f.g[s[i]]; if (d) p += '<path transform="translate(' + (i * f.adv).toFixed(3) + ' 0)" d="' + d + '"/>'; }
-    return '<svg class="g ' + (cls || '') + '" data-fs="' + ({ A: 14, B: 10, C: 13 }[st] || '') + '" viewBox="0 ' + f.top + ' ' + w + ' ' + f.capH + '" style="width:calc(var(--u)*' + w + ');height:calc(var(--u)*' + f.capH + ')" fill="currentColor" aria-label="' + s + '">' + p + '</svg>';
+    return '<svg class="g ' + (cls || '') + '" data-fs="' + ({ A: 16, B: 12, C: 12 }[st] || '') + '" viewBox="0 ' + f.top + ' ' + w + ' ' + f.capH + '" style="width:calc(' + w + ' * var(--k' + st + '));height:calc(' + f.capH + ' * var(--k' + st + '))" fill="currentColor" aria-label="' + s + '">' + p + '</svg>';
   }
   const ICON = {
     minus: '<svg viewBox="0 0 12 12"><path d="M1.5 6h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
@@ -1154,7 +1159,7 @@ body{display:flex;align-items:center;justify-content:center}
     let h = '<div class="ocard ohead ' + rise() + '">' +
         '<div class="oring"><svg viewBox="0 0 14 14"><path d="M2.5 7.5 L5.5 10.5 L11.5 4" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" pathLength="14"/></svg></div>' +
         '<div class="oblock"><div class="orow">' + L('Order placed') + L('Order# ' + num + '.', true) + '</div><div class="orule"></div>' +
-        '<div>' + L('Confirmation and tracking', true) + L('are on their way to', true) + L((o.email || 'hello@aaronjackson.studio') + '.', true) + '</div></div></div>';
+        '<div class="olines">' + L('Confirmation and tracking', true) + L('are on their way to', true) + L((o.email || 'hello@aaronjackson.studio') + '.', true) + '</div></div></div>';
     ls.forEach(l => {
       h += '<div class="ocard oitem ' + rise() + '"><div class="othumb"><img src="order-thumb.webp" alt=""></div>' +
            '<div class="otext"><div class="oname">' + TITLE + '</div>' +
@@ -1505,7 +1510,7 @@ rep = {
   '__CART__': '<svg class="g" viewBox="0 0 18 15" fill="none" overflow="visible"><path d="M0 3 L2.5714 15 L15.4286 15 L18 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   '__BAG0__N': glyph('bag-0', cls='n0'),
   '__BAG1__N': glyph('bag-1', cls='n1'),
-  '__TITLE__': glyph('title', extra='data-fs="14" data-lines="2"'),
+  '__TITLE__': glyph('title', extra='data-fs="16" data-lines="2"'),
   '__PRICE__': glyph('price'),
   '__GET__': glyph('btn-get-it-now'),
   '__CHECKOUT__': glyph('btn-checkout-bar'),
