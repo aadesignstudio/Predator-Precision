@@ -356,7 +356,9 @@ html.boot-placed .order{opacity:1!important;visibility:visible!important;transit
 .phone.is-placed .oring2 path{stroke-dashoffset:0;transition:stroke-dashoffset .42s cubic-bezier(.65,0,.35,1) .42s}
 .otxt{margin-top:calc(var(--u)*16);display:flex;flex-direction:column;align-items:center;flex:none}
 .otxt .ln{display:flex;justify-content:center;align-items:center;height:calc(9.2 * var(--kA))}
-.ohero{margin-top:calc(var(--u)*48);width:100%;flex:1 1 auto;min-height:0;border-radius:calc(var(--u)*12);overflow:hidden;background:#ececec;transform-origin:0% 100%;will-change:transform,opacity}
+/* the check, the four lines and the photo are one plane: they tilt, swing and land together */
+.oplane{width:100%;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;transform-origin:0% 100%;will-change:transform,opacity}
+.ohero{margin-top:calc(var(--u)*48);width:100%;flex:1 1 auto;min-height:0;border-radius:calc(var(--u)*12);overflow:hidden;background:#ececec}
 .ohero-in{width:100%;height:100%;will-change:transform}
 .ohero img{width:100%;height:100%;object-fit:cover;display:block}
 .obtns{margin-top:calc(var(--u)*8);width:100%;display:flex;flex-direction:column;gap:calc(var(--u)*8);flex:none}
@@ -578,9 +580,11 @@ html.boot-placed .order{opacity:1!important;visibility:visible!important;transit
   <!-- order placed -->
   <div class="u order" id="order">
     <div class="ostack" id="ostack">
+      <div class="oplane" id="oplane">
       <div class="oring2" id="oring"><svg viewBox="0 0 14 14"><path d="M2.5 7.4 L5.6 10.2 L11.5 4.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" pathLength="14"/></svg></div>
       <div class="otxt" id="otxt"></div>
       <div class="ohero" id="ohero"><div class="ohero-in" id="oheroIn"><img src="order-hero.webp" alt="Predator Precision David Beckham on its silver box" decoding="async" draggable="false"></div></div>
+      </div>
       <div class="obtns"><div class="okeep" id="keep2"></div><div class="odetb" id="odetb"></div></div>
     </div>
     <div class="odscrim" id="odscrim"></div>
@@ -660,10 +664,10 @@ html.boot-placed .order{opacity:1!important;visibility:visible!important;transit
     const u = phone.getBoundingClientRect().width / 402;
     $('order').classList.remove('det');
     // the entrance backwards: buttons first, then the boot tilts away and recedes, then the lines and the check
-    const items = [$('oring'), ...$('otxt').children, $('ohero'), $('keep2'), $('odetb')].reverse();
+    const items = [$('oplane'), $('keep2'), $('odetb')].reverse();
     const anims = [];
     items.forEach((el, i) => {
-      const hero = el === $('ohero');
+      const hero = el === $('oplane');
       anims.push(el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: hero ? 420 : 300, delay: i * 45, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' }));
       anims.push(el.animate([{ transform: 'none' }, { transform: hero ? HERO_FROM : 'translateY(' + (10 * u) + 'px)' }], { duration: hero ? 520 : 380, delay: i * 45, easing: 'cubic-bezier(0.55, 0, 0.75, 0.2)', fill: 'forwards' }));
     });
@@ -876,18 +880,21 @@ html.boot-placed .order{opacity:1!important;visibility:visible!important;transit
       clearTimeout(morphBag.t); morphBag.t = setTimeout(() => { panel.style.transitionDelay = ''; }, hold + 700);
     }
     const tot = bag.querySelector('.total'), travel = tot.getBoundingClientRect().top - before.get('total');   // + when the total moves down
+    // measure every part's new place BEFORE animating any of them: a part already moving reads as its old place
+    const now = new Map(); parts.forEach((el, k) => now.set(k, el.getBoundingClientRect().top));
     parts.forEach((el, k) => {
-      const nowTop = el.getBoundingClientRect().top;
+      const nowTop = now.get(k);
       if (before.has(k)) {
         const dy = before.get(k) - nowTop;
         if (Math.abs(dy) > 0.5) el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 620, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
       } else if (el.classList.contains('line')) {   // a new line opens out from between its neighbours, riding with the row below it
         let below = el.nextElementSibling;
         while (below && !before.has('line|' + below.dataset.key)) below = below.nextElementSibling;
-        const ref = below ? 'line|' + below.dataset.key : 'addsize', refEl = below || $('addsize');
-        const dyBelow = before.get(ref) - refEl.getBoundingClientRect().top;
+        const ref = below ? 'line|' + below.dataset.key : 'addsize';
+        const dyBelow = before.get(ref) - now.get(ref);
+        // it rides down with the same momentum as everything above it, fading in as it travels
         el.animate([{ transform: 'translateY(' + dyBelow + 'px)' }, { transform: 'none' }], { duration: 620, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
-        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: hold + 200, easing: EASE_FADE, fill: 'backwards' });
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: hold + 60, easing: EASE_FADE, fill: 'backwards' });
       }
     });
     // a removed line fades where it was while the rest close over it
@@ -1268,13 +1275,14 @@ html.boot-placed .order{opacity:1!important;visibility:visible!important;transit
     $('order').classList.remove('det');
     phone.classList.add('is-placed');
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const lines = [...$('otxt').children];
-    placedAnims.push(...reveal([[$('oring'), 1, 160], ...lines.map((el, i) => [el, 1, 240 + i * RV.step])]));
-    const hero = $('ohero'), inner = $('oheroIn');
-    placedAnims.push(hero.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 420, easing: EASE_FADE, fill: 'backwards' }));
-    placedAnims.push(hero.animate([{ transform: HERO_FROM }, { transform: 'none' }], { duration: 1500, delay: 420, easing: EASE_HERO, fill: 'backwards' }));
-    placedAnims.push(inner.animate([{ transform: 'scale(1.16)' }, { transform: 'none' }], { duration: 2000, delay: 420, easing: EASE_HERO, fill: 'backwards' }));
-    placedAnims.push(...reveal([[$('keep2'), 1, 760], [$('odetb'), 1, 800]]));
+    // one plane: the check, the lines and the photo fold up and in together, read top to bottom as they land
+    const plane = $('oplane'), inner = $('oheroIn'), D = 160;
+    placedAnims.push(plane.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: D, easing: EASE_FADE, fill: 'backwards' }));
+    placedAnims.push(plane.animate([{ transform: HERO_FROM }, { transform: 'none' }], { duration: 1500, delay: D, easing: EASE_HERO, fill: 'backwards' }));
+    placedAnims.push(inner.animate([{ transform: 'scale(1.16)' }, { transform: 'none' }], { duration: 2000, delay: D, easing: EASE_HERO, fill: 'backwards' }));
+    // inside the plane the content still arrives in reading order, so the eye lands on the words first
+    placedAnims.push(...[$('oring'), ...$('otxt').children, $('ohero')].map((el, i) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: D + i * RV.step, easing: EASE_FADE, fill: 'backwards' })));
+    placedAnims.push(...reveal([[$('keep2'), 1, 600], [$('odetb'), 1, 640]]));
   }
   // order details: a dark sheet over the white page
   $('odetb').addEventListener('click', () => {
