@@ -116,7 +116,10 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-bagview .panel .inner{visibility:hidden}
 /* carrying the title and chip into the bag: the sheet's copies ride the growing top edge, the bag's wait unseen in the same spot */
 .phone.bag-carry.is-bagview .panel .inner{visibility:visible}
-.phone.bag-carry.is-bagview .panel .inner > *:not(.title):not(.chip){visibility:hidden}
+.phone.bag-carry.is-bagview .panel .inner > .sizer{visibility:hidden}
+.phone.bag-carry .panel .inner > .price{opacity:0!important;transition:opacity .22s var(--ease-fade)!important}
+.phone.bag-carry .panel .inner .btn.pri{visibility:hidden}
+.phone.bag-carry .bbtns #bagpay,.phone.bag-carry .bbtns #more{transition:none!important}
 .phone.bag-carry .bag > .bag-title{opacity:0!important;transform:none!important;transition:none!important}
 .phone.bag-carry .bag > #lines{transform:none!important}
 .phone.bag-carry .bag #lines .line:first-child .szchip{opacity:0!important}
@@ -575,7 +578,7 @@ body{display:flex;align-items:center;justify-content:center}
       haptic([10]);
       setTimeout(() => cart.classList.remove('bump'), 520);
       // the check draws (0.48s), Added to bag holds a beat, then the sheet becomes the bag on its own
-      addedTimer = setTimeout(() => { if (state === 'sheet' && phone.classList.contains('is-open')) switchToBag(true, true); }, 1050);
+      addedTimer = setTimeout(() => { if (state === 'sheet' && phone.classList.contains('is-open')) carryToBag(); }, 350);
     }
   });
   function resetAdd(){ clearTimeout(addedTimer); setTimeout(() => { labKeep.classList.add('hide'); labAdded.classList.add('hide'); labAdd.classList.remove('hide'); }, 500); }
@@ -947,12 +950,48 @@ body{display:flex;align-items:center;justify-content:center}
   labKeep.innerHTML = T('View bag', 'A');
 
   // turn the open Get it now sheet into the checkout view, payment options showing
+
+  // Add to bag: one continuous move. The sheet grows into the bag while its title and chip ride the top edge
+  // (the chip tightening to Men's 9), Buy with Apple Pay slides down into the place Add to bag held, Added to bag
+  // fades, and the bag's contents cascade in top first, the same way the size cells do.
+  function carryToBag(){
+    if (state !== 'sheet' || phone.classList.contains('is-bagview')) return;
+    const u = phone.getBoundingClientRect().width / 402;
+    const EASE_S = 'cubic-bezier(0.32, 0.72, 0, 1)', EASE_F = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_M = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
+    const top0 = panel.getBoundingClientRect().top;
+    const priTop0 = document.querySelector('.panel .btn.pri').getBoundingClientRect().top;
+    haptic([6]);
+    condenseChip();
+    picking = null; methodsOpen = true;
+    phone.classList.add('bag-carry', 'is-bagview');
+    renderBag();
+    sizeDrawers();                                          // the sheet starts growing now, on the sheet curve
+    const dTop = bag.getBoundingClientRect().top - top0;    // how far the top edge will travel (negative: up)
+    // the sheet's button row holds its place on screen while the top edge moves; Added to bag fades out of it
+    document.querySelector('.panel .btns').animate([{ translate: '0 0' }, { translate: '0 ' + (-dTop) + 'px' }], { duration: 620, easing: EASE_S, fill: 'forwards' });
+    document.querySelector('.panel .btn.sec').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 120, easing: EASE_F, fill: 'forwards' });
+    // the bag's Apple Pay starts exactly where the sheet's was, and settles 56 lower
+    const pay = $('bagpay'); const dy = priTop0 - pay.getBoundingClientRect().top;
+    pay.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 620, easing: EASE_S });
+    // everything new cascades in, top first
+    const parts = [...bag.querySelectorAll('.line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #methods .m')];
+    parts.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(' + (10 * u) + 'px)' }, { opacity: getComputedStyle(el).opacity, transform: 'none' }],
+      { duration: 480, delay: 180 + i * 60, easing: EASE_M, fill: 'backwards' }));
+    // the top edge has landed: the bag's own title and chip take over in exactly the same place
+    setTimeout(() => {
+      if (!phone.classList.contains('is-bagview')) return;
+      phone.classList.add('carry-swap'); phone.classList.remove('bag-carry'); void panel.offsetHeight;
+      document.querySelector('.panel .btns').getAnimations().forEach(a => a.cancel());
+      document.querySelector('.panel .btn.sec').getAnimations().forEach(a => a.cancel());
+      requestAnimationFrame(() => { phone.classList.remove('carry-swap'); resetChip(); });
+    }, 640);
+  }
+
   function switchToBag(withMethods, justAdded){
     if (state !== 'sheet' || phone.classList.contains('is-bagview')) return;
     haptic([6]);
-    const carry = !!justAdded;
-    if (carry) { condenseChip(); phone.classList.add('bag-carry'); }
-    phone.classList.add('bag-swap');                      // current contents lift and fade; the title and chip stay
+    const carry = false;
+    phone.classList.add('bag-swap');                      // current contents lift and fade
     setTimeout(() => {
       if (!phone.classList.contains('is-open')) return;   // sheet was closed mid-swap
       picking = null; methodsOpen = true;
