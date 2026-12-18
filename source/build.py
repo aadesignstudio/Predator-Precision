@@ -63,7 +63,7 @@ body{display:flex;align-items:center;justify-content:center}
   html .phone.is-open .panel{height:calc(var(--u)*258.6 + var(--sab))}
   html .phone.is-open.is-sizing .panel{height:calc(var(--u)*613.68 + var(--sab))}
   html .bag{padding-bottom:calc(var(--u)*16)}
-  html .okeep{bottom:calc(var(--u)*16 + var(--sab))}
+  html .ostack{padding-bottom:calc(var(--u)*16 + var(--sab))}
   /* Apple Pay on phones: the sheet starts just under the browser top, the cue sits by the side button */
   html .phone{--apTop:calc(var(--u)*64)}
   html .cue{top:calc(var(--u)*209)}
@@ -318,6 +318,8 @@ body{display:flex;align-items:center;justify-content:center}
 .pay .ring .check path{stroke-dashoffset:14;transition:stroke-dashoffset .4s var(--ease-out) .2s}
 .pay .done em{font:600 calc(var(--u)*17)/1 -apple-system, system-ui, sans-serif;font-style:normal;color:#000;letter-spacing:-.01em}
 .phone.is-pay .pay{transform:translateY(0)}
+.pay{visibility:hidden;transition:transform .56s var(--ease-sheet),visibility 0s linear .6s}
+.phone.is-pay .pay,.phone.is-paid .pay{visibility:visible;transition:transform .56s var(--ease-sheet),visibility 0s}   /* never seen below checkout, even when iOS scrolls the page for the keyboard */
 .phone.is-paid .pay .done{opacity:1}
 .phone.is-paid .pay .ring{transform:scale(1)}
 .phone.is-paid .pay .ring .check path{stroke-dashoffset:0}
@@ -329,36 +331,46 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-paid .cue{opacity:0;transition-delay:0s}
 
 /* order placed */
-.order{inset:0;background:#0e0e0e;color:#fff;opacity:0;visibility:hidden;transition:opacity .6s var(--ease-fade),visibility 0s linear .6s}
+/* ---------- order placed (Figma H05): white page, check, four lines, the boot coming toward you ---------- */
+.order{inset:0;background:#fff;color:#000;opacity:0;visibility:hidden;transition:opacity .6s var(--ease-fade),visibility 0s linear .6s;overflow:hidden}
 .phone.is-placed .order{opacity:1;visibility:visible;transition:opacity .6s var(--ease-fade),visibility 0s}
-.order .g{color:#fff}
-.order .okeep .g{color:#000}
-.ocontent{position:absolute;left:calc(var(--u)*16);top:calc(var(--u)*97 + var(--hdr));width:calc(var(--u)*370);display:flex;flex-direction:column;gap:calc(var(--u)*4)}
+.order .g{color:#000}
+.ostack{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*54 + var(--hdr)) calc(var(--u)*16) calc(var(--u)*40 + var(--sab));box-sizing:border-box}
+.oring2{width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:50%;box-shadow:inset 0 0 0 1.5px #000;display:grid;place-items:center;flex:none;color:#000}
+.oring2 svg{width:calc(var(--u)*14);height:calc(var(--u)*14);overflow:visible}
+.oring2 path{stroke-dasharray:14;stroke-dashoffset:14}
+.phone.is-placed .oring2 path{stroke-dashoffset:0;transition:stroke-dashoffset .42s cubic-bezier(.65,0,.35,1) .42s}
+.otxt{margin-top:calc(var(--u)*16);display:flex;flex-direction:column;align-items:center;flex:none}
+.otxt .ln{display:flex;justify-content:center;align-items:center;height:calc(9.2 * var(--kA))}
+.ohero{margin-top:calc(var(--u)*48);width:100%;flex:1 1 auto;min-height:0;border-radius:calc(var(--u)*12);overflow:hidden;background:#ececec;transform-origin:0% 100%;will-change:transform,opacity}
+.ohero-in{width:100%;height:100%;will-change:transform}
+.ohero img{width:100%;height:100%;object-fit:cover;display:block}
+.obtns{margin-top:calc(var(--u)*8);width:100%;display:flex;flex-direction:column;gap:calc(var(--u)*8);flex:none}
+.okeep,.odetb{height:calc(var(--u)*48);border-radius:calc(var(--u)*12);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s var(--ease-out)}
+.okeep{background:#0f0f0f}.okeep .g{color:#fff}
+.odetb{background:rgba(15,15,15,.1)}.odetb .g{color:#000}
+.okeep:active,.odetb:active{transform:scale(.97)}
+/* order details: the summary as a dark sheet over the white page */
+.odscrim{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .6s var(--ease-fade)}
+.order.det .odscrim{opacity:1;pointer-events:auto}
+.odsheet{position:absolute;left:0;right:0;bottom:0;background:#0f0f0f;color:#fff;border-radius:calc(var(--u)*24) calc(var(--u)*24) 0 0;padding:calc(var(--u)*32) calc(var(--u)*16) calc(var(--u)*40 + var(--sab));transform:translateY(100%);transition:transform var(--dur-sheet) var(--ease-sheet);display:flex;flex-direction:column;gap:calc(var(--u)*32)}
+.order.det .odsheet{transform:none}
+.odsheet .g{color:#fff}
+.ocontent{display:flex;flex-direction:column;gap:calc(var(--u)*8)}
 .ocard{background:rgba(255,255,255,.05);border-radius:calc(var(--u)*12)}
-.ohead{padding:calc(var(--u)*16);display:flex;flex-direction:column;gap:calc(var(--u)*16)}
-.oring{width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:50%;background:#fff;display:grid;place-items:center;transform:scale(.5);opacity:0;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .2s var(--ease-out)}
-.phone.is-placed .oring{transform:none;opacity:1;transition-delay:.14s}
-.oring svg{width:calc(var(--u)*14);height:calc(var(--u)*14);overflow:visible}
-.oring path{stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .38s cubic-bezier(.65,0,.35,1)}
-.phone.is-placed .oring path{stroke-dashoffset:0;transition-delay:.4s}
 .ln{display:block;height:calc(var(--u)*12.88)}
 .ln .g{display:block;position:relative;top:calc(var(--u)*1.9)}
+.otxt .ln .g{top:0}
 .dim{opacity:.5}
 .orow{display:flex;justify-content:space-between;align-items:flex-start}
 .orule{height:1px;background:rgba(255,255,255,.1)}
-.oblock{display:flex;flex-direction:column;gap:calc(var(--u)*12)}
 .oitem{padding:calc(var(--u)*12) calc(var(--u)*16) calc(var(--u)*12) calc(var(--u)*12);display:flex;align-items:center;gap:calc(var(--u)*16)}
 .othumb{width:calc(var(--u)*68);height:calc(var(--u)*68);border-radius:calc(var(--u)*6);background:#fff;overflow:hidden;flex:none}
 .othumb img{width:100%;height:100%;display:block}
 .otext{display:flex;flex-direction:column;gap:calc(var(--u)*8)}
-.olines{display:flex;flex-direction:column;gap:calc(2.48 * var(--kA))}   /* 92% leading at 16 */
-.oname{}
 .oname .g{display:block;color:#fff}
 .osum{padding:calc(var(--u)*16);display:flex;flex-direction:column;gap:calc(var(--u)*12)}
-.okeep{position:absolute;left:calc(var(--u)*16);bottom:calc(var(--u)*40 + var(--sab));width:calc(var(--u)*370);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);background:#fcfcfc;color:#000;display:grid;place-items:center;cursor:pointer}
-.okeep:active{transform:scale(.98)!important}
-.order .rise{opacity:0;transform:translateY(calc(var(--u)*10));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
-.phone.is-placed .order .rise{opacity:1;transform:none;transition-delay:var(--d)}
+.odclose{height:calc(var(--u)*48);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer}
 .phone.is-placed .scrim,.phone.is-placed .panel,.phone.is-placed .pay,.phone.is-placed .cue,.phone.is-placed .payscrim,.phone.is-placed .ck{pointer-events:none!important}
 /* ---------- checkout: the cart sheet grows into the page ---------- */
 .phone.is-checkout .panel{border-radius:0!important;background:#0f0f0f!important;cursor:default}
@@ -551,10 +563,14 @@ body{display:flex;align-items:center;justify-content:center}
 
   <!-- order placed -->
   <div class="u order" id="order">
-    <div class="u heart">__HEART__</div>
-    <div class="u cart"><div class="shell">__CART__</div><div class="count">__BAG0__N</div></div>
-    <div class="ocontent" id="ocontent"></div>
-    <div class="okeep rise" id="keep2" style="--d:.34s"></div>
+    <div class="ostack" id="ostack">
+      <div class="oring2" id="oring"><svg viewBox="0 0 14 14"><path d="M2.5 7.4 L5.6 10.2 L11.5 4.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" pathLength="14"/></svg></div>
+      <div class="otxt" id="otxt"></div>
+      <div class="ohero" id="ohero"><div class="ohero-in" id="oheroIn"><img src="order-hero.webp" alt="Predator Precision David Beckham on its silver box" decoding="async" draggable="false"></div></div>
+      <div class="obtns"><div class="okeep" id="keep2"></div><div class="odetb" id="odetb"></div></div>
+    </div>
+    <div class="odscrim" id="odscrim"></div>
+    <div class="odsheet" id="odsheet"><div class="ocontent" id="ocontent"></div><div class="odclose" id="odclose"></div></div>
   </div>
 </div>
 
@@ -607,7 +623,7 @@ body{display:flex;align-items:center;justify-content:center}
     if (state !== 'pay' || phone.classList.contains('is-paid')) return;
     phone.classList.add('is-paid'); haptic([10, 40, 20]);
     renderOrder('Apple Pay');
-    setTimeout(() => { phone.classList.add('is-placed'); state = 'placed'; }, 1200);
+    setTimeout(() => { enterPlaced(); state = 'placed'; }, 1200);
   }
   function cancelPay(){
     if (state !== 'pay' || phone.classList.contains('is-paid')) return;
@@ -628,9 +644,15 @@ body{display:flex;align-items:center;justify-content:center}
     if (state !== 'placed' || phone.classList.contains('is-leaving')) return;
     haptic([6]); phone.classList.add('is-leaving');
     const u = phone.getBoundingClientRect().width / 402;
-    const items = [...$('ocontent').children, $('keep2')].reverse();
-    const anims = items.map((el, i) => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(' + (12 * u) + 'px)' }],
-      { duration: 380, delay: i * 55, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' }));
+    $('order').classList.remove('det');
+    // the entrance backwards: buttons first, then the boot tilts away and recedes, then the lines and the check
+    const items = [$('oring'), ...$('otxt').children, $('ohero'), $('keep2'), $('odetb')].reverse();
+    const anims = [];
+    items.forEach((el, i) => {
+      const hero = el === $('ohero');
+      anims.push(el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: hero ? 420 : 300, delay: i * 45, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' }));
+      anims.push(el.animate([{ transform: 'none' }, { transform: hero ? HERO_FROM : 'translateY(' + (10 * u) + 'px)' }], { duration: hero ? 520 : 380, delay: i * 45, easing: 'cubic-bezier(0.55, 0, 0.75, 0.2)', fill: 'forwards' }));
+    });
     setTimeout(() => {
       // reset everything under the dark screen with no motion
       phone.classList.add('snap');
@@ -642,7 +664,7 @@ body{display:flex;align-items:center;justify-content:center}
       state = 'product';
       phone.classList.remove('is-placed');             // the dark screen fades off
       setTimeout(() => { phone.classList.remove('is-leaving'); anims.forEach(a => a.cancel()); }, 700);
-    }, 380 + (items.length - 1) * 55);
+    }, 420 + (items.length - 1) * 45);
   });
   $('back').addEventListener('click', () => { if (state === 'sheet') closeSheet(); });
 
@@ -1186,25 +1208,57 @@ body{display:flex;align-items:center;justify-content:center}
     const ls = lines.length ? lines : [{ size: size, g: sizeG, qty: 1 }];
     const sum = o.total || ls.reduce((a, l) => a + l.qty * PRICE, 0);
     const num = 'AA-' + String(10000 + Math.floor(Math.random() * 90000));
-    let d = 0.12;
-    const rise = () => { const v = d.toFixed(2); d += 0.05; return 'rise" style="--d:' + v + 's'; };
-    let h = '<div class="ocard ohead ' + rise() + '">' +
-        '<div class="oring"><svg viewBox="0 0 14 14"><path d="M2.5 7.5 L5.5 10.5 L11.5 4" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" pathLength="14"/></svg></div>' +
-        '<div class="oblock"><div class="orow">' + L('Order placed') + L('Order# ' + num + '.', true) + '</div><div class="orule"></div>' +
-        '<div class="olines">' + L('Confirmation and tracking', true) + L('are on their way to', true) + L((o.email || 'hello@aaronjackson.studio') + '.', true) + '</div></div></div>';
+    $('otxt').innerHTML = L('Order placed') + L('Predator® Precision') + L('David Beckham') + L('Order# ' + num + '.');
+    let h = '';
     ls.forEach(l => {
-      h += '<div class="ocard oitem ' + rise() + '"><div class="othumb"><img src="order-thumb.webp" alt=""></div>' +
+      h += '<div class="ocard oitem"><div class="othumb"><img src="order-thumb.webp" alt=""></div>' +
            '<div class="otext"><div class="oname">' + TITLE + '</div>' +
            L(GLABEL[l.g || 'M'] + ' US ' + l.size + ' · ' + (l.qty > 1 ? l.qty + ' × ' : '') + money(PRICE), true) + '</div></div>';
     });
     const row = (k, v) => '<div class="orow">' + L(k, true) + L(v) + '</div>';
-    h += '<div class="ocard osum ' + rise() + '">' + row('Ships to', o.shipTo || 'Middleton, ID') + '<div class="orule"></div>' +
-         row('Arrives', o.arrives || arrives()) + '<div class="orule"></div>' + row('Paid', money(sum) + ' · ' + method) + '</div>';
+    h += '<div class="ocard osum">' + row('Ships to', o.shipTo || 'Middleton, ID') + '<div class="orule"></div>' +
+         row('Arrives', o.arrives || arrives()) + '<div class="orule"></div>' + row('Paid', money(sum) + ' · ' + method) + '<div class="orule"></div>' +
+         row('Order#', num) + '</div>';
     $('ocontent').innerHTML = h;
-    $('keep2').style.setProperty('--d', Math.max(0.34, d + 0.04).toFixed(2) + 's');
   }
   const TITLE = document.querySelector('.panel .inner .title').innerHTML;
   $('keep2').innerHTML = T('Keep shopping', 'A');
+  $('odetb').innerHTML = T('Order details', 'A');
+  $('odclose').innerHTML = T('Done', 'A');
+
+  // ---------- the order placed moment ----------
+  // The page fades up white; the check, the four lines and the buttons arrive by the reveal rule. The boot is the event:
+  // its card starts small and tilted away, upper right corner pushed back in space, and swings forward and up to meet you,
+  // while the photo inside settles from a slight zoom. One long soft landing, no overshoot.
+  const HERO_FROM = 'perspective(1100px) translate3d(0, 64px, 0) rotateX(16deg) rotateY(18deg) scale(0.84)';
+  const EASE_HERO = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  let placedAnims = [];
+  function enterPlaced(){
+    placedAnims.forEach(a => a.cancel()); placedAnims = [];
+    $('order').classList.remove('det');
+    phone.classList.add('is-placed');
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lines = [...$('otxt').children];
+    placedAnims.push(...reveal([[$('oring'), 1, 160], ...lines.map((el, i) => [el, 1, 240 + i * RV.step])]));
+    const hero = $('ohero'), inner = $('oheroIn');
+    placedAnims.push(hero.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 420, easing: EASE_FADE, fill: 'backwards' }));
+    placedAnims.push(hero.animate([{ transform: HERO_FROM }, { transform: 'none' }], { duration: 1500, delay: 420, easing: EASE_HERO, fill: 'backwards' }));
+    placedAnims.push(inner.animate([{ transform: 'scale(1.16)' }, { transform: 'none' }], { duration: 2000, delay: 420, easing: EASE_HERO, fill: 'backwards' }));
+    placedAnims.push(...reveal([[$('keep2'), 1, 760], [$('odetb'), 1, 800]]));
+  }
+  // order details: a dark sheet over the white page
+  $('odetb').addEventListener('click', () => {
+    if (state !== 'placed') return;
+    $('order').classList.add('det'); haptic([6]);
+    reveal([...$('ocontent').children, $('odclose')]);
+  });
+  const closeDet = () => $('order').classList.remove('det');
+  $('odclose').addEventListener('click', closeDet);
+  $('odscrim').addEventListener('click', closeDet);
+  // iOS scrolls the whole page to show a focused field; once the keyboard is gone, put the page back
+  document.addEventListener('focusout', () => setTimeout(() => {
+    const f = document.activeElement; if ((!f || f === document.body) && (window.scrollY || document.documentElement.scrollTop)) window.scrollTo(0, 0);
+  }, 150));
 
   // ---------- boot video: Figma composition (26 above the boot, 43 below, 60 for the dots) at any stage height ----------
   function layoutBoot(){
@@ -1334,7 +1388,7 @@ body{display:flex;align-items:center;justify-content:center}
     setTimeout(() => {
       renderOrder(ckMethod === 'card' ? 'Card ' + last4 : MLABEL[ckMethod], {
         email: $('f-email').value.trim(), shipTo: city + (st ? ', ' + st.toUpperCase() : ''), arrives: arriveIn(ship === 'exp' ? 1 : 4), total: subtotal() + shipCost() });
-      state = 'placed'; haptic([10, 40, 20]); phone.classList.add('is-placed');
+      state = 'placed'; haptic([10, 40, 20]); enterPlaced();
       setTimeout(() => { $('cklab').classList.remove('hide'); $('ckwait').classList.add('hide'); }, 900);
     }, 1100);
   });
@@ -1343,7 +1397,7 @@ body{display:flex;align-items:center;justify-content:center}
   (function(){
     const RL_SEL = ['.title', '.chip', '.price', '.btn', '.lab-get', '.dots', '.heart', '.cart', '.back', '.sizer .head', '.sizer .gtog', '.sizer .grid4',
       '.bag-title', '#baghead', '#totnote', '.line .szchip', '.line .step', '#addsize', '#picker .prule', '.sizer .prule', '#genhead', '#gtog', '#pickhead', '#grid', '.bag .rule', '.bag .total', '#methods .m',
-      '.ocard', '.okeep', '.ck-title', '.ck-back', '.ck-sec', '.ck-place'].join(',');
+      '.ocard', '.oring2', '.otxt .ln', '.ohero', '.okeep', '.odetb', '.odclose', '.ck-title', '.ck-back', '.ck-sec', '.ck-place'].join(',');
     let on = false, timer = null;
     const layer = document.createElement('div');
     layer.id = 'redline';
