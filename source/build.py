@@ -89,9 +89,9 @@ body{display:flex;align-items:center;justify-content:center}
 @keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.35)}100%{transform:scale(1)}}
 
 /* product */
-.title{left:calc(var(--u)*16);top:calc(var(--u)*109 + var(--hdr))}
+.title{left:calc(var(--u)*16);top:calc(var(--u)*105 + var(--hdr))}
 .tl{display:flex;flex-direction:column;gap:calc(1.6 * var(--kA))}   /* 92% leading at 15 */
-.price{left:calc(var(--u)*16);top:calc(var(--u)*150 + var(--hdr));opacity:.5}
+.price{left:calc(var(--u)*16);top:calc(var(--u)*149 + var(--hdr));opacity:.5}
 .stage{left:-1px;top:var(--stop);width:calc(100% + 2px);height:calc(100% - var(--stop) - var(--barh) + 4px);overflow:hidden;background:#fff;touch-action:none;cursor:grab}
 .stage:active{cursor:grabbing}
 .slide{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;will-change:transform;backface-visibility:hidden}
