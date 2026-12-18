@@ -114,6 +114,15 @@ body{display:flex;align-items:center;justify-content:center}
 
 /* bag view: the sheet as checkout */
 .phone.is-bagview .panel .inner{visibility:hidden}
+/* carrying the title and chip into the bag: the sheet's copies ride the growing top edge, the bag's wait unseen in the same spot */
+.phone.bag-carry.is-bagview .panel .inner{visibility:visible}
+.phone.bag-carry.is-bagview .panel .inner > *:not(.title):not(.chip){visibility:hidden}
+.phone.bag-carry .bag > .bag-title{opacity:0!important;transform:none!important;transition:none!important}
+.phone.bag-carry .bag > #lines{transform:none!important}
+.phone.bag-carry .bag #lines .line:first-child .szchip{opacity:0!important}
+.phone.carry-swap .bag > .bag-title,.phone.carry-swap .bag > #lines{transition:none!important}
+.chip .cp-pre,.chip .cp-val{display:flex;align-items:center;flex:none}
+.chip{overflow:hidden}
 .bag{position:absolute;left:0;right:0;bottom:var(--sab);padding:calc(var(--u)*25.18) calc(var(--u)*16 + 1px) calc(var(--u)*40);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out)}
 .phone.is-bagview .bag{opacity:1;transition:none}
 .phone.is-bagview.is-open .bag{pointer-events:auto}
@@ -255,7 +264,7 @@ body{display:flex;align-items:center;justify-content:center}
 .lab-added .g.t{width:calc(var(--u)*96.6);height:calc(var(--u)*10.4)}
 .lab-keep .g{color:#fff}
 /* switching the open sheet into the checkout view */
-.phone.bag-swap .panel .inner > *{opacity:0!important;transform:translateY(calc(var(--u)*-6))!important;transition:opacity .28s var(--ease-fade),transform .4s var(--ease-move)!important}
+.phone.bag-swap .panel .inner > *:not(.title):not(.chip){opacity:0!important;transform:translateY(calc(var(--u)*-6))!important;transition:opacity .28s var(--ease-fade),transform .4s var(--ease-move)!important}
 .phone.bag-swap .panel .btns .btn{opacity:0!important;transition:opacity .28s var(--ease-fade)!important}
 .phone.bag-enter .bag > *,.phone.bag-enter .bbtns .btn{opacity:0!important;transform:translateY(calc(var(--u)*14))!important;transition:none!important}
 .phone.bag-enter .bbtns .btn{transform:translateY(calc(var(--u)*22))!important}
@@ -278,7 +287,6 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-open .panel .inner > .price{opacity:.5}
 .phone.is-open .panel .title{transition-delay:.16s}
 .phone.is-open .panel .chip{transition:opacity var(--dur-fade) var(--ease-fade) .24s,transform var(--dur-move) var(--ease-move) .24s,background-color .2s var(--ease-out)!important}
-.phone.is-open.bag-swap .panel .chip{transition:opacity .28s var(--ease-fade),transform .4s var(--ease-move),background-color .2s var(--ease-out)!important}
 .phone.is-open .panel .price{transition-delay:.26s}
 .phone.is-open .btn{opacity:1;transform:none}
 .phone.is-open .btn.sec{transition-delay:.3s}
@@ -546,7 +554,7 @@ body{display:flex;align-items:center;justify-content:center}
   let inBag = false;
   function closeSheet(){
     if (typeof szClear === 'function') szClear();
-    phone.classList.remove('is-open', 'is-sizing', 'sz-show', 'bag-swap', 'bag-enter'); state = 'product';
+    phone.classList.remove('is-open', 'is-sizing', 'sz-show', 'bag-swap', 'bag-enter', 'bag-carry', 'carry-swap'); if (typeof resetChip === 'function') resetChip(); state = 'product';
     if (phone.classList.contains('is-bagview')) { closeBagView(); }
     if (inBag) {                                   // the boot is in the bag: the bar becomes Checkout, the sheet stays in its bagged state
       phone.classList.add('has-bag');
@@ -856,7 +864,21 @@ body{display:flex;align-items:center;justify-content:center}
   });
   // ---------- size chip: change size from the Get it now sheet ----------
   let size = '9', sizeG = 'M', szViewG = 'M';
-  function renderChip(){ $('chip').innerHTML = T('Your size · ' + GLABEL[sizeG] + ' ' + size, 'B'); }
+  function renderChip(){ $('chip').innerHTML = '<span class="cp-pre">' + T('Your size · ', 'B') + '</span><span class="cp-val">' + T(GLABEL[sizeG] + ' ' + size, 'B') + '</span>'; }
+  // Your size · Men's 9 tightens to Men's 9, the bag's label for the same pair, lined up with the bag chip's 14 inset
+  let chipAnims = [];
+  function condenseChip(){
+    const u = phone.getBoundingClientRect().width / 402, chip = $('chip'), pre = chip.querySelector('.cp-pre'), val = chip.querySelector('.cp-val');
+    const c = chip.getBoundingClientRect(), v = val.getBoundingClientRect();
+    const dx = (c.left + 14 * u) - v.left, w = v.width + 28 * u;
+    const o = { duration: 460, delay: 110, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'both' };   // Your size clears before Men's 9 slides over
+    chipAnims = [
+      pre.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' }),
+      val.animate([{ transform: 'none' }, { transform: 'translateX(' + dx + 'px)' }], o),
+      chip.animate([{ width: c.width + 'px' }, { width: w + 'px' }], o)
+    ];
+  }
+  function resetChip(){ chipAnims.forEach(a => a.cancel()); chipAnims = []; }
   function renderSizer(){
     $('szgenhead').innerHTML = T('Gender', 'B');
     $('szhead').innerHTML = T('Your size', 'B');
@@ -928,7 +950,9 @@ body{display:flex;align-items:center;justify-content:center}
   function switchToBag(withMethods, justAdded){
     if (state !== 'sheet' || phone.classList.contains('is-bagview')) return;
     haptic([6]);
-    phone.classList.add('bag-swap');                      // current contents lift and fade
+    const carry = !!justAdded;
+    if (carry) { condenseChip(); phone.classList.add('bag-carry'); }
+    phone.classList.add('bag-swap');                      // current contents lift and fade; the title and chip stay
     setTimeout(() => {
       if (!phone.classList.contains('is-open')) return;   // sheet was closed mid-swap
       picking = null; methodsOpen = true;
@@ -937,12 +961,17 @@ body{display:flex;align-items:center;justify-content:center}
       void panel.offsetHeight;                            // commit the hidden starting state
       phone.classList.remove('bag-enter', 'bag-swap');    // checkout parts build in on the usual delays
       sizeDrawers();
+      if (carry) setTimeout(() => {                         // the sheet has grown into the bag: hand over in place
+        if (!phone.classList.contains('is-bagview')) return;
+        phone.classList.add('carry-swap'); phone.classList.remove('bag-carry'); void panel.offsetHeight;
+        requestAnimationFrame(() => { phone.classList.remove('carry-swap'); resetChip(); });
+      }, 660);
       if (justAdded) {                                     // once the bag settles, the new line's chip glows so the eye lands there
         const chip = bag.querySelector('.line:last-of-type .szchip') || bag.querySelector('.line .szchip');
         if (chip) chip.animate([{ backgroundColor: 'rgba(255,255,255,.05)' }, { backgroundColor: 'rgba(255,255,255,.28)', offset: .35 }, { backgroundColor: 'rgba(255,255,255,.05)' }],
           { duration: 1100, delay: 520, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' });
       }
-    }, 270);
+    }, carry ? 420 : 270);
   }
 
   // ---------- swipe down to dismiss: the sheet and the Apple Pay sheet ----------
