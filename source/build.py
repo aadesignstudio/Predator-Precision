@@ -139,9 +139,9 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-open .bag > #addsize{opacity:.5}
 .phone.is-open .bag > #addsize.on{opacity:1}
 .bag .g{color:#fff;display:block}
-.lbl{box-sizing:border-box;height:calc(var(--u)*25.2);padding-top:calc(var(--u)*.8);display:flex;align-items:flex-start;opacity:.5;flex:none}
-.lbl .g{color:#fff}
-.lbl.note{height:calc(var(--u)*9.2);margin-top:calc(var(--u)*8);margin-bottom:calc(var(--u)*24)}
+.lbl{box-sizing:border-box;height:calc(var(--u)*25.2);padding-top:calc(var(--u)*.8);display:flex;align-items:flex-start;flex:none}
+.lbl .g{color:rgba(255,255,255,.5)}
+.lbl.note{height:calc(var(--u)*12.88);padding-top:calc(var(--u)*1.24);margin-top:calc(var(--u)*8);margin-bottom:calc(var(--u)*24)}
 .bag-title{margin-top:calc(var(--u)*1.18);margin-bottom:calc(var(--u)*20.68)}
 .bag-title .g{width:calc(var(--u)*153.5);height:calc(var(--u)*23.4)}
 .line{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*40);margin-bottom:calc(var(--u)*8)}
@@ -657,7 +657,7 @@ body{display:flex;align-items:center;justify-content:center}
   const isMine = (z, g) => z === PROFILE.size && (g || 'M') === PROFILE.g;
   const sizeLabel = (z, g) => (isMine(z, g) ? 'Your size · ' : '') + GLABEL[g || 'M'] + ' ' + z;
   let lineSeq = 0;
-  let lines = [], picking = null, methodsOpen = true;   // the cart always shows every way to pay
+  let lines = [], picking = null, methodsOpen = false;  // the bag ends in two buttons; Checkout holds every other way to pay
   const panel = $('panel'), bag = $('bag');
   const total = () => lines.reduce((a, l) => a + l.qty * PRICE, 0);
   const count = () => lines.reduce((a, l) => a + l.qty, 0);
@@ -703,12 +703,12 @@ body{display:flex;align-items:center;justify-content:center}
     document.querySelectorAll('#gtog .gopt').forEach(o => { o.innerHTML = T(GLABEL[o.dataset.g], 'A'); o.setAttribute('aria-checked', o.dataset.g === pickG); });
     $('gtog').classList.toggle('w', pickG === 'W');
     renderGrid();
-    $('baghead').innerHTML = T('Your bag · ' + count() + (count() > 1 ? ' pairs' : ' pair'), 'B');
+    $('baghead').innerHTML = T('Your bag', 'B');
     $('totL').innerHTML = T('Subtotal', 'A');
-    $('totnote').innerHTML = T('Free shipping · tax at checkout', 'B');
+    $('totnote').innerHTML = T('Free shipping · tax at checkout', 'A');
     $('totR').innerHTML = T('$' + total().toLocaleString('en-US'), 'A');
-    $('methods').innerHTML = '<div class="lbl" id="payhead">' + T('Pay with', 'B') + '</div>' + ['Credit or debit card', 'Shop Pay', 'PayPal', 'Afterpay'].map(m => '<div class="m" data-method="' + m + '">' + T(m, 'A') + '</div>').join('') + '<div class="pad"></div>';
-    $('more').innerHTML = '<div class="lab">' + T('More payment options', 'A') + '</div>';
+    $('methods').innerHTML = ['Credit or debit card', 'Shop Pay', 'PayPal', 'Afterpay'].map(m => '<div class="m" data-method="' + m + '">' + T(m, 'A') + '</div>').join('') + '<div class="pad"></div>';
+    $('more').innerHTML = '<div class="lab">' + T('Checkout', 'A') + '</div>';
     phone.classList.toggle('methods-open', methodsOpen);
     sizeDrawers();
   }
@@ -850,7 +850,7 @@ body{display:flex;align-items:center;justify-content:center}
     if (!t) return;
     if (t.id === 'addsize') { morphBag(() => { picking = picking === 'new' ? null : 'new'; if (picking === 'new') pickG = (lines[lines.length - 1] || {}).g || 'M'; renderBag(); }); return; }
     if (t.dataset.g) { setGender(t.dataset.g); return; }
-    if (t.id === 'more') { methodsOpen = true; picking = null; renderBag(); return; }
+    if (t.id === 'more') { openCheckout('Credit or debit card'); return; }
     if (t.dataset.method) { checkoutWith(t.dataset.method); return; }
     if (t.dataset.size) {
       const z = t.dataset.size;
@@ -971,7 +971,7 @@ body{display:flex;align-items:center;justify-content:center}
     const top0 = panel.getBoundingClientRect().top;
     const priTop0 = document.querySelector('.panel .btn.pri').getBoundingClientRect().top;
     haptic([6]);
-    picking = null; methodsOpen = true;
+    picking = null; methodsOpen = false;
     phone.classList.add('bag-carry', 'is-bagview');
     renderBag();
     sizeDrawers();                                          // the sheet starts growing now, on the sheet curve
@@ -987,7 +987,8 @@ body{display:flex;align-items:center;justify-content:center}
     const pay = $('bagpay'); const dy = priTop0 - pay.getBoundingClientRect().top;
     pay.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 620, easing: EASE_S });
     // everything new cascades in, top first
-    const parts = [...bag.querySelectorAll('#baghead, .line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #totnote, #payhead, #methods .m')];
+    const parts = [...bag.querySelectorAll('#baghead, .line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #totnote')];
+    $('more').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 160, easing: EASE_F, fill: 'backwards' });   // the label changes; the button stays
     parts.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(' + (10 * u) + 'px)' }, { opacity: getComputedStyle(el).opacity, transform: 'none' }],
       { duration: 480, delay: 180 + i * 60, easing: EASE_M, fill: 'backwards' }));
     // the top edge has landed: the bag's own title and chip take over in exactly the same place
@@ -1008,7 +1009,7 @@ body{display:flex;align-items:center;justify-content:center}
     phone.classList.add('bag-swap');                      // current contents lift and fade
     setTimeout(() => {
       if (!phone.classList.contains('is-open')) return;   // sheet was closed mid-swap
-      picking = null; methodsOpen = true;
+      picking = null; methodsOpen = false;
       phone.classList.add('bag-enter', 'is-bagview');
       renderBag();
       void panel.offsetHeight;                            // commit the hidden starting state
@@ -1285,7 +1286,7 @@ body{display:flex;align-items:center;justify-content:center}
   // ---------- redlines: press S (or tap with three fingers). Text is measured by its text box, as in Figma; values are whole Figma units ----------
   (function(){
     const RL_SEL = ['.title', '.chip', '.price', '.btn', '.lab-get', '.dots', '.heart', '.cart', '.back', '.sizer .head', '.sizer .gtog', '.sizer .grid4',
-      '.bag-title', '#baghead', '#totnote', '#payhead', '.line .szchip', '.line .step', '#addsize', '#genhead', '#gtog', '#pickhead', '#grid', '.bag .rule', '.bag .total', '#methods .m',
+      '.bag-title', '#baghead', '#totnote', '.line .szchip', '.line .step', '#addsize', '#genhead', '#gtog', '#pickhead', '#grid', '.bag .rule', '.bag .total', '#methods .m',
       '.ocard', '.okeep', '.ck-title', '.ck-back', '.ck-sec', '.ck-place'].join(',');
     let on = false, timer = null;
     const layer = document.createElement('div');
