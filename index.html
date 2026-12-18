@@ -220,7 +220,7 @@ body{display:flex;align-items:center;justify-content:center}
 .scrim{inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);opacity:0;pointer-events:none;transition:opacity .6s var(--ease-fade),-webkit-backdrop-filter .6s var(--ease-fade),backdrop-filter .6s var(--ease-fade)}
 
 /* panel: the Get it now bar that becomes the sheet */
-.panel{left:-1px;bottom:0;width:calc(100% + 2px);height:var(--barh);background:#000;border-radius:0;overflow:hidden;transition:height var(--dur-sheet) var(--ease-sheet),background-color .5s var(--ease-fade),border-radius .5s var(--ease-fade),transform .5s var(--ease-out),filter .5s var(--ease-out),opacity .5s var(--ease-out);will-change:height,transform;cursor:pointer}
+.panel{left:-1px;bottom:0;width:calc(100% + 2px);height:var(--barh);background:#000;border-radius:0;overflow:hidden;overflow:clip;transition:height var(--dur-sheet) var(--ease-sheet),background-color .5s var(--ease-fade),border-radius .5s var(--ease-fade),transform .5s var(--ease-out),filter .5s var(--ease-out),opacity .5s var(--ease-out);will-change:height,transform;cursor:pointer}
 /* the label is pinned to the bottom of the bar, where it rests, so the collapsing sheet never carries it: it only fades */
 .panel .lab-get{position:absolute;left:0;right:0;bottom:calc(var(--u)*45.6 + var(--sab));display:flex;justify-content:center;transition:opacity .3s var(--ease-out) .24s}
 .panel .lab-get .g{color:#fff}
@@ -922,6 +922,7 @@ body{display:flex;align-items:center;justify-content:center}
     phone.classList.toggle('is-picking', picking !== null);
     sizeDrawers();
   }
+  panel.addEventListener('scroll', () => { if (panel.scrollTop) panel.scrollTop = 0; });   // older Safari without overflow: clip
   function sizeDrawers(){
     const pk = $('picker'), me = $('methods');
     // max-height a pixel above the content so the drawer takes its exact (fractional) height
@@ -932,6 +933,7 @@ body{display:flex;align-items:center;justify-content:center}
     const u = phone.getBoundingClientRect().width / 402, bb = bag.querySelector('.bbtns');
     const target = bag.getBoundingClientRect().height - bb.getBoundingClientRect().height + (methodsOpen ? 48 : 104) * u;
     if (phone.classList.contains('is-open') && phone.classList.contains('is-bagview')) panel.style.height = 'calc(' + target.toFixed(2) + 'px + var(--sab))';
+    panel.scrollTop = 0;   // a clipped sheet must never be scrolled by the browser
   }
 
   function openBag(){
