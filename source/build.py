@@ -56,8 +56,8 @@ body{display:flex;align-items:center;justify-content:center}
      The prototype fills the screen on phones, so fixing these changes nothing visually. */
   .phone .panel,.phone .order,.phone .payscrim{position:fixed}
   /* 16 under the buttons on phones; the 40 in Figma was home-indicator clearance */
-  html .phone.is-open .panel{height:calc(var(--u)*263.6 + var(--sab))}
-  html .phone.is-open.is-sizing .panel{height:calc(var(--u)*623.6 + var(--sab))}
+  html .phone.is-open .panel{height:calc(var(--u)*264.76 + var(--sab))}
+  html .phone.is-open.is-sizing .panel{height:calc(var(--u)*627.16 + var(--sab))}
   html .bag{padding-bottom:calc(var(--u)*16)}
   html .okeep{bottom:calc(var(--u)*16 + var(--sab))}
   /* Apple Pay on phones: the sheet starts just under the browser top, the cue sits by the side button */
@@ -114,7 +114,7 @@ body{display:flex;align-items:center;justify-content:center}
 
 /* bag view: the sheet as checkout */
 .phone.is-bagview .panel .inner{visibility:hidden}
-.bag{position:absolute;left:0;right:0;bottom:var(--sab);padding:calc(var(--u)*32) calc(var(--u)*16 + 1px) calc(var(--u)*40);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out)}
+.bag{position:absolute;left:0;right:0;bottom:var(--sab);padding:calc(var(--u)*33.18) calc(var(--u)*16 + 1px) calc(var(--u)*40);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out)}
 .phone.is-bagview .bag{opacity:1;transition:none}
 .phone.is-bagview.is-open .bag{pointer-events:auto}
 /* same build as the Get it now sheet: each part rises and fades in, top to bottom */
@@ -127,7 +127,7 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-open .bag > #addsize{opacity:.5}
 .phone.is-open .bag > #addsize.on{opacity:1}
 .bag .g{color:#fff;display:block}
-.bag-title{margin-bottom:calc(var(--u)*24)}
+.bag-title{margin-bottom:calc(var(--u)*24.68)}
 .bag-title .g{width:calc(var(--u)*153.5);height:calc(var(--u)*23.4)}
 .line{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*40);margin-bottom:calc(var(--u)*8)}
 .szchip{height:calc(var(--u)*31);padding:0 calc(var(--u)*14);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
@@ -137,24 +137,24 @@ body{display:flex;align-items:center;justify-content:center}
 .step i:active{transform:scale(.92);background:rgba(255,255,255,.12)}
 .step i svg{width:calc(var(--u)*12);height:calc(var(--u)*12);color:#fff;overflow:visible}
 .step .n{min-width:calc(var(--u)*26);display:grid;place-items:center}
-.addsize{height:calc(var(--u)*31);display:flex;align-items:center;align-self:flex-start;cursor:pointer;opacity:.5;margin-bottom:calc(var(--u)*16)}
+.addsize{height:calc(var(--u)*31);display:flex;align-items:center;align-self:flex-start;cursor:pointer;opacity:.5;margin-top:calc(var(--u)*.6);margin-bottom:calc(var(--u)*17.1)}
 .addsize.on{opacity:1}
 .drawer{overflow:hidden;max-height:0;transition:max-height var(--dur-sheet) var(--ease-sheet)}
-.picker .pk-in{padding-top:calc(var(--u)*20)}   /* 16 under Add another size + 20 = 36 above Gender, same as toggle to Add a size */
+.picker .pk-in{padding-top:calc(var(--u)*8)}   /* 16 under Add another size + 20 = 36 above Gender, same as toggle to Add a size */
 .gtog{position:relative;height:calc(var(--u)*44);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.1);padding:calc(var(--u)*2);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*4);margin-bottom:calc(var(--u)*36)}
 .gtog .thumb{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*2);bottom:calc(var(--u)*2);width:calc(50% - var(--u)*4);border-radius:calc(var(--u)*10);background:#fff;transition:transform .5s var(--ease-move)}
 .gtog.w .thumb{transform:translateX(calc(100% + var(--u)*4))}
 .gopt{position:relative;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gopt .g{color:#fff;transition:color .35s var(--ease-fade)}
 .gtog:not(.w) .gopt[data-g=M] .g,.gtog.w .gopt[data-g=W] .g{color:#0e0e0e}
-.picker .head{height:calc(var(--u)*24);display:flex;align-items:flex-start;opacity:.5}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*8);padding-bottom:calc(var(--u)*24)}
+.picker .head{box-sizing:border-box;height:calc(var(--u)*25.2);padding-top:calc(var(--u)*.8);display:flex;align-items:flex-start;opacity:.5}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*8);padding-bottom:calc(var(--u)*28)}
 .cell{height:calc(var(--u)*43);border-radius:calc(var(--u)*8);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
 .cell:active{background:rgba(255,255,255,.12)}
 .cell.sel{background:#fff}.cell.sel .g{color:#000}
 /* the total sits in a 31 row with 28.6 above and below, the same as the size chip and price row in the Get it now sheet */
-.rule{height:1px;background:rgba(255,255,255,.1);margin-bottom:calc(var(--u)*28.6)}
-.total{display:flex;justify-content:space-between;align-items:center;height:calc(var(--u)*31);margin-bottom:calc(var(--u)*28.6)}
+.rule{height:1px;background:rgba(255,255,255,.1);margin-bottom:calc(var(--u)*28)}
+.total{display:flex;justify-content:space-between;align-items:center;height:calc(var(--u)*31);margin-bottom:calc(var(--u)*28)}
 .total .l .g{color:rgba(255,255,255,.5)}
 .methods .m,.m.ghost{height:calc(var(--u)*52);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:flex;align-items:center;padding:0 calc(var(--u)*18);margin-bottom:calc(var(--u)*8);cursor:pointer}
 .methods .m:active{background:rgba(255,255,255,.12)}
@@ -219,17 +219,17 @@ body{display:flex;align-items:center;justify-content:center}
 .panel .lab-get .g{color:#fff;width:calc(var(--u)*80.4);height:calc(var(--u)*10.4)}
 .panel .inner{position:absolute;inset:0;pointer-events:none}
 .panel .inner > *{opacity:0;transform:translateY(calc(var(--u)*10));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
-.panel .title{top:calc(var(--u)*32);left:calc(var(--u)*16 + 1px)}
+.panel .title{top:calc(var(--u)*33.18);left:calc(var(--u)*16 + 1px)}
 .panel .title .g,.panel .price .g{color:#fff}
-.panel .price{top:calc(var(--u)*92.9);left:auto;right:calc(var(--u)*16 + 1px)}
-.chip{left:calc(var(--u)*16 + 1px);right:auto;top:calc(var(--u)*84);height:calc(var(--u)*31);padding:0 calc(var(--u)*16.15);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.panel .price{top:calc(var(--u)*94.66);left:auto;right:calc(var(--u)*16 + 1px)}
+.chip{left:calc(var(--u)*16 + 1px);right:auto;top:calc(var(--u)*85.76);height:calc(var(--u)*31);padding:0 calc(var(--u)*16.15);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .chip .g{color:#fff;transition:color .2s var(--ease-out)}
 .chip{transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move),background-color .2s var(--ease-out)!important}
 .phone.is-sizing .panel .chip{background:#fff}
 .phone.is-sizing .panel .chip .g{color:#0e0e0e}
 /* size picker inside the Get it now sheet */
-.sizer{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*151);width:calc(var(--u)*370)}
-.sizer .head{height:calc(var(--u)*24);display:flex;align-items:flex-start}
+.sizer{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*152.76);width:calc(var(--u)*370)}
+.sizer .head{box-sizing:border-box;height:calc(var(--u)*25.2);padding-top:calc(var(--u)*.8);display:flex;align-items:flex-start}
 .sizer .head .g{color:#fff}
 .sizer > *{opacity:0}
 .phone.sz-show .sizer > .head{opacity:.5}
@@ -241,9 +241,9 @@ body{display:flex;align-items:center;justify-content:center}
 .sizer .cell{transition:background-color .2s var(--ease-out)}
 .phone.sz-show .sizer{pointer-events:auto!important}
 .btns{transition:top var(--dur-sheet) var(--ease-sheet)!important}
-.phone.is-sizing .btns{top:calc(var(--u)*503.6)}
-.phone.is-open.is-sizing .panel{height:calc(var(--u)*647.6 + var(--sab))}
-.btns{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*143.6);width:calc(var(--u)*370);height:calc(var(--u)*104);display:flex;flex-direction:column;gap:calc(var(--u)*8);opacity:1!important;transform:none!important}
+.phone.is-sizing .btns{top:calc(var(--u)*507.16)}
+.phone.is-open.is-sizing .panel{height:calc(var(--u)*651.16 + var(--sab))}
+.btns{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*144.76);width:calc(var(--u)*370);height:calc(var(--u)*104);display:flex;flex-direction:column;gap:calc(var(--u)*8);opacity:1!important;transform:none!important}
 .btn{flex:0 0 calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;opacity:0;transform:translateY(calc(var(--u)*12));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .btn:active{transform:scale(.97)!important}
 .btn.sec{background:rgba(255,255,255,.05)}
@@ -268,7 +268,7 @@ body{display:flex;align-items:center;justify-content:center}
 
 /* states */
 .phone.is-open .scrim{opacity:1;pointer-events:auto;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity var(--dur-scrim) var(--ease-fade),-webkit-backdrop-filter 1.1s var(--ease-fade),backdrop-filter 1.1s var(--ease-fade)}
-.phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*287.6 + var(--sab));border-radius:calc(var(--u)*24) calc(var(--u)*24) 0 0;cursor:default}
+.phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*288.76 + var(--sab));border-radius:calc(var(--u)*24) calc(var(--u)*24) 0 0;cursor:default}
 .phone.is-open .panel .lab-get{opacity:0;transition:opacity .14s var(--ease-out)}
 .panel .lab-co{opacity:0}
 .panel .lab-co .g{width:calc(var(--u)*64);height:calc(var(--u)*10)}
@@ -1217,7 +1217,7 @@ body{display:flex;align-items:center;justify-content:center}
         const uu = phone.getBoundingClientRect().width / 402;
         const ink = [...el.querySelectorAll('.g')].map(g => {
           const q = g.getBoundingClientRect(), fs = +g.dataset.fs; if (!fs || !q.width) return q;
-          const h = fs * 0.92 * uu, c = (q.top + q.bottom) / 2;            // the line box Figma draws for this text
+          const h = fs * 0.92 * (+g.dataset.lines || 1) * uu, c = (q.top + q.bottom) / 2;            // the line box Figma draws for this text
           return { left: q.left, right: q.right, width: q.width, top: c - h / 2, bottom: c + h / 2 };
         }).filter(q => q.width > 0);
         if (ink.length && el.querySelectorAll('.g').length === el.querySelectorAll('*').length - el.querySelectorAll('.g *').length) {
@@ -1414,7 +1414,7 @@ rep = {
   '__CART__': '<svg class="g" viewBox="0 0 18 15" fill="none" overflow="visible"><path d="M0 3 L2.5714 15 L15.4286 15 L18 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   '__BAG0__N': glyph('bag-0', cls='n0'),
   '__BAG1__N': glyph('bag-1', cls='n1'),
-  '__TITLE__': glyph('title'),
+  '__TITLE__': glyph('title', extra='data-fs="14" data-lines="2"'),
   '__PRICE__': glyph('price'),
   '__GET__': glyph('btn-get-it-now'),
   '__CHECKOUT__': glyph('btn-checkout-bar'),
