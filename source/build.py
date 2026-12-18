@@ -146,7 +146,8 @@ body{display:flex;align-items:center;justify-content:center}
 .bag .g{color:#fff;display:block}
 .lbl{box-sizing:border-box;height:calc(var(--u)*27.04);padding-top:calc(var(--u)*.96);display:flex;align-items:flex-start;flex:none}
 .lbl .g{color:rgba(255,255,255,.5)}
-.lbl.note{height:calc(var(--u)*13.8);padding-top:calc(var(--u)*1.2);margin-top:calc(var(--u)*8);margin-bottom:calc(var(--u)*24)}
+.lbl.note{height:calc(var(--u)*13.8);padding-top:calc(var(--u)*1.2);margin-top:calc(var(--u)*8);margin-bottom:calc(var(--u)*48)}   /* room above the buttons */
+.phone.is-picking .lbl.note{margin-bottom:calc(var(--u)*24)}   /* while a size is being picked, the grid needs the room */
 .bag-title{margin-top:calc(var(--u)*1.2);margin-bottom:calc(var(--u)*21.2)}
 .bag-title .g{display:block}
 .line{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*40);margin-bottom:calc(var(--u)*8)}
@@ -730,6 +731,7 @@ body{display:flex;align-items:center;justify-content:center}
       $('more').innerHTML = '<div class="lab lab-a2 hide"><svg class="g check done" viewBox="19 477 11.4 8.9" aria-hidden="true"><path d="M20 481.707L23 484.707L29 478.207" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none"/></svg>' + T('Added to bag', 'A', 't') + '</div><div class="lab lab-c2">' + T('Checkout', 'A') + '</div>';
     }
     phone.classList.toggle('methods-open', methodsOpen);
+    phone.classList.toggle('is-picking', picking !== null);
     sizeDrawers();
   }
   function sizeDrawers(){
