@@ -111,6 +111,7 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.bag-carry .panel .inner > .price{opacity:0!important;transition:opacity .22s var(--ease-fade)!important}
 .phone.bag-carry .panel .inner .btn.pri{visibility:hidden}
 .phone.bag-carry .bbtns #bagpay,.phone.bag-carry .bbtns #more{transition:none!important}
+.phone.bag-carry .bbtns #more{visibility:hidden}   /* the sheet's own button carries the label until the handover */
 .phone.bag-carry .bag > .bag-title{opacity:0!important;transform:none!important;transition:none!important}
 .phone.bag-carry .bag > #lines{transform:none!important}
 .phone.bag-carry .bag #lines .line:first-child .szchip{opacity:0!important}
@@ -1157,7 +1158,7 @@ body{display:flex;align-items:center;justify-content:center}
   $('applepay').innerHTML = T('Buy with Apple Pay', 'A');
   $('bagpay').innerHTML = T('Buy with Apple Pay', 'A');
   // the third state of the add button reads View bag
-  labKeep.innerHTML = T('View bag', 'A');
+  labKeep.innerHTML = T('Checkout', 'A');
 
   // turn the open Get it now sheet into the checkout view, payment options showing
 
@@ -1182,13 +1183,12 @@ body{display:flex;align-items:center;justify-content:center}
     [document.querySelector('.panel .title'), $('chip')].forEach(el => el.animate([{ translate: '0 0' }, { translate: '0 ' + drop + 'px' }], { duration: 620, easing: EASE_S, fill: 'forwards' }));
     // the sheet's button row holds its place on screen while the top edge moves; Added to bag fades out of it
     document.querySelector('.panel .btns').animate([{ translate: '0 0' }, { translate: '0 ' + (-dTop) + 'px' }], { duration: 620, easing: EASE_S, fill: 'forwards' });
-    document.querySelector('.panel .btn.sec').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 120, easing: EASE_F, fill: 'forwards' });
+    setTimeout(() => { labAdded.classList.add('hide'); labKeep.classList.remove('hide'); }, 200);   // the label changes; the button stays
     // the bag's Apple Pay starts exactly where the sheet's was, and settles 56 lower
     const pay = $('bagpay'); const dy = priTop0 - pay.getBoundingClientRect().top;
     pay.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 620, easing: EASE_S });
     // everything new cascades in, top first
     const parts = [...bag.querySelectorAll('#baghead, .line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #totnote')];
-    $('more').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 160, easing: EASE_F, fill: 'backwards' });   // the label changes; the button stays
     parts.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(' + (10 * u) + 'px)' }, { opacity: getComputedStyle(el).opacity, transform: 'none' }],
       { duration: 480, delay: 180 + i * 60, easing: EASE_M, fill: 'backwards' }));
     // the top edge has landed: the bag's own title and chip take over in exactly the same place
