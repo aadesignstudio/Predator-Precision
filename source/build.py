@@ -142,7 +142,7 @@ body{display:flex;align-items:center;justify-content:center}
 .bag-title{margin-bottom:calc(var(--u)*20.68)}
 .bag-title .g{width:calc(var(--u)*153.5);height:calc(var(--u)*23.4)}
 .line{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*40);margin-bottom:calc(var(--u)*8)}
-.szchip{height:calc(var(--u)*31);padding:0 calc(var(--u)*14);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
+.szchip{height:calc(var(--u)*31);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
 .szchip.editing{background:#fff}.szchip.editing .g{color:#000}
 .step{display:flex;align-items:center;gap:calc(var(--u)*6)}
 .step i{width:calc(var(--u)*40);height:calc(var(--u)*40);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;transition:transform .2s var(--ease-out),background .2s}
@@ -233,7 +233,7 @@ body{display:flex;align-items:center;justify-content:center}
 .panel .title{top:calc(var(--u)*25.18);left:calc(var(--u)*16 + 1px)}
 .panel .title .g,.panel .price .g{color:#fff}
 .panel .price{top:calc(var(--u)*82.66);left:auto;right:calc(var(--u)*16 + 1px)}
-.chip{left:calc(var(--u)*16 + 1px);right:auto;top:calc(var(--u)*73.76);height:calc(var(--u)*31);padding:0 calc(var(--u)*16.15);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chip{left:calc(var(--u)*16 + 1px);right:auto;top:calc(var(--u)*73.76);height:calc(var(--u)*31);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .chip .g{color:#fff;transition:color .2s var(--ease-out)}
 .chip{transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move),background-color .2s var(--ease-out)!important}
 .phone.is-sizing .panel .chip{background:#fff}
@@ -648,6 +648,9 @@ body{display:flex;align-items:center;justify-content:center}
   const WSIZES = SIZES.map(z => String(+z + 1));          // women's US runs one above men's
   const GLABEL = { M: "Men's", W: "Women's" };
   let pickG = 'M';
+  const PROFILE = { size: '9', g: 'M' };                      // the shopper's saved size
+  const isMine = (z, g) => z === PROFILE.size && (g || 'M') === PROFILE.g;
+  const sizeLabel = (z, g) => (isMine(z, g) ? 'Your size · ' : '') + GLABEL[g || 'M'] + ' ' + z;
   let lineSeq = 0;
   let lines = [], picking = null, methodsOpen = true;   // the cart always shows every way to pay
   const panel = $('panel'), bag = $('bag');
@@ -685,7 +688,7 @@ body{display:flex;align-items:center;justify-content:center}
   function renderBag(){
     $('lines').innerHTML = lines.map((l, i) =>
       '<div class="line" data-i="' + i + '" data-key="' + (l.id || (l.id = ++lineSeq)) + '">' +
-        '<div class="szchip' + (picking === i ? ' editing' : '') + '" data-act="size">' + T(GLABEL[l.g || 'M'] + ' ' + l.size, 'B') + '</div>' +
+        '<div class="szchip' + (picking === i ? ' editing' : '') + '" data-act="size">' + T(sizeLabel(l.size, l.g), 'B') + '</div>' +
         '<div class="step"><i data-act="dec" aria-label="Decrease">' + ICON.minus + '</i><span class="n">' + T(l.qty, 'A') + '</span><i data-act="inc" aria-label="Increase">' + ICON.plus + '</i></div>' +
       '</div>').join('');
     $('addsize').innerHTML = T('+ Add another size', 'B');
@@ -867,7 +870,7 @@ body{display:flex;align-items:center;justify-content:center}
   });
   // ---------- size chip: change size from the Get it now sheet ----------
   let size = '9', sizeG = 'M', szViewG = 'M';
-  function renderChip(){ $('chip').innerHTML = '<span class="cp-pre">' + T('Your size · ', 'B') + '</span><span class="cp-val">' + T(GLABEL[sizeG] + ' ' + size, 'B') + '</span>'; }
+  function renderChip(){ $('chip').innerHTML = T(sizeLabel(size, sizeG), 'B'); }
   // Your size · Men's 9 tightens to Men's 9, the bag's label for the same pair, lined up with the bag chip's 14 inset
   let chipAnims = [];
   function condenseChip(){
@@ -961,7 +964,6 @@ body{display:flex;align-items:center;justify-content:center}
     const top0 = panel.getBoundingClientRect().top;
     const priTop0 = document.querySelector('.panel .btn.pri').getBoundingClientRect().top;
     haptic([6]);
-    condenseChip();
     picking = null; methodsOpen = true;
     phone.classList.add('bag-carry', 'is-bagview');
     renderBag();
