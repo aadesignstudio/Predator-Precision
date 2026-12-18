@@ -566,7 +566,8 @@ body{display:flex;align-items:center;justify-content:center}
       cart.classList.add('one','bump');
       haptic([10]);
       setTimeout(() => cart.classList.remove('bump'), 520);
-      addedTimer = setTimeout(() => { labAdded.classList.add('hide'); labKeep.classList.remove('hide'); }, 1150);   // the check lands, then View bag
+      // the check draws (0.48s), Added to bag holds a beat, then the sheet becomes the bag on its own
+      addedTimer = setTimeout(() => { if (state === 'sheet' && phone.classList.contains('is-open')) switchToBag(true, true); }, 1050);
     }
   });
   function resetAdd(){ clearTimeout(addedTimer); setTimeout(() => { labKeep.classList.add('hide'); labAdded.classList.add('hide'); labAdd.classList.remove('hide'); }, 500); }
@@ -924,7 +925,7 @@ body{display:flex;align-items:center;justify-content:center}
   labKeep.innerHTML = T('View bag', 'A');
 
   // turn the open Get it now sheet into the checkout view, payment options showing
-  function switchToBag(withMethods){
+  function switchToBag(withMethods, justAdded){
     if (state !== 'sheet' || phone.classList.contains('is-bagview')) return;
     haptic([6]);
     phone.classList.add('bag-swap');                      // current contents lift and fade
@@ -936,6 +937,11 @@ body{display:flex;align-items:center;justify-content:center}
       void panel.offsetHeight;                            // commit the hidden starting state
       phone.classList.remove('bag-enter', 'bag-swap');    // checkout parts build in on the usual delays
       sizeDrawers();
+      if (justAdded) {                                     // once the bag settles, the new line's chip glows so the eye lands there
+        const chip = bag.querySelector('.line:last-of-type .szchip') || bag.querySelector('.line .szchip');
+        if (chip) chip.animate([{ backgroundColor: 'rgba(255,255,255,.05)' }, { backgroundColor: 'rgba(255,255,255,.28)', offset: .35 }, { backgroundColor: 'rgba(255,255,255,.05)' }],
+          { duration: 1100, delay: 520, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' });
+      }
     }, 270);
   }
 
