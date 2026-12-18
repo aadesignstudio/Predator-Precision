@@ -958,7 +958,7 @@ body{display:flex;align-items:center;justify-content:center}
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function bagParts(){                       // everything in the bag that can move, keyed so it can be found again after a re-render
     const m = new Map();
-    bag.querySelectorAll('.bag-title, #addsize, .rule, .total, .bbtns').forEach(el => m.set(el.id || el.classList[0], el));
+    bag.querySelectorAll('.bag-title, #baghead, #addsize, .rule, .total, #totnote, .bbtns').forEach(el => m.set(el.id || el.classList[0], el));
     bag.querySelectorAll('.line').forEach(el => m.set('line|' + el.dataset.key, el));
     return m;
   }
