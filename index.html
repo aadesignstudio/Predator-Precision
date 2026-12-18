@@ -135,7 +135,7 @@ body{display:flex;align-items:center;justify-content:center}
 .lbl .g{color:rgba(255,255,255,.5)}
 .lbl.note{height:calc(var(--u)*13.8);padding-top:calc(var(--u)*1.2);margin-top:calc(var(--u)*8);margin-bottom:calc(var(--u)*48)}   /* room above the buttons */
 .phone.is-picking .lbl.note{margin-bottom:calc(var(--u)*24)}   /* while a size is being picked, the grid needs the room */
-.bag-title{margin-top:calc(var(--u)*9.2);margin-bottom:calc(var(--u)*21.2)}
+.bag-title{margin-top:calc(var(--u)*9.2);margin-bottom:calc(var(--u)*13.2)}
 .bag-title .g{display:block}
 .line{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*40);margin-bottom:calc(var(--u)*8)}
 .szchip{height:calc(var(--u)*32);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
@@ -145,7 +145,7 @@ body{display:flex;align-items:center;justify-content:center}
 .step i:active{transform:scale(.92);background:rgba(255,255,255,.12)}
 .step i svg{width:calc(var(--u)*12);height:calc(var(--u)*12);color:#fff;overflow:visible}
 .step .n{min-width:calc(var(--u)*26);display:grid;place-items:center}
-.addsize{height:calc(var(--u)*31);display:flex;align-items:center;align-self:flex-start;cursor:pointer;opacity:.5;margin-top:calc(var(--u)*2.02);margin-bottom:calc(var(--u)*14.02)}
+.addsize{height:calc(var(--u)*31);display:flex;align-items:center;align-self:flex-start;cursor:pointer;opacity:.5;margin-top:calc(var(--u)*-5.98);margin-bottom:calc(var(--u)*14.02)}
 .addsize.on{opacity:1}
 .drawer{overflow:hidden;max-height:0;transition:max-height var(--dur-sheet) var(--ease-sheet)}
 .picker .pk-in{padding-top:calc(var(--u)*12)}   /* 16 under Add another size + 20 = 36 above Gender, same as toggle to Add a size */
@@ -1191,7 +1191,9 @@ body{display:flex;align-items:center;justify-content:center}
     // the bag holds its title lower, under Your bag: the sheet's title and chip glide down to meet it as they ride the edge
     const sT = document.querySelector('.panel .title').getBoundingClientRect().top - top0, bT = bag.querySelector('.bag-title').getBoundingClientRect().top - bag.getBoundingClientRect().top;
     const drop = bT - sT;
-    [document.querySelector('.panel .title'), $('chip')].forEach(el => el.animate([{ translate: '0 0' }, { translate: '0 ' + drop + 'px' }], { duration: 620, easing: EASE_S, fill: 'forwards' }));
+    // the chip sits closer under the title in the bag, so it measures its own landing
+    const sC = $('chip').getBoundingClientRect().top - top0, bC = bag.querySelector('.line .szchip').getBoundingClientRect().top - bag.getBoundingClientRect().top;
+    [[document.querySelector('.panel .title'), drop], [$('chip'), bC - sC]].forEach(([el, d]) => el.animate([{ translate: '0 0' }, { translate: '0 ' + d + 'px' }], { duration: 620, easing: EASE_S, fill: 'forwards' }));
     // the bag's buttons take over at once: the same two buttons, in the same place, pinned to the bottom of the screen
     const a2 = $('more').querySelector('.lab-a2'), c2 = $('more').querySelector('.lab-c2');
     a2.classList.add('snapnow'); c2.classList.add('snapnow'); a2.classList.remove('hide'); c2.classList.add('hide'); void a2.offsetWidth;
