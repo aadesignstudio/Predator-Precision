@@ -624,7 +624,7 @@ body{display:flex;align-items:center;justify-content:center}
     const f = NB[st], s = String(str).toUpperCase(), w = +(s.length * f.adv).toFixed(2);
     let p = '';
     for (let i = 0; i < s.length; i++) { const d = f.g[s[i]]; if (d) p += '<path transform="translate(' + (i * f.adv).toFixed(3) + ' 0)" d="' + d + '"/>'; }
-    return '<svg class="g ' + (cls || '') + '" viewBox="0 ' + f.top + ' ' + w + ' ' + f.capH + '" style="width:calc(var(--u)*' + w + ');height:calc(var(--u)*' + f.capH + ')" fill="currentColor" aria-label="' + s + '">' + p + '</svg>';
+    return '<svg class="g ' + (cls || '') + '" data-fs="' + ({ A: 14, B: 10, C: 13 }[st] || '') + '" viewBox="0 ' + f.top + ' ' + w + ' ' + f.capH + '" style="width:calc(var(--u)*' + w + ');height:calc(var(--u)*' + f.capH + ')" fill="currentColor" aria-label="' + s + '">' + p + '</svg>';
   }
   const ICON = {
     minus: '<svg viewBox="0 0 12 12"><path d="M1.5 6h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
@@ -1193,7 +1193,7 @@ body{display:flex;align-items:center;justify-content:center}
     }, 1100);
   });
 
-  // ---------- redlines: press S (or tap with three fingers) to see the spacing between everything on screen ----------
+  // ---------- redlines: press S (or tap with three fingers). Text is measured by its text box, as in Figma; values are whole Figma units ----------
   (function(){
     const RL_SEL = ['.title', '.chip', '.price', '.btn', '.lab-get', '.dots', '.heart', '.cart', '.back', '.sizer .head', '.sizer .gtog', '.sizer .grid4',
       '.bag-title', '.line .szchip', '.line .step', '#addsize', '#genhead', '#gtog', '#pickhead', '#grid', '.bag .rule', '.bag .total', '#methods .m',
@@ -1214,7 +1214,12 @@ body{display:flex;align-items:center;justify-content:center}
       const cs = getComputedStyle(el);
       // unboxed text is measured by its letters; boxes lose their padding where they have no fill
       if (plain(cs)) {
-        const ink = [...el.querySelectorAll('.g')].map(g => g.getBoundingClientRect()).filter(q => q.width > 0);
+        const uu = phone.getBoundingClientRect().width / 402;
+        const ink = [...el.querySelectorAll('.g')].map(g => {
+          const q = g.getBoundingClientRect(), fs = +g.dataset.fs; if (!fs || !q.width) return q;
+          const h = fs * 0.92 * uu, c = (q.top + q.bottom) / 2;            // the line box Figma draws for this text
+          return { left: q.left, right: q.right, width: q.width, top: c - h / 2, bottom: c + h / 2 };
+        }).filter(q => q.width > 0);
         if (ink.length && el.querySelectorAll('.g').length === el.querySelectorAll('*').length - el.querySelectorAll('.g *').length) {
           r = ink.reduce((a, q) => ({ left: Math.min(a.left, q.left), top: Math.min(a.top, q.top), right: Math.max(a.right, q.right), bottom: Math.max(a.bottom, q.bottom) }), { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 });
         } else {
@@ -1232,7 +1237,7 @@ body{display:flex;align-items:center;justify-content:center}
       return phone;
     }
     function draw(){
-      const u = phone.getBoundingClientRect().width / 402, fmt = (px) => { const v = px / u; return (Math.abs(v - Math.round(v)) < 0.15 ? Math.round(v) : v.toFixed(1)); };
+      const u = phone.getBoundingClientRect().width / 402, fmt = (px) => Math.round(px / u);
       const box = surface(), B = box.getBoundingClientRect();
       const clipTop = Math.max(B.top, 0), clipBot = Math.min(B.bottom, innerHeight);
       let items = [...box.querySelectorAll(RL_SEL)].map(el => ({ el, r: visible(el) })).filter(o => o.r && o.r.bottom > clipTop && o.r.top < clipBot);
