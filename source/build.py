@@ -126,7 +126,7 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.carry-swap .bag > .bag-title,.phone.carry-swap .bag > #lines{transition:none!important}
 .chip .cp-pre,.chip .cp-val{display:flex;align-items:center;flex:none}
 .chip{overflow:hidden}
-.bag{position:absolute;left:0;right:0;bottom:var(--sab);padding:calc(var(--u)*25.18) calc(var(--u)*16 + 1px) calc(var(--u)*40);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out)}
+.bag{position:absolute;left:0;right:0;bottom:var(--sab);padding:calc(var(--u)*24) calc(var(--u)*16 + 1px) calc(var(--u)*40);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out)}
 .phone.is-bagview .bag{opacity:1;transition:none}
 .phone.is-bagview.is-open .bag{pointer-events:auto}
 /* same build as the Get it now sheet: each part rises and fades in, top to bottom */
@@ -139,7 +139,10 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-open .bag > #addsize{opacity:.5}
 .phone.is-open .bag > #addsize.on{opacity:1}
 .bag .g{color:#fff;display:block}
-.bag-title{margin-bottom:calc(var(--u)*20.68)}
+.lbl{box-sizing:border-box;height:calc(var(--u)*25.2);padding-top:calc(var(--u)*.8);display:flex;align-items:flex-start;opacity:.5;flex:none}
+.lbl .g{color:#fff}
+.lbl.note{height:calc(var(--u)*9.2);margin-top:calc(var(--u)*8);margin-bottom:calc(var(--u)*24)}
+.bag-title{margin-top:calc(var(--u)*1.18);margin-bottom:calc(var(--u)*20.68)}
 .bag-title .g{width:calc(var(--u)*153.5);height:calc(var(--u)*23.4)}
 .line{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*40);margin-bottom:calc(var(--u)*8)}
 .szchip{height:calc(var(--u)*31);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
@@ -165,7 +168,7 @@ body{display:flex;align-items:center;justify-content:center}
 .cell:active{background:rgba(255,255,255,.12)}
 .cell.sel{background:#fff}.cell.sel .g{color:#000}
 .rule{height:1px;background:rgba(255,255,255,.1);margin-bottom:calc(var(--u)*24)}
-.total{display:flex;justify-content:space-between;align-items:center;height:calc(var(--u)*12.88);margin-bottom:calc(var(--u)*24)}   /* hugs the text box (14 × 92%) */
+.total{display:flex;justify-content:space-between;align-items:center;height:calc(var(--u)*12.88);margin-bottom:0}   /* hugs the text box (14 × 92%) */
 .total .l .g{color:rgba(255,255,255,.5)}
 .methods .m,.m.ghost{height:calc(var(--u)*52);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:flex;align-items:center;padding:0 calc(var(--u)*18);margin-bottom:calc(var(--u)*8);cursor:pointer}
 .methods .m:active{background:rgba(255,255,255,.12)}
@@ -458,12 +461,14 @@ body{display:flex;align-items:center;justify-content:center}
       </div>
     </div>
     <div class="bag" id="bag">
+      <div class="lbl" id="baghead"></div>
       <div class="bag-title">__TITLE__</div>
       <div id="lines"></div>
       <div class="addsize" id="addsize"></div>
       <div class="drawer picker" id="picker"><div class="pk-in"><div class="head" id="genhead"></div><div class="gtog" id="gtog" role="radiogroup" aria-label="Gender"><i class="thumb"></i><div class="gopt" data-g="M" role="radio"></div><div class="gopt" data-g="W" role="radio"></div></div><div class="head" id="pickhead"></div><div class="grid4" id="grid"></div></div></div>
       <div class="rule"></div>
       <div class="total"><span class="l" id="totL"></span><span class="r" id="totR"></span></div>
+      <div class="lbl note" id="totnote"></div>
       <div class="drawer methods" id="methods"></div>
       <div class="bbtns"><div class="btn sec" id="more"></div><div class="btn pri" id="bagpay">__APPLEPAY2__</div></div>
     </div>
@@ -698,9 +703,11 @@ body{display:flex;align-items:center;justify-content:center}
     document.querySelectorAll('#gtog .gopt').forEach(o => { o.innerHTML = T(GLABEL[o.dataset.g], 'A'); o.setAttribute('aria-checked', o.dataset.g === pickG); });
     $('gtog').classList.toggle('w', pickG === 'W');
     renderGrid();
-    $('totL').innerHTML = T(count() > 1 ? 'Total · ' + count() + ' pairs' : 'Total', 'A');
+    $('baghead').innerHTML = T('Your bag · ' + count() + (count() > 1 ? ' pairs' : ' pair'), 'B');
+    $('totL').innerHTML = T('Subtotal', 'A');
+    $('totnote').innerHTML = T('Free shipping · tax at checkout', 'B');
     $('totR').innerHTML = T('$' + total().toLocaleString('en-US'), 'A');
-    $('methods').innerHTML = ['Credit or debit card', 'Shop Pay', 'PayPal', 'Afterpay'].map(m => '<div class="m" data-method="' + m + '">' + T(m, 'A') + '</div>').join('') + '<div class="pad"></div>';
+    $('methods').innerHTML = '<div class="lbl" id="payhead">' + T('Pay with', 'B') + '</div>' + ['Credit or debit card', 'Shop Pay', 'PayPal', 'Afterpay'].map(m => '<div class="m" data-method="' + m + '">' + T(m, 'A') + '</div>').join('') + '<div class="pad"></div>';
     $('more').innerHTML = '<div class="lab">' + T('More payment options', 'A') + '</div>';
     phone.classList.toggle('methods-open', methodsOpen);
     sizeDrawers();
@@ -764,7 +771,7 @@ body{display:flex;align-items:center;justify-content:center}
     const u = phone.getBoundingClientRect().width / 402;
     const before = new Map(); bagParts().forEach((el, k) => before.set(k, el.getBoundingClientRect().top));
     const hadMethods = $('methods').offsetHeight > 0, hadPicker = $('picker').offsetHeight > 0;
-    const rowSnaps = hadMethods ? snapEls([...$('methods').querySelectorAll('.m')]) : [];
+    const rowSnaps = hadMethods ? snapEls([...$('methods').querySelectorAll('.lbl, .m')]) : [];
     const cellSnaps = hadPicker ? snapEls([...$('grid').querySelectorAll('.cell')]) : [];
     const headSnaps = hadPicker ? snapEls([$('genhead'), $('gtog'), $('pickhead')]) : [];
     const panelH0 = panel.getBoundingClientRect().height;
@@ -820,9 +827,9 @@ body{display:flex;align-items:center;justify-content:center}
     // payment rows arriving: they rise with the total and resolve top first
     if (!hadMethods && hasMethods) {
       const lift = Math.max(0, -travel) + 10 * u;
-      $('methods').querySelectorAll('.m').forEach((el, i) => {
+      $('methods').querySelectorAll('.lbl, .m').forEach((el, i) => {
         el.animate([{ transform: 'translateY(' + lift + 'px)' }, { transform: 'none' }], { duration: 620, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
-        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: hold + 90 + i * 70, easing: EASE_FADE, fill: 'backwards' });
+        el.animate([{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], { duration: 380, delay: hold + 90 + i * 70, easing: EASE_FADE, fill: 'backwards' });
       });
     }
     if (openingGrid) {
@@ -969,6 +976,10 @@ body{display:flex;align-items:center;justify-content:center}
     renderBag();
     sizeDrawers();                                          // the sheet starts growing now, on the sheet curve
     const dTop = bag.getBoundingClientRect().top - top0;    // how far the top edge will travel (negative: up)
+    // the bag holds its title lower, under Your bag: the sheet's title and chip glide down to meet it as they ride the edge
+    const sT = document.querySelector('.panel .title').getBoundingClientRect().top - top0, bT = bag.querySelector('.bag-title').getBoundingClientRect().top - bag.getBoundingClientRect().top;
+    const drop = bT - sT;
+    [document.querySelector('.panel .title'), $('chip')].forEach(el => el.animate([{ translate: '0 0' }, { translate: '0 ' + drop + 'px' }], { duration: 620, easing: EASE_S, fill: 'forwards' }));
     // the sheet's button row holds its place on screen while the top edge moves; Added to bag fades out of it
     document.querySelector('.panel .btns').animate([{ translate: '0 0' }, { translate: '0 ' + (-dTop) + 'px' }], { duration: 620, easing: EASE_S, fill: 'forwards' });
     document.querySelector('.panel .btn.sec').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 120, easing: EASE_F, fill: 'forwards' });
@@ -976,7 +987,7 @@ body{display:flex;align-items:center;justify-content:center}
     const pay = $('bagpay'); const dy = priTop0 - pay.getBoundingClientRect().top;
     pay.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 620, easing: EASE_S });
     // everything new cascades in, top first
-    const parts = [...bag.querySelectorAll('.line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #methods .m')];
+    const parts = [...bag.querySelectorAll('#baghead, .line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #totnote, #payhead, #methods .m')];
     parts.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(' + (10 * u) + 'px)' }, { opacity: getComputedStyle(el).opacity, transform: 'none' }],
       { duration: 480, delay: 180 + i * 60, easing: EASE_M, fill: 'backwards' }));
     // the top edge has landed: the bag's own title and chip take over in exactly the same place
@@ -985,6 +996,7 @@ body{display:flex;align-items:center;justify-content:center}
       phone.classList.add('carry-swap'); phone.classList.remove('bag-carry'); void panel.offsetHeight;
       document.querySelector('.panel .btns').getAnimations().forEach(a => a.cancel());
       document.querySelector('.panel .btn.sec').getAnimations().forEach(a => a.cancel());
+      [document.querySelector('.panel .title'), $('chip')].forEach(el => el.getAnimations().filter(a => a.effect && a.effect.getKeyframes().some(k => k.translate)).forEach(a => a.cancel()));
       requestAnimationFrame(() => { phone.classList.remove('carry-swap'); resetChip(); });
     }, 640);
   }
@@ -1273,7 +1285,7 @@ body{display:flex;align-items:center;justify-content:center}
   // ---------- redlines: press S (or tap with three fingers). Text is measured by its text box, as in Figma; values are whole Figma units ----------
   (function(){
     const RL_SEL = ['.title', '.chip', '.price', '.btn', '.lab-get', '.dots', '.heart', '.cart', '.back', '.sizer .head', '.sizer .gtog', '.sizer .grid4',
-      '.bag-title', '.line .szchip', '.line .step', '#addsize', '#genhead', '#gtog', '#pickhead', '#grid', '.bag .rule', '.bag .total', '#methods .m',
+      '.bag-title', '#baghead', '#totnote', '#payhead', '.line .szchip', '.line .step', '#addsize', '#genhead', '#gtog', '#pickhead', '#grid', '.bag .rule', '.bag .total', '#methods .m',
       '.ocard', '.okeep', '.ck-title', '.ck-back', '.ck-sec', '.ck-place'].join(',');
     let on = false, timer = null;
     const layer = document.createElement('div');
