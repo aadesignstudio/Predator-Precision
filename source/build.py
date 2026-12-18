@@ -60,8 +60,8 @@ body{display:flex;align-items:center;justify-content:center}
      The prototype fills the screen on phones, so fixing these changes nothing visually. */
   .phone .panel,.phone .order,.phone .payscrim{position:fixed}
   /* 16 under the buttons on phones; the 40 in Figma was home-indicator clearance */
-  html .phone.is-open .panel{height:calc(var(--u)*251.6 + var(--sab))}
-  html .phone.is-open.is-sizing .panel{height:calc(var(--u)*617.68 + var(--sab))}
+  html .phone.is-open .panel{height:calc(var(--u)*258.6 + var(--sab))}
+  html .phone.is-open.is-sizing .panel{height:calc(var(--u)*613.68 + var(--sab))}
   html .bag{padding-bottom:calc(var(--u)*16)}
   html .okeep{bottom:calc(var(--u)*16 + var(--sab))}
   /* Apple Pay on phones: the sheet starts just under the browser top, the cue sits by the side button */
@@ -131,7 +131,7 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.carry-swap .bag > .bag-title,.phone.carry-swap .bag > #lines{transition:none!important}
 .chip .cp-pre,.chip .cp-val{display:flex;align-items:center;flex:none}
 .chip{overflow:hidden}
-.bag{position:absolute;left:0;right:0;bottom:var(--sab);padding:calc(var(--u)*24) calc(var(--u)*16 + 1px) calc(var(--u)*40);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out)}
+.bag{position:absolute;left:0;right:0;bottom:var(--sab);padding:calc(var(--u)*32) calc(var(--u)*16 + 1px) calc(var(--u)*40);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out)}
 .phone.is-bagview .bag{opacity:1;transition:none}
 .phone.is-bagview.is-open .bag{pointer-events:auto}
 /* same build as the Get it now sheet: each part rises and fades in, top to bottom */
@@ -146,35 +146,36 @@ body{display:flex;align-items:center;justify-content:center}
 .bag .g{color:#fff;display:block}
 .lbl{box-sizing:border-box;height:calc(var(--u)*27.04);padding-top:calc(var(--u)*.96);display:flex;align-items:flex-start;flex:none}
 .lbl .g{color:rgba(255,255,255,.5)}
-.lbl.note{height:calc(var(--u)*13.8);padding-top:calc(var(--u)*1.2);margin-top:calc(var(--u)*8);margin-bottom:calc(var(--u)*48)}   /* room above the buttons */
-.phone.is-picking .lbl.note{margin-bottom:calc(var(--u)*24)}   /* while a size is being picked, the grid needs the room */
-.bag-title{margin-top:calc(var(--u)*9.2);margin-bottom:calc(var(--u)*13.2)}
+.lbl.note{height:calc(var(--u)*13.8);padding-top:calc(var(--u)*1.2);margin-top:calc(var(--u)*4);margin-bottom:calc(var(--u)*32)}
+.bag-title{margin-top:calc(var(--u)*16.96);margin-bottom:calc(var(--u)*16.7)}
+#baghead .g{color:#fff}   /* Your bag at full opacity */
 .bag-title .g{display:block}
-.line{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*40);margin-bottom:calc(var(--u)*8)}
-.szchip{height:calc(var(--u)*32);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
+.line{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*32);margin-bottom:calc(var(--u)*8)}
+.szchip{height:calc(var(--u)*31);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
 .szchip.editing{background:#fff}.szchip.editing .g{color:#000}
 .step{display:flex;align-items:center;gap:calc(var(--u)*6)}
-.step i{width:calc(var(--u)*40);height:calc(var(--u)*40);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;transition:transform .2s var(--ease-out),background .2s}
+.step i{width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:calc(var(--u)*6);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;transition:transform .2s var(--ease-out),background .2s}
 .step i:active{transform:scale(.92);background:rgba(255,255,255,.12)}
 .step i svg{width:calc(var(--u)*12);height:calc(var(--u)*12);color:#fff;overflow:visible}
 .step .n{min-width:calc(var(--u)*26);display:grid;place-items:center}
-.addsize{height:calc(var(--u)*31);display:flex;align-items:center;align-self:flex-start;cursor:pointer;opacity:.5;margin-top:calc(var(--u)*-5.98);margin-bottom:calc(var(--u)*14.02)}
+.addsize{height:calc(var(--u)*31);display:flex;align-items:center;align-self:flex-start;cursor:pointer;opacity:.5;margin-top:calc(var(--u)*-2.48);margin-bottom:calc(var(--u)*22.02)}
 .addsize.on{opacity:1}
 .drawer{overflow:hidden;max-height:0;transition:max-height var(--dur-sheet) var(--ease-sheet)}
-.picker .pk-in{padding-top:calc(var(--u)*12)}   /* 16 under Add another size + 20 = 36 above Gender, same as toggle to Add a size */
-.gtog{position:relative;height:calc(var(--u)*44);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.1);padding:calc(var(--u)*2);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*4);margin-bottom:calc(var(--u)*36)}
+.picker .pk-in{padding-top:0}
+.prule{display:block;height:calc(var(--u)*1);background:rgba(255,255,255,.1);margin-bottom:calc(var(--u)*12)}   /* hairline, then 12 to the Gender text box */
+.phone.sz-show .sizer > .prule{opacity:1;transition:opacity .4s var(--ease-fade) .08s}
+.gtog{position:relative;height:calc(var(--u)*44);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.1);padding:calc(var(--u)*2);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*4);margin-bottom:calc(var(--u)*24)}
 .gtog .thumb{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*2);bottom:calc(var(--u)*2);width:calc(50% - var(--u)*4);border-radius:calc(var(--u)*10);background:#fff;transition:transform .5s var(--ease-move)}
 .gtog.w .thumb{transform:translateX(calc(100% + var(--u)*4))}
 .gopt{position:relative;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gopt .g{color:#fff;transition:color .35s var(--ease-fade)}
 .gtog:not(.w) .gopt[data-g=M] .g,.gtog.w .gopt[data-g=W] .g{color:#0e0e0e}
-.picker .head{box-sizing:border-box;height:calc(var(--u)*27.04);padding-top:calc(var(--u)*.96);display:flex;align-items:flex-start;opacity:.5}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*8);padding-bottom:calc(var(--u)*24)}
+.picker .head{box-sizing:border-box;height:calc(var(--u)*23.04);padding-top:calc(var(--u)*.96);display:flex;align-items:flex-start;opacity:.5}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*8);padding-bottom:calc(var(--u)*32)}
 .cell{height:calc(var(--u)*43);border-radius:calc(var(--u)*8);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
 .cell:active{background:rgba(255,255,255,.12)}
 .cell.sel{background:#fff}.cell.sel .g{color:#000}
-.rule{height:0;background:none;margin-bottom:calc(var(--u)*32)}
-.phone.is-picking .rule{margin-bottom:calc(var(--u)*24)}   /* 56 above subtotal; 48 below the grid while picking so it fits */   /* no line: the 48 between groups does the separating */
+.rule{height:calc(var(--u)*1);background:rgba(255,255,255,.1);margin-bottom:calc(var(--u)*12)}   /* hairline above subtotal, 12 to its text box */
 .total{display:flex;justify-content:space-between;align-items:center;height:calc(var(--u)*13.8);margin-bottom:0}   /* hugs the text box (15 × 92%) */
 .total .l .g{color:rgba(255,255,255,.5)}
 .methods .m,.m.ghost{height:calc(var(--u)*52);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:flex;align-items:center;padding:0 calc(var(--u)*18);margin-bottom:calc(var(--u)*8);cursor:pointer}
@@ -240,17 +241,17 @@ body{display:flex;align-items:center;justify-content:center}
 .panel .lab-get .g{color:#fff}
 .panel .inner{position:absolute;inset:0;pointer-events:none}
 .panel .inner > *{opacity:0;transform:translateY(calc(var(--u)*10));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
-.panel .title{top:calc(var(--u)*25.2);left:calc(var(--u)*16 + 1px)}
+.panel .title{top:calc(var(--u)*33.2);left:calc(var(--u)*16 + 1px)}
 .panel .title .g,.panel .price .g{color:#fff}
-.panel .price{top:calc(var(--u)*75.6 + (var(--u)*32 - 7.6 * var(--kA)) / 2);left:auto;right:calc(var(--u)*16 + 1px)}
-.chip{left:calc(var(--u)*16 + 1px);right:auto;top:calc(var(--u)*75.6);height:calc(var(--u)*32);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.panel .price{top:calc(var(--u)*75.6 + (var(--u)*31 - 7.6 * var(--kA)) / 2);left:auto;right:calc(var(--u)*16 + 1px)}
+.chip{left:calc(var(--u)*16 + 1px);right:auto;top:calc(var(--u)*75.6);height:calc(var(--u)*31);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .chip .g{color:#fff;transition:color .2s var(--ease-out)}
 .chip{transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move),background-color .2s var(--ease-out)!important}
 .phone.is-sizing .panel .chip{background:#fff}
 .phone.is-sizing .panel .chip .g{color:#0e0e0e}
 /* size picker inside the Get it now sheet */
-.sizer{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*143.6);width:calc(var(--u)*370)}
-.sizer .head{box-sizing:border-box;height:calc(var(--u)*27.04);padding-top:calc(var(--u)*.96);display:flex;align-items:flex-start}
+.sizer{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*138.6);width:calc(var(--u)*370)}
+.sizer .head{box-sizing:border-box;height:calc(var(--u)*23.04);padding-top:calc(var(--u)*.96);display:flex;align-items:flex-start}
 .sizer .head .g{color:#fff}
 .sizer > *{opacity:0}
 .phone.sz-show .sizer > .head{opacity:.5}
@@ -262,9 +263,9 @@ body{display:flex;align-items:center;justify-content:center}
 .sizer .cell{transition:background-color .2s var(--ease-out)}
 .phone.sz-show .sizer{pointer-events:auto!important}
 .btns{transition:top var(--dur-sheet) var(--ease-sheet)!important}
-.phone.is-sizing .btns{top:calc(var(--u)*497.68)}
-.phone.is-open.is-sizing .panel{height:calc(var(--u)*641.68 + var(--sab))}
-.btns{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*131.6);width:calc(var(--u)*370);height:calc(var(--u)*104);display:flex;flex-direction:column;gap:calc(var(--u)*8);opacity:1!important;transform:none!important}
+.phone.is-sizing .btns{top:calc(var(--u)*493.68)}
+.phone.is-open.is-sizing .panel{height:calc(var(--u)*637.68 + var(--sab))}
+.btns{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*138.6);width:calc(var(--u)*370);height:calc(var(--u)*104);display:flex;flex-direction:column;gap:calc(var(--u)*8);opacity:1!important;transform:none!important}
 .btn{flex:0 0 calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;opacity:0;transform:translateY(calc(var(--u)*12));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .btn:active{transform:scale(.97)!important}
 .btn.sec{background:rgba(255,255,255,.05)}
@@ -291,7 +292,7 @@ body{display:flex;align-items:center;justify-content:center}
 
 /* states */
 .phone.is-open .scrim{opacity:1;pointer-events:auto;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity var(--dur-scrim) var(--ease-fade),-webkit-backdrop-filter 1.1s var(--ease-fade),backdrop-filter 1.1s var(--ease-fade)}
-.phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*275.6 + var(--sab));border-radius:calc(var(--u)*24) calc(var(--u)*24) 0 0;cursor:default}
+.phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*282.6 + var(--sab));border-radius:calc(var(--u)*24) calc(var(--u)*24) 0 0;cursor:default}
 .phone.is-open .panel .lab-get{opacity:0;transition:opacity .14s var(--ease-out)}
 .panel .lab-co{opacity:0}
 .panel .lab-co .g{color:#fff}
@@ -362,8 +363,9 @@ body{display:flex;align-items:center;justify-content:center}
 /* ---------- checkout: the cart sheet grows into the page ---------- */
 .phone.is-checkout .panel{border-radius:0!important;background:#0f0f0f!important;cursor:default}
 .phone.is-checkout .bag{opacity:0!important;pointer-events:none!important;transition:opacity .28s var(--ease-fade)!important}
-.ck{inset:0;visibility:hidden;pointer-events:none;color:#fff;transition:visibility 0s linear .5s}
-.phone.is-checkout .ck{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.ck{inset:0;visibility:hidden;opacity:0;pointer-events:none;color:#fff;transition:opacity .16s var(--ease-fade),visibility 0s linear .5s}
+.phone.is-checkout .ck{visibility:visible;opacity:1;pointer-events:auto;transition:visibility 0s,opacity 0s}
+.phone.ck-return .bag{transition:opacity .3s var(--ease-fade) .14s!important}   /* back from checkout: the page clears first, then the bag returns */
 .ck .g{color:#fff}
 .ck .dim .g,.ck .g.dim{color:rgba(255,255,255,.5)}
 .ck .rise{opacity:0;transform:translateY(calc(var(--u)*10));transition:opacity .3s var(--ease-fade),transform .4s var(--ease-move)}
@@ -460,7 +462,7 @@ body{display:flex;align-items:center;justify-content:center}
       <div class="u title">__TITLE__</div>
       <div class="u price">__PRICE__</div>
       <div class="u chip" id="chip" role="button" aria-label="Change size">__CHIP__</div>
-      <div class="u sizer" id="sizer"><div class="head" id="szgenhead"></div><div class="gtog" id="szgtog" role="radiogroup" aria-label="Gender"><i class="thumb"></i><div class="gopt" data-g="M" role="radio"></div><div class="gopt" data-g="W" role="radio"></div></div><div class="head" id="szhead"></div><div class="grid4" id="szgrid"></div></div>
+      <div class="u sizer" id="sizer"><i class="prule"></i><div class="head" id="szgenhead"></div><div class="gtog" id="szgtog" role="radiogroup" aria-label="Gender"><i class="thumb"></i><div class="gopt" data-g="M" role="radio"></div><div class="gopt" data-g="W" role="radio"></div></div><div class="head" id="szhead"></div><div class="grid4" id="szgrid"></div></div>
       <div class="u btns">
         <div class="btn pri" id="applepay">__APPLEPAY2__</div>
         <div class="btn sec" id="add">
@@ -475,7 +477,7 @@ body{display:flex;align-items:center;justify-content:center}
       <div class="bag-title">__TITLE__</div>
       <div id="lines"></div>
       <div class="addsize" id="addsize"></div>
-      <div class="drawer picker" id="picker"><div class="pk-in"><div class="head" id="genhead"></div><div class="gtog" id="gtog" role="radiogroup" aria-label="Gender"><i class="thumb"></i><div class="gopt" data-g="M" role="radio"></div><div class="gopt" data-g="W" role="radio"></div></div><div class="head" id="pickhead"></div><div class="grid4" id="grid"></div></div></div>
+      <div class="drawer picker" id="picker"><div class="pk-in"><i class="prule"></i><div class="head" id="genhead"></div><div class="gtog" id="gtog" role="radiogroup" aria-label="Gender"><i class="thumb"></i><div class="gopt" data-g="M" role="radio"></div><div class="gopt" data-g="W" role="radio"></div></div><div class="head" id="pickhead"></div><div class="grid4" id="grid"></div></div></div>
       <div class="rule"></div>
       <div class="total"><span class="l" id="totL"></span><span class="r" id="totR"></span></div>
       <div class="lbl note" id="totnote"></div>
@@ -1262,12 +1264,31 @@ body{display:flex;align-items:center;justify-content:center}
     document.querySelectorAll('#ck .fld.bad').forEach(f => f.classList.remove('bad'));
     panel.style.height = phone.getBoundingClientRect().height + 'px';   // the cart sheet grows into the page
     phone.classList.add('is-checkout'); state = 'checkout'; haptic([6]);
+    clipCkToSheet();
+  }
+  // the checkout page lives inside the sheet: it is clipped to the sheet's top edge every frame, both ways,
+  // so its header can never show above the sheet while the sheet is still rising or falling
+  let ckRAF = 0;
+  function clipCkToSheet(){
+    const ck = $('ck'), t0 = performance.now();
+    cancelAnimationFrame(ckRAF);
+    let still = 0, last = -1;
+    const step = () => {
+      const ph = phone.getBoundingClientRect(), top = Math.max(0, panel.getBoundingClientRect().top - ph.top);
+      const r = getComputedStyle(panel).borderTopLeftRadius;
+      ck.style.clipPath = ck.style.webkitClipPath = 'inset(' + top + 'px 0 0 0 round ' + r + ' ' + r + ' 0 0)';
+      still = Math.abs(top - last) < 0.01 ? still + 1 : 0; last = top;
+      if (performance.now() - t0 < 2000 && (still < 8 || performance.now() - t0 < 300)) ckRAF = requestAnimationFrame(step);
+    };
+    step();
   }
   function closeCheckout(){
     if (state !== 'checkout') return;
     document.activeElement && document.activeElement.blur && document.activeElement.blur();
+    phone.classList.add('ck-return'); setTimeout(() => phone.classList.remove('ck-return'), 700);
     phone.classList.remove('is-checkout'); state = 'sheet';
     sizeDrawers();                                                      // back down to the cart's height
+    clipCkToSheet();
   }
   $('ckback').addEventListener('click', closeCheckout);
   document.querySelectorAll('#ck .opt').forEach(o => o.addEventListener('click', () => { ship = o.dataset.ship; renderCheckout(); }));
@@ -1308,7 +1329,7 @@ body{display:flex;align-items:center;justify-content:center}
   // ---------- redlines: press S (or tap with three fingers). Text is measured by its text box, as in Figma; values are whole Figma units ----------
   (function(){
     const RL_SEL = ['.title', '.chip', '.price', '.btn', '.lab-get', '.dots', '.heart', '.cart', '.back', '.sizer .head', '.sizer .gtog', '.sizer .grid4',
-      '.bag-title', '#baghead', '#totnote', '.line .szchip', '.line .step', '#addsize', '#genhead', '#gtog', '#pickhead', '#grid', '.bag .rule', '.bag .total', '#methods .m',
+      '.bag-title', '#baghead', '#totnote', '.line .szchip', '.line .step', '#addsize', '#picker .prule', '.sizer .prule', '#genhead', '#gtog', '#pickhead', '#grid', '.bag .rule', '.bag .total', '#methods .m',
       '.ocard', '.okeep', '.ck-title', '.ck-back', '.ck-sec', '.ck-place'].join(',');
     let on = false, timer = null;
     const layer = document.createElement('div');
