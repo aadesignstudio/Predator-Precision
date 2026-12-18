@@ -329,11 +329,13 @@ html.landing .boot,html.landing .title,html.landing .price,html.landing .back,ht
 .boot video.on{opacity:1}
 /* the order placed page is its own page load, so iOS sets its status bar and toolbar from a page that is white
    from the first frame; the two loads crossfade */
-@view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.5s;animation-timing-function:cubic-bezier(0.45, 0, 0.2, 1)}
+/* the reload always happens on plain white: the page fades to white first, so white swaps for white and nothing can flash */
+.phone.to-white .order{opacity:1;visibility:visible;transition:opacity .45s var(--ease-fade),visibility 0s}
+.phone.to-white .ostack,.phone.to-white .odsheet,.phone.to-white .odscrim{visibility:hidden}
 html.boot-placed,html.boot-placed body{background:#fff}
 html.boot-placed .phone > :not(.order){display:none!important}
 html.boot-placed .order{opacity:1!important;visibility:visible!important;transition:none!important}
+html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the entrance starts */
 /* ---------- order placed (Figma H05): white page, check, four lines, the boot coming toward you ---------- */
 .order{inset:0;background:#fff;color:#000;opacity:0;visibility:hidden;transition:opacity .6s var(--ease-fade),visibility 0s linear .6s;overflow:hidden}
 .phone.is-placed .order{opacity:1;visibility:visible;transition:opacity .6s var(--ease-fade),visibility 0s}
@@ -1457,7 +1459,8 @@ html.boot-placed .order{opacity:1!important;visibility:visible!important;transit
   function goPlaced(){
     try {
       sessionStorage.setItem('pp-order', JSON.stringify(lastOrder));
-      location.replace(location.pathname + '?placed=1');
+      phone.classList.add('to-white');                       // fade to plain white, then load the order page on white
+      setTimeout(() => location.replace(location.pathname + '?placed=1'), 480);
     } catch (e) { state = 'placed'; enterPlaced(); }
   }
   let cleanTimer = 0;
@@ -1886,6 +1889,7 @@ html.boot-placed .order{opacity:1!important;visibility:visible!important;transit
       state = 'placed'; vid.pause();
       phone.classList.add('is-placed', 'placed-clean');
       enterPlaced(); clearTimeout(cleanTimer);
+      document.documentElement.classList.add('placed-go');
     } else {
       document.documentElement.classList.remove('boot-placed');
       history.replaceState(null, '', location.pathname);
