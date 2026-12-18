@@ -99,6 +99,9 @@ body{display:flex;align-items:center;justify-content:center}
 .par{position:absolute;top:0;bottom:0;left:-36%;right:-36%;will-change:transform}
 .boot{position:absolute;inset:0}
 .boot video,.boot canvas{position:absolute;left:calc(var(--u)*(-6.55 + 402*0.36));top:calc(var(--u)*-35.4);width:calc(var(--u)*422.6);height:calc(var(--u)*563.5);display:block;object-fit:cover;pointer-events:none;background:#fff}
+/* the video's edges feather into the page, so no colour difference between video and page can ever draw a line
+   (the boot spans 21-79% across and 7-92% down, clear of the feather) */
+.boot video,.boot canvas{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 5%,#000 94%,transparent 100%),linear-gradient(to right,transparent 0,#000 8%,#000 92%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 5%,#000 94%,transparent 100%),linear-gradient(to right,transparent 0,#000 8%,#000 92%,transparent 100%);mask-composite:intersect}
 .shot{position:absolute;left:50%;top:auto;bottom:0;width:calc(100% / 1.72 + 1px);height:min(100%, calc(var(--u)*502.95 + 4px));object-position:50% 50%;margin-left:calc(-100% / 3.44 - .5px);object-fit:cover;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
 .ph{position:absolute;inset:0;display:grid;place-items:center}
 .ph i{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 46%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%)}
