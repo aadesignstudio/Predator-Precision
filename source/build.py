@@ -19,7 +19,7 @@ html = r'''<!DOCTYPE html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ffffff">
-<script>if (/[?&]placed=1\b/.test(location.search)) document.documentElement.classList.add("boot-placed");</script>
+<script>if (/[?&]placed=1\b/.test(location.search)) document.documentElement.classList.add("boot-placed"); else document.documentElement.classList.add("landing");</script>
 <title>Predator Precision · prototype</title>
 <meta name="claude:search" content="Interactive mobile prototype of a sneaker product page and checkout flow for a football boot. Tap Get it now to open a size sheet, add to bag, pay with Apple Pay and see an order placed screen. Tilt the phone or drag to rotate the boot. Monospaced black and white e-commerce UI concept.">
 <style>
@@ -98,10 +98,10 @@ body{display:flex;align-items:center;justify-content:center}
 .slide{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;will-change:transform;backface-visibility:hidden}
 .par{position:absolute;top:0;bottom:0;left:-36%;right:-36%;will-change:transform}
 .boot{position:absolute;inset:0}
-.boot video,.boot canvas{position:absolute;left:calc(var(--u)*(-6.55 + 402*0.36));top:calc(var(--u)*-35.4);width:calc(var(--u)*422.6);height:calc(var(--u)*563.5);display:block;object-fit:cover;pointer-events:none;background:#fff}
+.boot video,.boot canvas,.boot .bposter{position:absolute;left:calc(var(--u)*(-6.55 + 402*0.36));top:calc(var(--u)*-35.4);width:calc(var(--u)*422.6);height:calc(var(--u)*563.5);display:block;object-fit:cover;pointer-events:none;background:#fff}
 /* the video's edges feather into the page, so no colour difference between video and page can ever draw a line
    (the boot spans 21-79% across and 7-92% down, clear of the feather) */
-.boot video,.boot canvas{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 5%,#000 94%,transparent 100%),linear-gradient(to right,transparent 0,#000 8%,#000 92%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 5%,#000 94%,transparent 100%),linear-gradient(to right,transparent 0,#000 8%,#000 92%,transparent 100%);mask-composite:intersect}
+.boot video,.boot canvas,.boot .bposter{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 5%,#000 94%,transparent 100%),linear-gradient(to right,transparent 0,#000 8%,#000 92%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 5%,#000 94%,transparent 100%),linear-gradient(to right,transparent 0,#000 8%,#000 92%,transparent 100%);mask-composite:intersect}
 .shot{position:absolute;left:50%;top:auto;bottom:0;width:calc(100% / 1.72 + 1px);height:min(100%, calc(var(--u)*502.95 + 4px));object-position:50% 50%;margin-left:calc(-100% / 3.44 - .5px);object-fit:cover;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
 .ph{position:absolute;inset:0;display:grid;place-items:center}
 .ph i{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 46%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%)}
@@ -335,6 +335,11 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-paid .cue{opacity:0;transition-delay:0s}
 
 /* order placed */
+/* landing: nothing shows until the asset is ready; the video stays invisible until its first real frame is on screen,
+   with the poster (that same frame) under it, so iOS's black video layer is never seen */
+html.landing .boot,html.landing .title,html.landing .price,html.landing .back,html.landing .heart,html.landing .cart,html.landing .dots,html.landing .panel{opacity:0!important}
+.boot video{opacity:0;transition:opacity .2s linear}
+.boot video.on{opacity:1}
 /* the order placed page is its own page load, so iOS sets its status bar and toolbar from a page that is white
    from the first frame; the two loads crossfade */
 @view-transition{navigation:auto}
@@ -466,7 +471,7 @@ html.boot-placed .order{opacity:1!important;visibility:visible!important;transit
   <div class="u title">__TITLE__</div>
   <div class="u price">__PRICE__</div>
   <div class="u stage" id="stage">
-    <div class="slide"><div class="par"><div class="boot" id="boot"><video id="loop" poster="poster.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-label="Predator Precision David Beckham"><source src="boot-loop-hevc.mp4" type='video/mp4; codecs="hvc1"'><source src="boot-loop-h264.mp4" type="video/mp4"></video></div></div></div>
+    <div class="slide"><div class="par"><div class="boot" id="boot"><img class="bposter" id="bposter" src="poster.jpg" alt="" decoding="async" fetchpriority="high"><video id="loop" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-label="Predator Precision David Beckham"><source src="boot-loop-hevc.mp4" type='video/mp4; codecs="hvc1"'><source src="boot-loop-h264.mp4" type="video/mp4"></video></div></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g01.webp" alt="Shoebox engraved with England vs Greece, Manchester, 06.10.2001" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" data-fy="0.488" data-ty="0.45" src="g02.webp" alt="Predator Precision x-ray, top view" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g03.webp" alt="Predator Precision in low light" decoding="async" draggable="false"></div></div>
@@ -1305,9 +1310,10 @@ html.boot-placed .order{opacity:1!important;visibility:visible!important;transit
     const R = ($('dots').getBoundingClientRect().top - $('stage').getBoundingClientRect().top) / u;   // room between stage top and the dots
     const s = Math.min(1, R / (456 + 69));                           // shrink only when the boot and its gaps no longer fit
     const top = (R - 456 * s) * 26 / 69;                             // spare space split 26 : 43, as in the frame
-    v.style.top = ((top - 61.4 * s) * u).toFixed(2) + 'px';   // the x-ray loop: its heel sits 6.5 lower in frame, so the heel stays put and the boot grows ~20 upward
-    v.style.transformOrigin = '50% 0';
-    v.style.transform = s < 1 ? 'scale(' + s.toFixed(4) + ')' : '';
+    [v, $('bposter')].forEach(el => { if (!el) return;
+      el.style.top = ((top - 61.4 * s) * u).toFixed(2) + 'px';   // the x-ray loop: its heel sits 6.5 lower in frame, so the heel stays put and the boot grows ~20 upward
+      el.style.transformOrigin = '50% 0';
+      el.style.transform = s < 1 ? 'scale(' + s.toFixed(4) + ')' : ''; });
   }
   layoutBoot();
   addEventListener('resize', layoutBoot);
@@ -1537,6 +1543,9 @@ html.boot-placed .order{opacity:1!important;visibility:visible!important;transit
   // --- boot loop ---
   const vid = $('loop');
   const play = () => { const p = vid.play(); if (p && p.catch) p.catch(() => {}); };
+  const showVid = () => vid.classList.add('on');
+  if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(() => requestAnimationFrame(showVid));
+  else vid.addEventListener('playing', () => setTimeout(showVid, 120), { once: true });
   play();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !userPaused) play(); });
   ['touchend','click'].forEach(ev => document.addEventListener(ev, () => { if (!userPaused) play(); }, { once: true, passive: true }));
@@ -1659,6 +1668,28 @@ html.boot-placed .order{opacity:1!important;visibility:visible!important;transit
     haptic([5]);
   }
   render();
+  // ---------- landing: the boot fades up and grows in from its heel, then the page arrives in reading order ----------
+  if (document.documentElement.classList.contains('landing')) {
+    let landed = false;
+    const land = () => {
+      if (landed) return; landed = true;
+      const html = document.documentElement, boot = $('boot');
+      const vr = vid.getBoundingClientRect(), br = boot.getBoundingClientRect();
+      const heelX = vr.left + vr.width / 2 - br.left, heelY = vr.top + vr.height * 0.9227 - br.top;   // the heel, in the boot's box
+      html.classList.remove('landing');
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      boot.style.transformOrigin = heelX.toFixed(1) + 'px ' + heelY.toFixed(1) + 'px';
+      boot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: EASE_FADE, fill: 'backwards' });
+      boot.animate([{ transform: 'scale(0.9)' }, { transform: 'none' }], { duration: 1400, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' });
+      reveal([[$('back'), null, 200], [document.querySelector('.phone > .heart'), null, 220], [$('cart'), null, 240],
+              [document.querySelector('.phone > .title'), null, 280], [document.querySelector('.phone > .price'), null, 320], [$('dots'), null, 560]]);
+      panel.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 620, delay: 420, easing: EASE_SHEET, fill: 'backwards' });
+    };
+    const bp = $('bposter');
+    if (bp.complete && bp.naturalWidth) requestAnimationFrame(land);
+    else { bp.addEventListener('load', () => requestAnimationFrame(land), { once: true }); bp.addEventListener('error', land, { once: true }); }
+    setTimeout(land, 1500);   // never wait longer than this for the poster
+  }
   if (document.documentElement.classList.contains('boot-placed')) {
     let data = null;
     try { data = JSON.parse(sessionStorage.getItem('pp-order') || 'null'); } catch (e) {}
