@@ -109,9 +109,9 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.bag-carry.is-bagview .panel .inner{visibility:visible}
 .phone.bag-carry.is-bagview .panel .inner > .sizer{visibility:hidden}
 .phone.bag-carry .panel .inner > .price{opacity:0!important;transition:opacity .22s var(--ease-fade)!important}
-.phone.bag-carry .panel .inner .btn.pri{visibility:hidden}
+.phone.bag-carry .panel .inner .btns{visibility:hidden}
+.lab.snapnow{transition:none!important}
 .phone.bag-carry .bbtns #bagpay,.phone.bag-carry .bbtns #more{transition:none!important}
-.phone.bag-carry .bbtns #more{visibility:hidden}   /* the sheet's own button carries the label until the handover */
 .phone.bag-carry .bag > .bag-title{opacity:0!important;transform:none!important;transition:none!important}
 .phone.bag-carry .bag > #lines{transform:none!important}
 .phone.bag-carry .bag #lines .line:first-child .szchip{opacity:0!important}
@@ -269,6 +269,10 @@ body{display:flex;align-items:center;justify-content:center}
 .check path{stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .42s var(--ease-out) .06s}
 .lab-added:not(.hide) .check{transform:scale(1)}
 .lab-added:not(.hide) .check path{stroke-dashoffset:0}
+.check.done{transform:none!important}.check.done path{stroke-dashoffset:0!important;transition:none!important}
+#more .lab .g{color:#fff}
+#more .lab,#more .lab.hide{transform:none!important;transition:opacity .2s var(--ease-fade)}
+#more .lab:not(.hide){transition-delay:.14s}   /* out, then in: the words change, nothing moves */
 
 /* states */
 .phone.is-open .scrim{opacity:1;pointer-events:auto;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity var(--dur-scrim) var(--ease-fade),-webkit-backdrop-filter 1.1s var(--ease-fade),backdrop-filter 1.1s var(--ease-fade)}
@@ -909,7 +913,10 @@ body{display:flex;align-items:center;justify-content:center}
     $('totnote').innerHTML = T('Free shipping · tax at checkout', 'A');
     $('totR').innerHTML = T('$' + total().toLocaleString('en-US'), 'A');
     $('methods').innerHTML = ['Credit or debit card', 'Shop Pay', 'PayPal', 'Afterpay'].map(m => '<div class="m" data-method="' + m + '">' + T(m, 'A') + '</div>').join('') + '<div class="pad"></div>';
-    $('more').innerHTML = '<div class="lab">' + T('Checkout', 'A') + '</div>';
+    if (!$('more').dataset.built) {
+      $('more').dataset.built = '1';
+      $('more').innerHTML = '<div class="lab lab-a2 hide"><svg class="g check done" viewBox="19 477 11.4 8.9" aria-hidden="true"><path d="M20 481.707L23 484.707L29 478.207" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none"/></svg>' + T('Added to bag', 'A', 't') + '</div><div class="lab lab-c2">' + T('Checkout', 'A') + '</div>';
+    }
     phone.classList.toggle('methods-open', methodsOpen);
     sizeDrawers();
   }
@@ -1170,7 +1177,6 @@ body{display:flex;align-items:center;justify-content:center}
     const u = phone.getBoundingClientRect().width / 402;
     const EASE_S = 'cubic-bezier(0.32, 0.72, 0, 1)', EASE_F = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_M = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
     const top0 = panel.getBoundingClientRect().top;
-    const priTop0 = document.querySelector('.panel .btn.pri').getBoundingClientRect().top;
     haptic([6]);
     picking = null; methodsOpen = false;
     phone.classList.add('bag-carry', 'is-bagview');
@@ -1181,12 +1187,11 @@ body{display:flex;align-items:center;justify-content:center}
     const sT = document.querySelector('.panel .title').getBoundingClientRect().top - top0, bT = bag.querySelector('.bag-title').getBoundingClientRect().top - bag.getBoundingClientRect().top;
     const drop = bT - sT;
     [document.querySelector('.panel .title'), $('chip')].forEach(el => el.animate([{ translate: '0 0' }, { translate: '0 ' + drop + 'px' }], { duration: 620, easing: EASE_S, fill: 'forwards' }));
-    // the sheet's button row holds its place on screen while the top edge moves; Added to bag fades out of it
-    document.querySelector('.panel .btns').animate([{ translate: '0 0' }, { translate: '0 ' + (-dTop) + 'px' }], { duration: 620, easing: EASE_S, fill: 'forwards' });
-    setTimeout(() => { labAdded.classList.add('hide'); labKeep.classList.remove('hide'); }, 200);   // the label changes; the button stays
-    // the bag's Apple Pay starts exactly where the sheet's was, and settles 56 lower
-    const pay = $('bagpay'); const dy = priTop0 - pay.getBoundingClientRect().top;
-    pay.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 620, easing: EASE_S });
+    // the bag's buttons take over at once: the same two buttons, in the same place, pinned to the bottom of the screen
+    const a2 = $('more').querySelector('.lab-a2'), c2 = $('more').querySelector('.lab-c2');
+    a2.classList.add('snapnow'); c2.classList.add('snapnow'); a2.classList.remove('hide'); c2.classList.add('hide'); void a2.offsetWidth;
+    a2.classList.remove('snapnow'); c2.classList.remove('snapnow');
+    setTimeout(() => { a2.classList.add('hide'); c2.classList.remove('hide'); }, 200);   // the label changes; the button stays
     // everything new cascades in, top first
     const parts = [...bag.querySelectorAll('#baghead, .line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #totnote')];
     parts.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(' + (10 * u) + 'px)' }, { opacity: getComputedStyle(el).opacity, transform: 'none' }],
@@ -1195,8 +1200,6 @@ body{display:flex;align-items:center;justify-content:center}
     setTimeout(() => {
       if (!phone.classList.contains('is-bagview')) return;
       phone.classList.add('carry-swap'); phone.classList.remove('bag-carry'); void panel.offsetHeight;
-      document.querySelector('.panel .btns').getAnimations().forEach(a => a.cancel());
-      document.querySelector('.panel .btn.sec').getAnimations().forEach(a => a.cancel());
       [document.querySelector('.panel .title'), $('chip')].forEach(el => el.getAnimations().filter(a => a.effect && a.effect.getKeyframes().some(k => k.translate)).forEach(a => a.cancel()));
       requestAnimationFrame(() => { phone.classList.remove('carry-swap'); resetChip(); });
     }, 640);
