@@ -125,6 +125,7 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.bag-carry .panel .inner .btns{visibility:hidden}
 .lab.snapnow{transition:none!important}
 .phone.bag-carry .bbtns #bagpay,.phone.bag-carry .bbtns #more{transition:none!important}
+.phone.bag-carry .panel{transition:height .76s cubic-bezier(0.33, 0, 0.15, 1),background-color .5s var(--ease-fade),border-radius .5s var(--ease-fade),transform .5s var(--ease-out),filter .5s var(--ease-out),opacity .5s var(--ease-out)}   /* the carry's own curve, shared with the title and chip */
 .phone.bag-carry .bag > .bag-title{opacity:0!important;transform:none!important;transition:none!important}
 .phone.bag-carry .bag > #lines{transform:none!important}
 .phone.bag-carry .bag #lines .line:first-child .szchip{opacity:0!important}
@@ -994,7 +995,8 @@ body{display:flex;align-items:center;justify-content:center}
   function carryToBag(){
     if (state !== 'sheet' || phone.classList.contains('is-bagview')) return;
     const u = phone.getBoundingClientRect().width / 402;
-    const EASE_S = 'cubic-bezier(0.32, 0.72, 0, 1)', EASE_F = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_M = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
+    // one curve for the whole carry: the edge, the title and the chip accelerate gently together and share a long, soft landing
+    const EASE_C = 'cubic-bezier(0.33, 0, 0.15, 1)', DUR_C = 760, EASE_F = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_M = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
     const top0 = panel.getBoundingClientRect().top;
     haptic([6]);
     picking = null; methodsOpen = false;
@@ -1007,23 +1009,26 @@ body{display:flex;align-items:center;justify-content:center}
     const drop = bT - sT;
     // the chip sits closer under the title in the bag, so it measures its own landing
     const sC = $('chip').getBoundingClientRect().top - top0, bC = bag.querySelector('.line .szchip').getBoundingClientRect().top - bag.getBoundingClientRect().top;
-    [[document.querySelector('.panel .title'), drop], [$('chip'), bC - sC]].forEach(([el, d]) => el.animate([{ translate: '0 0' }, { translate: '0 ' + d + 'px' }], { duration: 620, easing: EASE_S, fill: 'forwards' }));
+    [[document.querySelector('.panel .title'), drop], [$('chip'), bC - sC]].forEach(([el, d]) => el.animate([{ translate: '0 0' }, { translate: '0 ' + d + 'px' }], { duration: DUR_C, easing: EASE_C, fill: 'forwards' }));
     // the bag's buttons take over at once: the same two buttons, in the same place, pinned to the bottom of the screen
     const a2 = $('more').querySelector('.lab-a2'), c2 = $('more').querySelector('.lab-c2');
     a2.classList.add('snapnow'); c2.classList.add('snapnow'); a2.classList.remove('hide'); c2.classList.add('hide'); void a2.offsetWidth;
     a2.classList.remove('snapnow'); c2.classList.remove('snapnow');
     setTimeout(() => { a2.classList.add('hide'); c2.classList.remove('hide'); }, 200);   // the label changes; the button stays
     // everything new cascades in, top first
-    const parts = [...bag.querySelectorAll('#baghead, .line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #totnote')];
-    parts.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(' + (10 * u) + 'px)' }, { opacity: getComputedStyle(el).opacity, transform: 'none' }],
-      { duration: 480, delay: 180 + i * 60, easing: EASE_M, fill: 'backwards' }));
+    // Your bag sits right under the moving edge, so it only fades: any rise there would fight the edge's landing
+    const head = $('baghead');
+    head.animate([{ opacity: 0 }, { opacity: getComputedStyle(head).opacity }], { duration: 460, delay: 300, easing: EASE_F, fill: 'backwards' });
+    const parts = [...bag.querySelectorAll('.line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #totnote')];
+    parts.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(' + (6 * u) + 'px)' }, { opacity: getComputedStyle(el).opacity, transform: 'none' }],
+      { duration: 560, delay: 260 + i * 50, easing: EASE_M, fill: 'backwards' }));
     // the top edge has landed: the bag's own title and chip take over in exactly the same place
     setTimeout(() => {
       if (!phone.classList.contains('is-bagview')) return;
       phone.classList.add('carry-swap'); phone.classList.remove('bag-carry'); void panel.offsetHeight;
       [document.querySelector('.panel .title'), $('chip')].forEach(el => el.getAnimations().filter(a => a.effect && a.effect.getKeyframes().some(k => k.translate)).forEach(a => a.cancel()));
       requestAnimationFrame(() => { phone.classList.remove('carry-swap'); resetChip(); });
-    }, 640);
+    }, DUR_C + 20);
   }
 
   function switchToBag(withMethods, justAdded){
