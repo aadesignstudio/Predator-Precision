@@ -125,7 +125,6 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.bag-carry .panel .inner .btns{visibility:hidden}
 .lab.snapnow{transition:none!important}
 .phone.bag-carry .bbtns #bagpay,.phone.bag-carry .bbtns #more{transition:none!important}
-.phone.bag-carry .panel{transition:height .76s cubic-bezier(0.33, 0, 0.15, 1),background-color .5s var(--ease-fade),border-radius .5s var(--ease-fade),transform .5s var(--ease-out),filter .5s var(--ease-out),opacity .5s var(--ease-out)}   /* the carry's own curve, shared with the title and chip */
 .phone.bag-carry .bag > .bag-title{opacity:0!important;transform:none!important;transition:none!important}
 .phone.bag-carry .bag > #lines{transform:none!important}
 .phone.bag-carry .bag #lines .line:first-child .szchip{opacity:0!important}
@@ -773,6 +772,25 @@ body{display:flex;align-items:center;justify-content:center}
 
   // ---------- cart choreography: every change to the bag is measured, applied, then animated ----------
   const EASE_SHEET = 'cubic-bezier(0.32, 0.72, 0, 1)', EASE_FADE = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_MOVE = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
+  // THE REVEAL RULE, taken from the Get it now sheet: content arrives in reading order, each item starting
+  // 40ms after the one before, so the timelines overlap heavily. Every item rises 10 on the move curve (720ms)
+  // while it fades on the fade curve (500ms). The sheet itself always moves on the sheet curve (620ms).
+  const RV = { start: 160, step: 40, rise: 10, fade: 500, move: 720 };
+  function reveal(list, start = RV.start, step = RV.step){
+    const u = phone.getBoundingClientRect().width / 402, out = [];
+    list.forEach((item, i) => {
+      const [el, o, d] = Array.isArray(item) ? item : [item, null, null];
+      if (!el) return;
+      const delay = d != null ? d : start + i * step, to = o != null ? o : +getComputedStyle(el).opacity || 1;
+      out.push(el.animate([{ opacity: 0 }, { opacity: to }], { duration: RV.fade, delay, easing: EASE_FADE, fill: 'backwards' }));
+      out.push(el.animate([{ transform: 'translateY(' + (RV.rise * u) + 'px)' }, { transform: 'none' }], { duration: RV.move, delay, easing: EASE_MOVE, fill: 'backwards' }));
+    });
+    return out;
+  }
+  // a grid follows the same rule, in reading order along its diagonals (upper left to lower right)
+  function revealGrid(cells, start){
+    return reveal([...cells].map((el, i) => [el, 1, start + (Math.floor(i / 4) + i % 4) * 30]));
+  }
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function bagParts(){                       // everything in the bag that can move, keyed so it can be found again after a re-render
     const m = new Map();
@@ -862,13 +880,8 @@ body{display:flex;align-items:center;justify-content:center}
     }
     if (openingGrid) {
       // Gender, the toggle, then Add a size, in reading order; then the cells wave in from top left
-      [[$('genhead'), .5, 120], [$('gtog'), 1, 160], [$('pickhead'), .5, 220]].forEach(([el, o, d]) =>
-        el.animate([{ opacity: 0, transform: 'translateY(' + (6 * u) + 'px)' }, { opacity: o, transform: 'none' }], { duration: 480, delay: d, easing: EASE_MOVE, fill: 'backwards' }));
-      $('grid').querySelectorAll('.cell').forEach((el, i) => {
-        const r = Math.floor(i / 4), c = i % 4;
-        el.animate([{ opacity: 0, transform: 'translate(' + (-4 * u) + 'px,' + (-6 * u) + 'px) scale(.96)' }, { opacity: 1, transform: 'none' }],
-          { duration: 480, delay: 250 + (r + c) * 34, easing: EASE_MOVE, fill: 'backwards' });
-      });
+      reveal([[$('picker').querySelector('.prule'), 1], [$('genhead'), .5], [$('gtog'), 1], [$('pickhead'), .5]], 80);
+      revealGrid($('grid').querySelectorAll('.cell'), 240);
     }
   }
 
@@ -937,10 +950,8 @@ body{display:flex;align-items:center;justify-content:center}
     szClear(); szViewG = sizeG; renderSizer();
     const u = phone.getBoundingClientRect().width / 402;
     phone.classList.add('is-sizing', 'sz-show'); haptic([5]);
-    [[$('szgenhead'), .5, 120], [$('szgtog'), 1, 160], [$('szhead'), .5, 220]].forEach(([el, o, d]) =>
-      szAnims.push(el.animate([{ opacity: 0, transform: 'translateY(' + (6 * u) + 'px)' }, { opacity: o, transform: 'none' }], { duration: 480, delay: d, easing: EM, fill: 'backwards' })));
-    $('szgrid').querySelectorAll('.cell').forEach((el, i) => { const r = Math.floor(i / 4), c = i % 4;
-      szAnims.push(el.animate([{ opacity: 0, transform: 'translate(' + (-4 * u) + 'px,' + (-6 * u) + 'px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 250 + (r + c) * 34, easing: EM, fill: 'backwards' })); });
+    szAnims.push(...reveal([[$('sizer').querySelector('.prule'), 1], [$('szgenhead'), .5], [$('szgtog'), 1], [$('szhead'), .5]], 80));
+    szAnims.push(...revealGrid($('szgrid').querySelectorAll('.cell'), 240));
   }
   function closeSizer(){
     if (!phone.classList.contains('sz-show')) return;
@@ -996,7 +1007,7 @@ body{display:flex;align-items:center;justify-content:center}
     if (state !== 'sheet' || phone.classList.contains('is-bagview')) return;
     const u = phone.getBoundingClientRect().width / 402;
     // one curve for the whole carry: the edge, the title and the chip accelerate gently together and share a long, soft landing
-    const EASE_C = 'cubic-bezier(0.33, 0, 0.15, 1)', DUR_C = 760, EASE_F = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_M = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
+    const EASE_C = EASE_SHEET, DUR_C = 620, EASE_F = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_M = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
     const top0 = panel.getBoundingClientRect().top;
     haptic([6]);
     picking = null; methodsOpen = false;
@@ -1017,11 +1028,8 @@ body{display:flex;align-items:center;justify-content:center}
     setTimeout(() => { a2.classList.add('hide'); c2.classList.remove('hide'); }, 200);   // the label changes; the button stays
     // everything new cascades in, top first
     // Your bag sits right under the moving edge, so it only fades: any rise there would fight the edge's landing
-    const head = $('baghead');
-    head.animate([{ opacity: 0 }, { opacity: getComputedStyle(head).opacity }], { duration: 460, delay: 300, easing: EASE_F, fill: 'backwards' });
-    const parts = [...bag.querySelectorAll('.line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #totnote')];
-    parts.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(' + (6 * u) + 'px)' }, { opacity: getComputedStyle(el).opacity, transform: 'none' }],
-      { duration: 560, delay: 260 + i * 50, easing: EASE_M, fill: 'backwards' }));
+    // everything new arrives by the reveal rule, in reading order (the title and chip are already riding in)
+    reveal([...bag.querySelectorAll('#baghead, .line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #totnote')]);
     // the top edge has landed: the bag's own title and chip take over in exactly the same place
     setTimeout(() => {
       if (!phone.classList.contains('is-bagview')) return;
