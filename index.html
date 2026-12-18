@@ -85,7 +85,7 @@ body{display:flex;align-items:center;justify-content:center}
 .slide{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;will-change:transform;backface-visibility:hidden}
 .par{position:absolute;top:0;bottom:0;left:-36%;right:-36%;will-change:transform}
 .boot{position:absolute;inset:0}
-.boot video,.boot canvas{position:absolute;left:calc(var(--u)*(-6.0 + 402*0.36));top:calc(var(--u)*-28.9);width:calc(var(--u)*421.5);height:calc(var(--u)*562.0);display:block;object-fit:cover;pointer-events:none;background:#fff}
+.boot video,.boot canvas{position:absolute;left:calc(var(--u)*(-6.55 + 402*0.36));top:calc(var(--u)*-35.4);width:calc(var(--u)*422.6);height:calc(var(--u)*563.5);display:block;object-fit:cover;pointer-events:none;background:#fff}
 .shot{position:absolute;left:50%;top:auto;bottom:0;width:calc(100% / 1.72 + 1px);height:min(100%, calc(var(--u)*502.95 + 4px));object-position:50% 50%;margin-left:calc(-100% / 3.44 - .5px);object-fit:cover;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
 .ph{position:absolute;inset:0;display:grid;place-items:center}
 .ph i{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 46%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%)}
@@ -1482,7 +1482,7 @@ html.boot-placed .order{opacity:1!important;visibility:visible!important;transit
     const R = ($('dots').getBoundingClientRect().top - $('stage').getBoundingClientRect().top) / u;   // room between stage top and the dots
     const s = Math.min(1, R / (456 + 69));                           // shrink only when the boot and its gaps no longer fit
     const top = (R - 456 * s) * 26 / 69;                             // spare space split 26 : 43, as in the frame
-    v.style.top = ((top - 54.9 * s) * u).toFixed(2) + 'px';
+    v.style.top = ((top - 61.4 * s) * u).toFixed(2) + 'px';   // the x-ray loop: its heel sits 6.5 lower in frame, so the heel stays put and the boot grows ~20 upward
     v.style.transformOrigin = '50% 0';
     v.style.transform = s < 1 ? 'scale(' + s.toFixed(4) + ')' : '';
   }
