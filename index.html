@@ -1591,6 +1591,24 @@ html.boot-placed .order{opacity:1!important;visibility:visible!important;transit
   $('f-exp').addEventListener('input', (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 4); e.target.value = d.length > 2 ? d.slice(0, 2) + ' / ' + d.slice(2) : d; });
   $('f-cvc').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
   document.querySelectorAll('#ck .fld').forEach(f => f.addEventListener('input', () => f.classList.remove('bad')));
+  // prototype: tap into an empty field and it types itself out, a character at a time (test card, demo address)
+  const DEMO = { 'f-email': 'hello@aaronjackson.studio', 'f-name': 'Aaron Jackson', 'f-addr': '12345 Fire Ave', 'f-city': 'Middleton',
+                 'f-state': 'ID', 'f-zip': '83644', 'f-cc': '4242424242424242', 'f-exp': '1228', 'f-cvc': '123' };
+  Object.keys(DEMO).forEach(id => {
+    const f = $(id); let timer = 0, typing = false;
+    const finish = () => { if (!typing) return; clearInterval(timer); typing = false; f.value = ''; f.value = DEMO[id]; f.dispatchEvent(new Event('input', { bubbles: true })); };
+    f.addEventListener('focus', () => {
+      if (f.value || typing) return;
+      const text = DEMO[id]; let i = 0; typing = true;
+      timer = setInterval(() => {
+        if (i >= text.length) { clearInterval(timer); typing = false; return; }
+        const raw = f.value.replace(id === 'f-cc' || id === 'f-exp' ? /\D/g : /$^/, '') + text[i++];
+        f.value = raw; f.dispatchEvent(new Event('input', { bubbles: true }));   // the field's own formatting runs on each character
+      }, id === 'f-cc' ? 45 : 38);
+    });
+    f.addEventListener('blur', finish);                 // leave early and it completes at once
+    f.addEventListener('keydown', () => { if (typing) { clearInterval(timer); typing = false; } });   // your own typing takes over
+  });
   function ckValid(){
     const need = ['f-email', 'f-name', 'f-addr', 'f-city', 'f-state', 'f-zip'].concat(ckMethod === 'card' ? ['f-cc', 'f-exp', 'f-cvc'] : []);
     const ok = (id) => { const v = $(id).value.trim();
