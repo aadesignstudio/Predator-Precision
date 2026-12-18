@@ -148,7 +148,7 @@ body{display:flex;align-items:center;justify-content:center}
 .lbl .g{color:rgba(255,255,255,.5)}
 .lbl.note{height:calc(var(--u)*13.8);padding-top:calc(var(--u)*1.2);margin-top:calc(var(--u)*8);margin-bottom:calc(var(--u)*48)}   /* room above the buttons */
 .phone.is-picking .lbl.note{margin-bottom:calc(var(--u)*24)}   /* while a size is being picked, the grid needs the room */
-.bag-title{margin-top:calc(var(--u)*1.2);margin-bottom:calc(var(--u)*21.2)}
+.bag-title{margin-top:calc(var(--u)*9.2);margin-bottom:calc(var(--u)*21.2)}
 .bag-title .g{display:block}
 .line{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*40);margin-bottom:calc(var(--u)*8)}
 .szchip{height:calc(var(--u)*32);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
@@ -173,7 +173,8 @@ body{display:flex;align-items:center;justify-content:center}
 .cell{height:calc(var(--u)*43);border-radius:calc(var(--u)*8);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
 .cell:active{background:rgba(255,255,255,.12)}
 .cell.sel{background:#fff}.cell.sel .g{color:#000}
-.rule{height:0;background:none;margin-bottom:calc(var(--u)*24)}   /* no line: the 48 between groups does the separating */
+.rule{height:0;background:none;margin-bottom:calc(var(--u)*32)}
+.phone.is-picking .rule{margin-bottom:calc(var(--u)*24)}   /* 56 above subtotal; 48 below the grid while picking so it fits */   /* no line: the 48 between groups does the separating */
 .total{display:flex;justify-content:space-between;align-items:center;height:calc(var(--u)*13.8);margin-bottom:0}   /* hugs the text box (15 × 92%) */
 .total .l .g{color:rgba(255,255,255,.5)}
 .methods .m,.m.ghost{height:calc(var(--u)*52);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:flex;align-items:center;padding:0 calc(var(--u)*18);margin-bottom:calc(var(--u)*8);cursor:pointer}
