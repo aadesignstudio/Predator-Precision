@@ -321,6 +321,9 @@ body{display:flex;align-items:center;justify-content:center}
 /* ---------- order placed (Figma H05): white page, check, four lines, the boot coming toward you ---------- */
 .order{inset:0;background:#fff;color:#000;opacity:0;visibility:hidden;transition:opacity .6s var(--ease-fade),visibility 0s linear .6s;overflow:hidden}
 .phone.is-placed .order{opacity:1;visibility:visible;transition:opacity .6s var(--ease-fade),visibility 0s}
+/* once the white page is up, the layers under it leave the page entirely: iOS tints the status bar and toolbar from
+   whatever fixed layer touches each edge, even a faded one, so only the white page may be there */
+.phone.placed-clean .scrim,.phone.placed-clean .panel,.phone.placed-clean .payscrim,.phone.placed-clean .pay,.phone.placed-clean .cue,.phone.placed-clean .ck{display:none!important}
 .order .g{color:#000}
 .ostack{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*54 + var(--hdr)) calc(var(--u)*16) calc(var(--u)*40 + var(--sab));box-sizing:border-box}
 .oring2{width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:50%;box-shadow:inset 0 0 0 1.5px #000;display:grid;place-items:center;flex:none;color:#000}
@@ -830,7 +833,7 @@ body{display:flex;align-items:center;justify-content:center}
   // the page underneath is reset out of sight, then the dark screen fades off the product page and its video
   $('keep2').addEventListener('click', () => {
     if (state !== 'placed' || phone.classList.contains('is-leaving')) return;
-    haptic([6]); phone.classList.add('is-leaving');
+    haptic([6]); clearTimeout(cleanTimer); phone.classList.remove('placed-clean'); phone.classList.add('is-leaving');   // the layers return, still hidden, before the page leaves
     const u = phone.getBoundingClientRect().width / 402;
     $('order').classList.remove('det');
     // the entrance backwards: buttons first, then the boot tilts away and recedes, then the lines and the check
@@ -1421,8 +1424,11 @@ body{display:flex;align-items:center;justify-content:center}
   const HERO_FROM = 'perspective(1100px) translate3d(0, 64px, 0) rotateX(16deg) rotateY(18deg) scale(0.84)';
   const EASE_HERO = 'cubic-bezier(0.16, 1, 0.3, 1)';
   let placedAnims = [];
+  let cleanTimer = 0;
   function enterPlaced(){
     placedAnims.forEach(a => a.cancel()); placedAnims = [];
+    clearTimeout(cleanTimer);
+    cleanTimer = setTimeout(() => { if (phone.classList.contains('is-placed') && !phone.classList.contains('is-leaving')) phone.classList.add('placed-clean'); }, 1250);
     $('order').classList.remove('det');
     phone.classList.add('is-placed');
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
