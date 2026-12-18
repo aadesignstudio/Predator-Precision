@@ -152,8 +152,9 @@ body{display:flex;align-items:center;justify-content:center}
 .cell{height:calc(var(--u)*43);border-radius:calc(var(--u)*8);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
 .cell:active{background:rgba(255,255,255,.12)}
 .cell.sel{background:#fff}.cell.sel .g{color:#000}
-.rule{height:1px;background:rgba(255,255,255,.1);margin-bottom:calc(var(--u)*16)}
-.total{display:flex;justify-content:space-between;align-items:center;margin-bottom:calc(var(--u)*24)}
+/* the total sits in a 31 row with 28.6 above and below, the same as the size chip and price row in the Get it now sheet */
+.rule{height:1px;background:rgba(255,255,255,.1);margin-bottom:calc(var(--u)*28.6)}
+.total{display:flex;justify-content:space-between;align-items:center;height:calc(var(--u)*31);margin-bottom:calc(var(--u)*28.6)}
 .total .l .g{color:rgba(255,255,255,.5)}
 .methods .m,.m.ghost{height:calc(var(--u)*52);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.05);display:flex;align-items:center;padding:0 calc(var(--u)*18);margin-bottom:calc(var(--u)*8);cursor:pointer}
 .methods .m:active{background:rgba(255,255,255,.12)}
