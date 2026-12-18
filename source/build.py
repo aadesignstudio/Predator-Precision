@@ -19,6 +19,7 @@ html = r'''<!DOCTYPE html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ffffff">
+<script>if (/[?&]placed=1\b/.test(location.search)) document.documentElement.classList.add("boot-placed");</script>
 <title>Predator Precision · prototype</title>
 <meta name="claude:search" content="Interactive mobile prototype of a sneaker product page and checkout flow for a football boot. Tap Get it now to open a size sheet, add to bag, pay with Apple Pay and see an order placed screen. Tilt the phone or drag to rotate the boot. Monospaced black and white e-commerce UI concept.">
 <style>
@@ -331,6 +332,13 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-paid .cue{opacity:0;transition-delay:0s}
 
 /* order placed */
+/* the order placed page is its own page load, so iOS sets its status bar and toolbar from a page that is white
+   from the first frame; the two loads crossfade */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.5s;animation-timing-function:cubic-bezier(0.45, 0, 0.2, 1)}
+html.boot-placed,html.boot-placed body{background:#fff}
+html.boot-placed .phone > :not(.order){display:none!important}
+html.boot-placed .order{opacity:1!important;visibility:visible!important;transition:none!important}
 /* ---------- order placed (Figma H05): white page, check, four lines, the boot coming toward you ---------- */
 .order{inset:0;background:#fff;color:#000;opacity:0;visibility:hidden;transition:opacity .6s var(--ease-fade),visibility 0s linear .6s;overflow:hidden}
 .phone.is-placed .order{opacity:1;visibility:visible;transition:opacity .6s var(--ease-fade),visibility 0s}
@@ -626,7 +634,7 @@ body{display:flex;align-items:center;justify-content:center}
     if (state !== 'pay' || phone.classList.contains('is-paid')) return;
     phone.classList.add('is-paid'); haptic([10, 40, 20]);
     renderOrder('Apple Pay');
-    setTimeout(() => { enterPlaced(); state = 'placed'; }, 1200);
+    setTimeout(() => goPlaced(), 1200);
   }
   function cancelPay(){
     if (state !== 'pay' || phone.classList.contains('is-paid')) return;
@@ -657,6 +665,10 @@ body{display:flex;align-items:center;justify-content:center}
       anims.push(el.animate([{ transform: 'none' }, { transform: hero ? HERO_FROM : 'translateY(' + (10 * u) + 'px)' }], { duration: hero ? 520 : 380, delay: i * 45, easing: 'cubic-bezier(0.55, 0, 0.75, 0.2)', fill: 'forwards' }));
     });
     setTimeout(() => {
+      if (document.documentElement.classList.contains('boot-placed')) {
+        try { sessionStorage.removeItem('pp-order'); } catch (e) {}
+        location.replace(location.pathname); return;
+      }
       // reset everything under the dark screen with no motion
       phone.classList.add('snap');
       phone.classList.remove('is-paid', 'is-pay', 'is-open', 'is-checkout', 'is-sizing', 'sz-show', 'has-bag', 'is-bagview', 'bag-swap', 'bag-enter');
@@ -1206,11 +1218,13 @@ body{display:flex;align-items:center;justify-content:center}
     const d = new Date(); d.setDate(d.getDate() + 2);
     return d.toLocaleDateString('en-US', { weekday: 'short' }) + ', ' + d.toLocaleDateString('en-US', { month: 'short' }) + ' ' + d.getDate();
   }
+  let lastOrder = null;
   function renderOrder(method, o){
     o = o || {};
     const ls = lines.length ? lines : [{ size: size, g: sizeG, qty: 1 }];
     const sum = o.total || ls.reduce((a, l) => a + l.qty * PRICE, 0);
-    const num = 'AA-' + String(10000 + Math.floor(Math.random() * 90000));
+    const num = o.num || 'AA-' + String(10000 + Math.floor(Math.random() * 90000));
+    lastOrder = { method, o: Object.assign({}, o, { num }), lines: ls };
     $('otxt').innerHTML = L('Order placed') + L('Predator® Precision') + L('David Beckham') + L('Order# ' + num + '.');
     let h = '';
     ls.forEach(l => {
@@ -1236,6 +1250,13 @@ body{display:flex;align-items:center;justify-content:center}
   const HERO_FROM = 'perspective(1100px) translate3d(0, 64px, 0) rotateX(16deg) rotateY(18deg) scale(0.84)';
   const EASE_HERO = 'cubic-bezier(0.16, 1, 0.3, 1)';
   let placedAnims = [];
+  // load the order placed page; where the browser keeps no session storage, show it in place instead
+  function goPlaced(){
+    try {
+      sessionStorage.setItem('pp-order', JSON.stringify(lastOrder));
+      location.replace(location.pathname + '?placed=1');
+    } catch (e) { state = 'placed'; enterPlaced(); }
+  }
   let cleanTimer = 0;
   function enterPlaced(){
     placedAnims.forEach(a => a.cancel()); placedAnims = [];
@@ -1394,7 +1415,7 @@ body{display:flex;align-items:center;justify-content:center}
     setTimeout(() => {
       renderOrder(ckMethod === 'card' ? 'Card ' + last4 : MLABEL[ckMethod], {
         email: $('f-email').value.trim(), shipTo: city + (st ? ', ' + st.toUpperCase() : ''), arrives: arriveIn(ship === 'exp' ? 1 : 4), total: subtotal() + shipCost() });
-      state = 'placed'; haptic([10, 40, 20]); enterPlaced();
+      haptic([10, 40, 20]); goPlaced();
       setTimeout(() => { $('cklab').classList.remove('hide'); $('ckwait').classList.add('hide'); }, 900);
     }, 1100);
   });
@@ -1609,6 +1630,19 @@ body{display:flex;align-items:center;justify-content:center}
     haptic([5]);
   }
   render();
+  if (document.documentElement.classList.contains('boot-placed')) {
+    let data = null;
+    try { data = JSON.parse(sessionStorage.getItem('pp-order') || 'null'); } catch (e) {}
+    if (data) {
+      lines = data.lines || []; renderOrder(data.method, data.o);
+      state = 'placed'; vid.pause();
+      phone.classList.add('is-placed', 'placed-clean');
+      enterPlaced(); clearTimeout(cleanTimer);
+    } else {
+      document.documentElement.classList.remove('boot-placed');
+      history.replaceState(null, '', location.pathname);
+    }
+  }
 })();
 </script>
 </body>
