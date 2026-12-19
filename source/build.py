@@ -706,8 +706,13 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     $('apscroll').scrollTo({ top: 0, behavior: 'smooth' });
     setTimeout(() => { phone.classList.add('pay-done', 'pay-reveal'); haptic([10, 40, 20]); }, 1400);   // Done; the order page is ready under the sheet
     setTimeout(() => {                                                      // the sheet leaves as iOS does; the page it uncovers is already there
-      phone.classList.remove('is-pay'); state = 'placed'; enterPlaced();
-      setTimeout(quietSwap, 2300);                                          // once the confirmation has landed
+      phone.classList.remove('is-pay'); state = 'placed';
+      // once the sheet is gone and the dim has lifted, the screen is plain white: load the order page there,
+      // so Safari sets white bars on a fresh load and the confirmation plays once, on that page
+      setTimeout(() => {
+        try { sessionStorage.setItem('pp-order', JSON.stringify(lastOrder)); location.replace(location.pathname + '?placed=1'); }
+        catch (e) { enterPlaced(); }
+      }, 720);
     }, 2200);
   }
   function cancelPay(){
