@@ -1876,7 +1876,9 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     (function f(now){ const t = Math.min(1, (now - t0) / D); gg = from + (to - from) * ease(t); renderDots(); if (t < 1) requestAnimationFrame(f); })(t0);
   }
   // the flying photo sits just under the dots in the page, so the controls stay on top of it and the sheet stays on top of everything
-  function makeClone(){ const cl = document.createElement('div'); cl.className = 'gclone'; phone.insertBefore(cl, $('dots')); return cl; }
+  // the boot video is drawn narrower than the screen on shorter phones, with white around it: its flight carries that white, so
+  // nothing behind ever shows through at the edges (the photos fill their frame and need no backing)
+  function makeClone(k){ const cl = document.createElement('div'); cl.className = 'gclone'; if (k === 0) cl.style.background = '#fff'; phone.insertBefore(cl, $('dots')); return cl; }
 
   function gridOpen(){
     if (gridOn || gBusy || state !== 'product') return;
@@ -1886,7 +1888,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const er = el.getBoundingClientRect(), box = stageBox(P);
     const from = { x: er.left - P.left - box.x, y: er.top - P.top - box.y, w: er.width, h: er.height };
     const cell = gcells[k], cr = rel(cell.getBoundingClientRect(), P), n = natural(el), fit = cellFit(k, cr.w, cr.h, n.w, n.h);
-    const cl = makeClone(); borrow(el); cl.appendChild(el); place(el, from);
+    const cl = makeClone(k); borrow(el); cl.appendChild(el); place(el, from);
     let ov = null; if (CELLS[k].cls === 'dim') { ov = document.createElement('div'); ov.className = 'ov'; cl.appendChild(ov); }
     gridOn = true; phone.classList.add('is-grid'); stage.classList.add('gq');
     $('gbtn').classList.add('on'); $('gbtn').setAttribute('aria-pressed', 'true'); render();
@@ -1927,7 +1929,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const tr = media(k).getBoundingClientRect();
     const to = { x: tr.left - P.left - box.x, y: tr.top - P.top - box.y, w: tr.width, h: tr.height };
     const n = natural(media(k)), fit = cellFit(k, cr.w, cr.h, n.w, n.h);
-    const cl = makeClone(); borrow(el); cl.appendChild(el); place(el, fit);
+    const cl = makeClone(k); borrow(el); cl.appendChild(el); place(el, fit);
     let ov = null; if (CELLS[k].cls === 'dim') { ov = document.createElement('div'); ov.className = 'ov'; cl.appendChild(ov); }
     if (k === 0 && !userPaused && vid.paused) play();
     const R = parseFloat(getComputedStyle(cell).borderRadius) || 12;
