@@ -68,7 +68,9 @@ body{display:flex;align-items:center;justify-content:center}
 .device{display:none}
 @media (min-aspect-ratio: 402/874) and (min-width: 521px){
   :root{ --u: calc((100dvh - 96px) / 902); }                          /* 874 screen + 14 bezel top and bottom, 48 clear above and below */
-  html,body,html.boot-placed,html.boot-placed body{background:#000!important}   /* black on every page, the order page too */
+  html,body,html.boot-placed,html.boot-placed body{background:#000!important}
+  /* the drawn Dynamic Island sits over the screen here: the order page starts 40 below it, the same 40 as between its text and photo */
+  html .phone .ostack{padding-top:calc(var(--u)*87 + var(--hdr))}   /* black on every page, the order page too */
   /* the device: one dark shape behind the screen; the screen stays square and a rounded window covers its corners in the
      same dark, so there is a single curved edge with nothing under it to bleed through */
   .device{display:block;position:fixed;left:50%;top:50%;width:calc(var(--u)*428.4);height:calc(var(--u)*900.4);margin:calc(var(--u)*-450.2) 0 0 calc(var(--u)*-214.2);
