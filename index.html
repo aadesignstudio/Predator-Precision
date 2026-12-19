@@ -1878,15 +1878,23 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   window.__ppGG = (v) => { gg = v; renderDots(); };   // for checking the controls' shape at a given point of their move
   function renderDots(){
     const box = $('dots'), u = box.clientHeight / 24, base = Math.floor(pos);
-    // into the grid the dots have nothing to say: the pill narrows toward its right edge, shrinks a touch and fades,
-    // while the grid button slides to the centre, so the two close in on each other; out of the grid it all reverses
+    // into the grid the dots have nothing to say (Figma 303:8262): the pill keeps its full height on the left while its
+    // right end pinches in perspective, slides in under the grid button and fades out toward it, as the button slides to
+    // the centre. The two close in on each other; out of the grid it all reverses.
     const bx = 213 - 24 * gg;                                   // grid button: beside the dots, then centred (402 / 2 - 12)
-    const pw = 46 - 22 * gg;                                    // the pill narrows from 46 toward 24, its right edge 2 short of the button
-    box.style.left = 'calc(var(--u) * ' + (bx - 2 - pw).toFixed(3) + ')'; box.style.width = 'calc(var(--u) * ' + pw.toFixed(3) + ')';
-    box.style.opacity = Math.max(0, 1 - Math.pow(gg, 1.6)).toFixed(3);   // a steady fade that lasts the whole move
-    // and it tips away: its right edge swings back in perspective, as if slipping in behind the button
-    // pivots on its right edge, which stays tucked against the button while it sinks back
-    box.style.transformOrigin = '100% 50%'; box.style.transform = gg ? 'perspective(140px) translateX(' + (4 * gg).toFixed(2) + 'px) translateZ(' + (-18 * gg).toFixed(2) + 'px) rotateY(' + (34 * gg).toFixed(2) + 'deg)' : '';
+    const pw = 46 - 22 * gg;                                    // the pill shortens from 46 toward 24
+    // the tilt shortens what you see, so place it by its seen width: its right end lands 2 clear of the button, then slides
+    // up to 12 under it
+    const th = 46 * gg * Math.PI / 180, seen = pw * Math.cos(th) * 60 / (60 + pw * Math.sin(th));
+    const right = bx - 2 + 14 * gg;
+    box.style.left = 'calc(var(--u) * ' + (right - seen).toFixed(3) + ')'; box.style.width = 'calc(var(--u) * ' + pw.toFixed(3) + ')';
+    box.style.opacity = Math.max(0, 1 - Math.pow(gg, 1.6)).toFixed(3);
+    box.style.transformOrigin = '0% 50%';
+    box.style.transform = gg ? 'perspective(' + (60 * u).toFixed(1) + 'px) rotateY(' + (46 * gg).toFixed(2) + 'deg)' : '';
+    // fade out toward the right, finishing where the button begins, so the two greys never stack into a dark seam
+    const under = Math.max(0, 14 * gg - 1), endPct = Math.max(30, 100 - 100 * under / Math.max(1, seen)), startPct = Math.max(0, endPct - 45 * gg);
+    const m = gg ? 'linear-gradient(to right, #000 0%, #000 ' + startPct.toFixed(1) + '%, transparent ' + endPct.toFixed(1) + '%)' : '';
+    box.style.webkitMaskImage = m; box.style.maskImage = m;
     box.style.pointerEvents = gg > 0.5 ? 'none' : '';
     $('gbtn').style.left = 'calc(var(--u) * ' + bx.toFixed(3) + ')';
     const on = [255, 255, 255, 1], off = onPhoto ? [255, 255, 255, 0.4] : [0, 0, 0, 0.2];
