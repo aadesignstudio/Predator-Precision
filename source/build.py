@@ -86,10 +86,10 @@ body{display:flex;align-items:center;justify-content:center}
   .deskqr .lab{appearance:none;border:0;background:none;padding:8px 0;cursor:pointer;display:flex}
   .deskqr .lab .g{color:rgba(255,255,255,.5);transition:color .2s cubic-bezier(.45,0,.2,1)}
   .deskqr .lab:hover .g,.deskqr.open .lab .g{color:#fff}
-  .deskqr .qrpop{padding:12px;border-radius:12px;background:#fff;opacity:0;visibility:hidden;transform:translateY(8px);
+  .deskqr .qrpop{box-sizing:border-box;padding:6px;border-radius:8px;background:#fff;opacity:0;visibility:hidden;transform:translateY(8px);
     transition:opacity .5s cubic-bezier(.45,0,.2,1),transform .72s cubic-bezier(.25,.9,.3,1),visibility 0s linear .5s}
   .deskqr.open .qrpop{opacity:1;visibility:visible;transform:none;transition:opacity .5s cubic-bezier(.45,0,.2,1),transform .72s cubic-bezier(.25,.9,.3,1),visibility 0s}
-  .deskqr .qr{width:112px;height:112px}
+  .deskqr .qr{width:100%;aspect-ratio:1}
   .deskqr .qr svg{display:block;width:100%;height:100%}
 }
 @media (max-width: 520px){
@@ -792,6 +792,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     document.querySelectorAll('.price').forEach(el => el.innerHTML = T('$290', 'A'));
     $('get').innerHTML = T('Get it now', 'A');
     $('dqlab').innerHTML = T('View on phone', 'B');
+    $('qrpop').style.width = Math.round($('dqlab').querySelector('svg, .aa-t, span') ? $('dqlab').getBoundingClientRect().width : 88) + 'px';   // the code never runs wider than its label
     if (!$('dqlab').dataset.wired) {
       $('dqlab').dataset.wired = 1;
       const box = $('deskqr'), set = (on) => { box.classList.toggle('open', on); $('dqlab').setAttribute('aria-expanded', on); };
