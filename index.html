@@ -2077,6 +2077,9 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       el.getAnimations().forEach(a => a.cancel());                 // the flight's last frame must not stay pinned to it
       cell.style.opacity = 1; cl.remove(); gBusy = false;
     };
+    Promise.all(gcells.flatMap(c => c.getAnimations().map(a => a.finished))).then(() => {
+      if (!gridOn) return; gcells.forEach(c => { c.style.opacity = 1; c.getAnimations().forEach(a => a.cancel()); });
+    }).catch(() => {});
   }
   function gridClose(k){
     if (!gridOn || gBusy) return;
@@ -2104,9 +2107,12 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const dmax = Math.max(...ds);
     gcells.forEach((c, j) => {
       if (j === k) return;
-      const from = getComputedStyle(c).opacity;
+      // hold exactly as it is now, then fade: fill 'both' keeps it there through its delay (without it the square blinks out
+      // during the wait and pops back, which reads as a white flash across the grid)
+      const cs = getComputedStyle(c), from = { opacity: cs.opacity, transform: cs.transform === 'none' ? 'none' : cs.transform, filter: cs.filter === 'none' ? 'blur(0px)' : cs.filter };
       c.getAnimations().forEach(a => a.cancel());
-      c.animate([{ opacity: from, transform: 'none' }, { opacity: 0, transform: 'scale(0.96)' }], { duration: G_LEAVE, delay: (dmax - ds[j]) * 45, easing: EASE_FADE, fill: 'forwards' });
+      c.style.opacity = from.opacity;
+      c.animate([from, { opacity: 0, transform: 'scale(0.96)', filter: 'blur(0px)' }], { duration: G_LEAVE, delay: (dmax - ds[j]) * 45, easing: EASE_FADE, fill: 'both' });
     });
     animGG(0, G_CLOSE); haptic([6]);
     a1.onfinish = () => {
