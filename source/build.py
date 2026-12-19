@@ -180,7 +180,7 @@ html.land-go .gbtn{transition:none!important}
 .ggrid .gc.dim::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18);pointer-events:none}
 .gclone{position:absolute;overflow:hidden;pointer-events:none;transform:translateZ(0)}
 .gclone .ov{position:absolute;inset:0;background:rgba(0,0,0,.18)}
-.dots{top:auto!important;bottom:calc(var(--barh) + var(--dotgap));cursor:pointer}
+.dots{top:auto!important;bottom:calc(var(--barh) + var(--dotgap));cursor:pointer;overflow:hidden}
 .dots i{position:absolute;left:0;top:calc(50% - var(--u)*2.5);width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:calc(var(--u)*2.5);transition:none!important}
 
 
@@ -1687,13 +1687,20 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   let onPhoto = false, gridOn = false, gg = 0;      // gg: 0 carousel, 1 grid
   function renderDots(){
     const box = $('dots'), u = box.clientHeight / 24, base = Math.floor(pos);
-    box.style.left = 'calc(var(--u) * ' + (165 + 2 * gg).toFixed(3) + ')'; box.style.width = 'calc(var(--u) * ' + (46 - 4 * gg).toFixed(3) + ')';
-    $('gbtn').style.left = 'calc(var(--u) * ' + (213 - 2 * gg).toFixed(3) + ')';
+    // into the grid the dots have nothing to say: the pill narrows toward its right edge, shrinks a touch and fades,
+    // while the grid button slides to the centre, so the two close in on each other; out of the grid it all reverses
+    const bx = 213 - 24 * gg;                                   // grid button: beside the dots, then centred (402 / 2 - 12)
+    const pw = 46 - 22 * gg;                                    // the pill narrows from 46 toward 24, its right edge 2 short of the button
+    box.style.left = 'calc(var(--u) * ' + (bx - 2 - pw).toFixed(3) + ')'; box.style.width = 'calc(var(--u) * ' + pw.toFixed(3) + ')';
+    box.style.opacity = Math.max(0, 1 - Math.pow(gg, 1.6)).toFixed(3);   // a steady fade that lasts the whole move
+    box.style.transformOrigin = '100% 50%'; box.style.transform = gg ? 'scale(' + (1 - 0.2 * gg).toFixed(4) + ')' : '';
+    box.style.pointerEvents = gg > 0.5 ? 'none' : '';
+    $('gbtn').style.left = 'calc(var(--u) * ' + bx.toFixed(3) + ')';
     const on = [255, 255, 255, 1], off = onPhoto ? [255, 255, 255, 0.4] : [0, 0, 0, 0.2];
     for (let j = -1; j < 4; j++) {
       const k = base + j, t = k - pos, el = dots[mod(k, 5)].style;
       let [x, d, o] = kf(t);
-      x -= gg * (2 + 2 * Math.min(1, Math.max(0, t)));         // grid spacing: 12, 21, 30
+      x -= 46 - pw;                                              // the dots ride with the right edge as the pill narrows
       const w = Math.max(0, 1 - Math.abs(t)) * (1 - gg);       // 1 in the active slot, 0 one slot away or in the grid
       const width = d + GROW * w;
       const c = off.map((v, i) => i < 3 ? Math.round(v + (on[i] - v) * w) : +(v + (on[i] - v) * w).toFixed(3));
