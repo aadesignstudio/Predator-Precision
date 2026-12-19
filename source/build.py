@@ -152,10 +152,10 @@ body{display:flex;align-items:center;justify-content:center}
 .dots.photo{background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
 .dots.photo i{background:rgba(255,255,255,.4)}
 .dots.photo i.on{background:#fff}
-/* infinite pagination: three live dots driven by swipe position */
-.dots{left:calc(var(--u)*179);width:calc(var(--u)*44);display:block!important;padding:0!important}
+/* pagination: every slide gets a dot; the active one is a pill that hands over to the next as you swipe */
+.dots{left:calc(var(--u)*139);width:calc(var(--u)*124);display:block!important;padding:0!important}
 .dots{top:auto!important;bottom:calc(var(--barh) + var(--dotgap))}
-.dots i{position:absolute;left:0;top:calc(50% - var(--u)*3);width:calc(var(--u)*6);height:calc(var(--u)*6);border-radius:50%;transition:none!important;will-change:transform,opacity;transform-origin:50% 50%}
+.dots i{position:absolute;left:0;top:calc(50% - var(--u)*2.5);width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:calc(var(--u)*2.5);transition:none!important}
 
 
 /* bag view: the sheet as checkout */
@@ -545,7 +545,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     <div class="slide"><div class="par"><img class="shot" src="g08.webp" alt="Goal net from below" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g09.webp" alt="Predator Precision heel" decoding="async" draggable="false"></div></div>
   </div>
-  <div class="u dots" id="dots"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="u dots" id="dots"></div>
 
 
   <!-- scrim + morphing panel -->
@@ -1631,29 +1631,23 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   const slides = [...stage.querySelectorAll('.slide')];
   const N = slides.length;
   const pars = slides.map(sl => sl.querySelector('.par'));
+  $('dots').innerHTML = '<i></i>'.repeat(N);
   const dots = [...$('dots').children];
-  // keyframes along t = (dot index - position): x centre in pill units, diameter, opacity
-  const KF = [[-1, 4.5, 2, 0], [-0.5, 8.5, 3.5, 0], [0, 12.5, 5, 1], [1, 22, 4, 1], [2, 31.5, 4, 0.5], [3, 39.5, 1, 0]];
-  function kf(t){
-    if (t <= KF[0][0]) return KF[0].slice(1);
-    for (let i = 1; i < KF.length; i++) if (t <= KF[i][0]) {
-      const a = KF[i - 1], b = KF[i], p = (t - a[0]) / (b[0] - a[0]);
-      return [a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p, a[3] + (b[3] - a[3]) * p];
-    }
-    return KF[KF.length - 1].slice(1);
-  }
+  // each dot's share of "active" comes straight from the swipe position, so the pill stretches out of one dot and into the next
+  // under your finger, and the spring settles it; the row's total width never changes, so nothing around it moves
+  const DOT = 5, GAP = 5, GROW = 9;
   let onPhoto = false;
   function renderDots(){
-    const u = $('dots').clientWidth / 44, base = Math.floor(pos);
-    const off = onPhoto ? [255, 255, 255, 0.4] : [0, 0, 0, 0.2];
-    for (let j = -1; j < 4; j++) {
-      const k = base + j, t = k - pos, el = dots[mod(k, 5)];
-      const [x, d, o] = kf(t);
-      const w = Math.max(0, 1 - Math.abs(t));                 // 1 in the active slot, 0 one slot away
-      const c = off.map((v, i) => i < 3 ? Math.round(v + (255 - v) * w) : v + (1 - v) * w);
-      el.style.background = 'rgba(' + c.join(',') + ')';
-      el.style.opacity = o.toFixed(3);
-      el.style.transform = 'translate3d(' + ((x - 3) * u).toFixed(2) + 'px,0,0) scale(' + (d / 6).toFixed(4) + ')';
+    const u = $('dots').clientWidth / 124;
+    const on = onPhoto ? [255, 255, 255, 1] : [0, 0, 0, 0.88], off = onPhoto ? [255, 255, 255, 0.4] : [0, 0, 0, 0.2];
+    let x = (124 - (N * DOT + (N - 1) * GAP + GROW)) / 2;
+    for (let k = 0; k < N; k++) {
+      const w = Math.max(0, 1 - Math.abs(wrapRel(k - pos)));
+      const width = DOT + GROW * w;
+      const c = off.map((v, i) => i < 3 ? Math.round(v + (on[i] - v) * w) : +(v + (on[i] - v) * w).toFixed(3));
+      const el = dots[k].style;
+      el.left = (x * u).toFixed(2) + 'px'; el.width = (width * u).toFixed(2) + 'px'; el.background = 'rgba(' + c.join(',') + ')';
+      x += width + GAP;
     }
   }
   const PAR = 0.36;                     // inner layer travels 36% slower than the slide
