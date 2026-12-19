@@ -911,6 +911,9 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   }
 
   const labAdd = document.querySelector('.lab-add'), labAdded = document.querySelector('.lab-added'), labKeep = document.querySelector('.lab-keep');
+  // the close's own timing must never leak into the next move: any other tap hands the sheet straight back to its usual timing
+  phone.addEventListener('pointerdown', (e) => { if (!e.target.closest('#szgrid .cell')) phone.classList.remove('sz-closing'); }, true);
+  phone.addEventListener('click', (e) => { if (!e.target.closest('#szgrid .cell')) phone.classList.remove('sz-closing'); }, true);
   $('add').addEventListener('click', (e) => {
     e.stopPropagation();
     if (labKeep.classList.contains('hide') === false) { switchToBag(true); return; }
@@ -1327,7 +1330,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     [[$('szhead'), .5, 40], [$('szgtog'), 1, 70], [$('szgenhead'), .5, 100]].forEach(([el, o, d]) =>
       szAnims.push(el.animate([{ opacity: o, transform: 'none' }, { opacity: 0, transform: 'translateY(' + (6 * u) + 'px)' }], { duration: 240, delay: d, easing: EF, fill: 'forwards' })));
     szTimers.push(setTimeout(() => { phone.classList.add('sz-closing'); phone.classList.remove('is-sizing'); }, 60));    // the sheet starts down almost at once, under the fades
-    szTimers.push(setTimeout(() => phone.classList.remove('sz-closing'), 60 + 800));
+    szTimers.push(setTimeout(() => phone.classList.remove('sz-closing'), 60 + 680));    // only for the close itself
     szTimers.push(setTimeout(() => { phone.classList.remove('sz-show'); szClear(); }, 700));
   }
   function szSetGender(g){
