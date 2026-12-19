@@ -178,9 +178,7 @@ html.land-go .gbtn{transition:none!important}
 .ggrid .gc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .ggrid .gc.bot img{object-position:50% 100%}
 .ggrid .gc.dim::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18);pointer-events:none}
-.gclone{position:absolute;overflow:hidden;z-index:6;pointer-events:none;background:#fff}
-.phone > .dots,.phone > .gbtn{z-index:7}
-.gclone img,.gclone canvas{position:absolute;display:block;max-width:none}
+.gclone{position:absolute;overflow:hidden;pointer-events:none;transform:translateZ(0)}
 .gclone .ov{position:absolute;inset:0;background:rgba(0,0,0,.18)}
 .dots{top:auto!important;bottom:calc(var(--barh) + var(--dotgap));cursor:pointer}
 .dots i{position:absolute;left:0;top:calc(50% - var(--u)*2.5);width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:calc(var(--u)*2.5);transition:none!important}
@@ -1725,7 +1723,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     onPhoto = r !== 0 && !gridOn; $('dots').classList.toggle('photo', onPhoto); $('gbtn').classList.toggle('photo', onPhoto);
     renderDots();
     const bootOn = Math.abs(wrapRel(0 - pos)) < 0.999;      // slide 1 anywhere on screen
-    if (bootOn && !userPaused && !gridOn) { if (vid.paused) play(); } else if ((!bootOn || gridOn) && !vid.paused) vid.pause();
+    const vidLive = gridOn || bootOn;                        // in the grid the video plays in its square
+    if (vidLive && !userPaused) { if (vid.paused) play(); } else if (!vidLive && !vid.paused) vid.pause();
   }
 
   // spring: tuned like an iOS page settle (response ~0.42s, slightly under critical damping)
@@ -1795,100 +1794,135 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   render();
 
   // ---------- gallery grid (Figma H01 · Product-gallery concept 1b) ----------
-  // Tap the grid button: the photo you're on shrinks straight into its square, and the rest fade up in order of distance
-  // from it, nearest first, so the grid spreads out from where you were. Tap a square: it grows back into the carousel
-  // and the others fade away, farthest first.
+  // Tap the grid button: the photo you're on (or the boot video, still playing) shrinks straight into its square, and
+  // the rest bloom in by distance from it, nearest first. Tap a square, or the button again: that square grows back into
+  // the carousel while the others fade away, farthest first. The real image and video elements make the journey, so
+  // nothing has to load mid-flight and nothing flashes.
   const CELLS = [{ src: 'poster.jpg', cls: 'boot' }, { src: 'g04.webp', cls: 'dim' }, { src: 'g01.webp' }, { src: 'g10.webp' },
     { src: 'g03.webp', cls: 'bot' }, { src: 'g08.webp' }, { src: 'g05.webp', cls: 'bot' }, { src: 'g06.webp' }, { src: 'g07.webp' },
     { src: 'g11.webp' }, { src: 'g12.webp' }, { src: 'g09.webp' }];
   const ggrid = $('ggrid');
   ggrid.innerHTML = CELLS.map((c, k) => '<div class="gc ' + (c.cls || '') + '" data-k="' + k + '"><img src="' + c.src + '" alt="" decoding="async" draggable="false"></div>').join('');
   const gcells = [...ggrid.children];
-  let gBusy = false, gFrame = null;          // gFrame: the boot video frame, kept for the way back
-  const G_MOVE = 620, G_FADE = 420;          // the sheet curve and timing, reused
+  let gBusy = false;
+  const G_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';     // long, soft landing
+  const G_OPEN = 980, G_CLOSE = 820, G_BLOOM = 900, G_STEP = 120, G_LEAVE = 380;
+
+  // fit the grid to the room there is: the gap above the dots always matches the gap below them; when height runs
+  // short the cells shorten toward squares, then the rows close up
+  function layoutGrid(){
+    const u = $('dots').clientHeight / 24, st = stage.getBoundingClientRect(), dr = $('dots').getBoundingClientRect();
+    const bar = document.querySelector('.phone > .panel') ? document.querySelector('.phone > .panel').getBoundingClientRect().top : dr.bottom + 24 * u;
+    const gap = Math.max(12 * u, bar - dr.bottom);
+    const top = st.top + 3 * u, avail = dr.top - gap - top;
+    const W = 83.5 * u;
+    let h = Math.min(104 * u, (avail - 3 * 26 * u) / 4), rg = 26 * u;
+    if (h < W) { h = W; rg = Math.max(8 * u, (avail - 4 * h) / 3); }
+    if (4 * h + 3 * rg > avail) { h = Math.max(48 * u, (avail - 3 * rg) / 4); }
+    const cw = Math.min(W, h), H = 4 * h + 3 * rg;
+    ggrid.style.height = H.toFixed(2) + 'px';
+    ggrid.style.top = (dr.top - gap - H - phone.getBoundingClientRect().top).toFixed(2) + 'px';   // sits on the dots: same gap above them as below
+    ggrid.style.gridAutoRows = h.toFixed(2) + 'px'; ggrid.style.rowGap = rg.toFixed(2) + 'px';
+    ggrid.style.gridTemplateColumns = 'repeat(3, ' + cw.toFixed(2) + 'px)';
+  }
+  addEventListener('resize', () => { if (!gBusy) layoutGrid(); });
+
   function rel(r, o){ return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; }
   function px(g){ return { left: g.x + 'px', top: g.y + 'px', width: g.w + 'px', height: g.h + 'px' }; }
-  // where the photo sits inside its square, as the square crops it
   function cellFit(k, cw, ch, iw, ih){
     const sc = Math.max(cw / iw, ch / ih), w = iw * sc, h = ih * sc;
     return { x: (cw - w) / 2, y: CELLS[k].cls === 'bot' ? ch - h : (ch - h) / 2, w, h };
   }
-  // the carousel's view of slide k: the visible stage, and where its photo (or the boot video) sits inside it
-  function slideView(k, P){
-    const st = stage.getBoundingClientRect(), box = { x: st.left - P.left, y: st.top - P.top, w: st.width, h: st.height - 4 };
-    const el = k === 0 ? vid : slides[k].querySelector('.shot');
-    const r = el.getBoundingClientRect();
-    return { box, img: { x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height } };
+  // the element that carries slide k (the boot video, or the photo), its natural size, and its place in the stage
+  function media(k){ return k === 0 ? vid : slides[k].querySelector('.shot'); }
+  function natural(el){ return el === vid ? { w: vid.videoWidth || 1320, h: vid.videoHeight || 1760 } : { w: el.naturalWidth || 1248, h: el.naturalHeight || 1558 }; }
+  function stageBox(P){ const st = stage.getBoundingClientRect(); return { x: st.left - P.left, y: st.top - P.top, w: st.width, h: st.height - 4 }; }
+  // borrow an element out of the page for the flight, and put it back exactly as it was
+  const homes = new Map();
+  function borrow(el){ if (!homes.has(el)) homes.set(el, { parent: el.parentNode, next: el.nextSibling, css: el.style.cssText }); return el; }
+  function giveBack(el){ const h = homes.get(el); if (!h) return; h.parent.insertBefore(el, h.next); el.style.cssText = h.css; homes.delete(el); }
+  function place(el, g, extra){ el.style.cssText = 'position:absolute;margin:0;max-width:none;bottom:auto;right:auto;object-fit:cover;opacity:1;-webkit-mask-image:none;mask-image:none;' +
+    'left:' + g.x + 'px;top:' + g.y + 'px;width:' + g.w + 'px;height:' + g.h + 'px;' + (extra || ''); }
+  // the boot video lives in the first square while the grid is open, still playing
+  function videoToCell(){
+    const c = gcells[0], r = c.getBoundingClientRect(), n = natural(vid);
+    borrow(vid); c.appendChild(vid); place(vid, cellFit(0, r.width, r.height, n.w, n.h));
+    if (!userPaused && vid.paused) play();
   }
-  function animGG(to){
-    const from = gg, t0 = performance.now(), D = G_MOVE;
-    const ease = (t) => 1 - Math.pow(1 - t, 3);
+  function animGG(to, D){
+    const from = gg, t0 = performance.now(), ease = (t) => 1 - Math.pow(1 - t, 4);
     (function f(now){ const t = Math.min(1, (now - t0) / D); gg = from + (to - from) * ease(t); renderDots(); if (t < 1) requestAnimationFrame(f); })(t0);
   }
-  function makeClone(k, P){
-    const cl = document.createElement('div'); cl.className = 'gclone' + (CELLS[k].cls === 'dim' ? ' dim' : '');
-    const img = document.createElement('img'); img.src = k === 0 ? 'poster.jpg' : slides[k].querySelector('.shot').currentSrc || CELLS[k].src;
-    cl.appendChild(img); let ov = null;
-    if (CELLS[k].cls === 'dim') { ov = document.createElement('div'); ov.className = 'ov'; cl.appendChild(ov); }
-    phone.appendChild(cl); return { cl, img, ov };
-  }
+  // the flying photo sits just under the dots in the page, so the controls stay on top of it and the sheet stays on top of everything
+  function makeClone(){ const cl = document.createElement('div'); cl.className = 'gclone'; phone.insertBefore(cl, $('dots')); return cl; }
+
   function gridOpen(){
     if (gridOn || gBusy || state !== 'product') return;
     gBusy = true; anim = false; vel = 0; pos = target = Math.round(pos); render();
-    const k = mod(Math.round(pos), N), P = phone.getBoundingClientRect(), from = slideView(k, P);
-    const cell = gcells[k], cr = rel(cell.getBoundingClientRect(), P);
-    const nat = k === 0 ? { w: 1320, h: 1760 } : { w: from.img.w, h: from.img.h };
-    const fit = cellFit(k, cr.w, cr.h, nat.w, nat.h);
-    const { cl, img, ov } = makeClone(k, P);
-    let frame = null;
-    if (k === 0) {                                       // the video's current frame rides on top of the still and fades into it
-      try { frame = document.createElement('canvas'); frame.width = vid.videoWidth; frame.height = vid.videoHeight; frame.getContext('2d').drawImage(vid, 0, 0); cl.appendChild(frame); gFrame = frame; } catch (e) { frame = null; }
-    }
-    gridOn = true; phone.classList.add('is-grid'); $('gbtn').classList.add('on'); $('gbtn').setAttribute('aria-pressed', 'true'); render();
-    stage.classList.add('gq');
+    layoutGrid();
+    const k = mod(Math.round(pos), N), P = phone.getBoundingClientRect(), el = media(k);
+    const er = el.getBoundingClientRect(), box = stageBox(P);
+    const from = { x: er.left - P.left - box.x, y: er.top - P.top - box.y, w: er.width, h: er.height };
+    const cell = gcells[k], cr = rel(cell.getBoundingClientRect(), P), n = natural(el), fit = cellFit(k, cr.w, cr.h, n.w, n.h);
+    const cl = makeClone(); borrow(el); cl.appendChild(el); place(el, from);
+    let ov = null; if (CELLS[k].cls === 'dim') { ov = document.createElement('div'); ov.className = 'ov'; cl.appendChild(ov); }
+    gridOn = true; phone.classList.add('is-grid'); stage.classList.add('gq');
+    $('gbtn').classList.add('on'); $('gbtn').setAttribute('aria-pressed', 'true'); render();
+    if (k !== 0) videoToCell();
     gcells.forEach(c => { c.getAnimations().forEach(a => a.cancel()); c.style.opacity = 0; });
     const R = parseFloat(getComputedStyle(cell).borderRadius) || 12;
-    const o = { duration: G_MOVE, easing: EASE_SHEET, fill: 'forwards' };
-    const a1 = cl.animate([{ ...px(from.box), borderRadius: '0px' }, { ...px(cr), borderRadius: R + 'px' }], o);
-    img.animate([px(from.img), px(fit)], o);
-    if (frame) { frame.animate([px(from.img), px(fit)], o); frame.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: EASE_FADE, fill: 'forwards' }); }
+    const o = { duration: G_OPEN, easing: G_EASE, fill: 'forwards' };
+    const a1 = cl.animate([{ ...px(box), borderRadius: '0px' }, { ...px(cr), borderRadius: R + 'px' }], o);
+    el.animate([px(from), px(fit)], o);
     if (ov) ov.animate([{ opacity: 0 }, { opacity: 1 }], o);
-    // the rest fade up by distance from this square, nearest first
-    const c0 = cr;
+    // the rest bloom in by distance from this square, nearest first: fade, settle from 94% and come into focus
     gcells.forEach((c, j) => {
       if (j === k) return;
-      const r = rel(c.getBoundingClientRect(), P), d = Math.hypot(r.x - c0.x, r.y - c0.y) / c0.h;
-      c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: G_FADE, delay: 120 + d * 70, easing: EASE_FADE, fill: 'forwards' });
+      const r = rel(c.getBoundingClientRect(), P), d = Math.hypot(r.x - cr.x, r.y - cr.y) / cr.h;
+      c.animate([{ opacity: 0, transform: 'scale(0.94)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
+        { duration: G_BLOOM, delay: 180 + d * G_STEP, easing: G_EASE, fill: 'forwards' });
     });
-    animGG(1); haptic([6]);
-    a1.onfinish = () => { cell.style.opacity = 1; cl.remove(); gBusy = false; };
+    animGG(1, G_OPEN); haptic([6]);
+    a1.onfinish = () => {
+      if (k === 0) { cell.appendChild(el); place(el, fit); }      // the video stays live in its square
+      else giveBack(el);
+      el.getAnimations().forEach(a => a.cancel());                 // the flight's last frame must not stay pinned to it
+      cell.style.opacity = 1; cl.remove(); gBusy = false;
+    };
   }
   function gridClose(k){
     if (!gridOn || gBusy) return;
     gBusy = true;
     const P = phone.getBoundingClientRect(), cell = gcells[k], cr = rel(cell.getBoundingClientRect(), P);
-    pos = target = k; vel = 0; anim = false; render();          // the carousel waits, hidden, on the chosen photo
-    const to = slideView(k, P);
-    const nat = k === 0 ? { w: 1320, h: 1760 } : { w: to.img.w, h: to.img.h };
-    const fit = cellFit(k, cr.w, cr.h, nat.w, nat.h);
-    const { cl, img, ov } = makeClone(k, P);
+    // where the carousel will show slide k: settle it there (hidden), measure, then fly the square's image to it
+    const back = vid.parentNode === gcells[0] ? true : false;
+    if (back) { giveBack(vid); }
+    pos = target = k; vel = 0; anim = false; render();
+    const el = k === 0 ? vid : cell.querySelector('img'), box = stageBox(P);
+    const tr = media(k).getBoundingClientRect();
+    const to = { x: tr.left - P.left - box.x, y: tr.top - P.top - box.y, w: tr.width, h: tr.height };
+    const n = natural(media(k)), fit = cellFit(k, cr.w, cr.h, n.w, n.h);
+    const cl = makeClone(); borrow(el); cl.appendChild(el); place(el, fit);
+    let ov = null; if (CELLS[k].cls === 'dim') { ov = document.createElement('div'); ov.className = 'ov'; cl.appendChild(ov); }
+    if (k === 0 && !userPaused && vid.paused) play();
     const R = parseFloat(getComputedStyle(cell).borderRadius) || 12;
-    const o = { duration: G_MOVE, easing: EASE_SHEET, fill: 'forwards' };
+    const o = { duration: G_CLOSE, easing: G_EASE, fill: 'forwards' };
     cell.getAnimations().forEach(a => a.cancel()); cell.style.opacity = 0;
-    const a1 = cl.animate([{ ...px(cr), borderRadius: R + 'px' }, { ...px(to.box), borderRadius: '0px' }], o);
-    img.animate([px(fit), px(to.img)], o);
-    if (k === 0 && gFrame) { cl.appendChild(gFrame); gFrame.animate([px(fit), px(to.img)], o); gFrame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: G_MOVE - 360, easing: EASE_FADE, fill: 'forwards' }); }
+    const a1 = cl.animate([{ ...px(cr), borderRadius: R + 'px' }, { ...px(box), borderRadius: '0px' }], o);
+    el.animate([px(fit), px(to)], o);
     if (ov) ov.animate([{ opacity: 1 }, { opacity: 0 }], o);
-    // the others leave farthest first, so the last to go are the ones beside it
+    // the others drift back and fade, farthest first, so the last to go are the ones beside it
     const ds = gcells.map(c => { const r = rel(c.getBoundingClientRect(), P); return Math.hypot(r.x - cr.x, r.y - cr.y) / cr.h; });
     const dmax = Math.max(...ds);
     gcells.forEach((c, j) => {
       if (j === k) return;
+      const from = getComputedStyle(c).opacity;
       c.getAnimations().forEach(a => a.cancel());
-      c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: (dmax - ds[j]) * 40, easing: EASE_FADE, fill: 'forwards' });
+      c.animate([{ opacity: from, transform: 'none' }, { opacity: 0, transform: 'scale(0.96)' }], { duration: G_LEAVE, delay: (dmax - ds[j]) * 45, easing: EASE_FADE, fill: 'forwards' });
     });
-    animGG(0); haptic([6]);
+    animGG(0, G_CLOSE); haptic([6]);
     a1.onfinish = () => {
+      giveBack(el); el.getAnimations().forEach(a => a.cancel());
       stage.classList.remove('gq'); gridOn = false; phone.classList.remove('is-grid');
       $('gbtn').classList.remove('on'); $('gbtn').setAttribute('aria-pressed', 'false');
       gcells.forEach(c => { c.getAnimations().forEach(a => a.cancel()); c.style.opacity = 0; });
