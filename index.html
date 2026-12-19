@@ -1873,6 +1873,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     return KF[KF.length - 1].slice(1);
   }
   let onPhoto = false, gridOn = false, gg = 0;      // gg: 0 carousel, 1 grid
+  window.__ppGG = (v) => { gg = v; renderDots(); };   // for checking the controls' shape at a given point of their move
   function renderDots(){
     const box = $('dots'), u = box.clientHeight / 24, base = Math.floor(pos);
     // into the grid the dots have nothing to say: the pill narrows toward its right edge, shrinks a touch and fades,
@@ -1881,7 +1882,9 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const pw = 46 - 22 * gg;                                    // the pill narrows from 46 toward 24, its right edge 2 short of the button
     box.style.left = 'calc(var(--u) * ' + (bx - 2 - pw).toFixed(3) + ')'; box.style.width = 'calc(var(--u) * ' + pw.toFixed(3) + ')';
     box.style.opacity = Math.max(0, 1 - Math.pow(gg, 1.6)).toFixed(3);   // a steady fade that lasts the whole move
-    box.style.transformOrigin = '100% 50%'; box.style.transform = gg ? 'scale(' + (1 - 0.2 * gg).toFixed(4) + ')' : '';
+    // and it tips away: its right edge swings back in perspective, as if slipping in behind the button
+    // pivots on its right edge, which stays tucked against the button while it sinks back
+    box.style.transformOrigin = '100% 50%'; box.style.transform = gg ? 'perspective(140px) translateX(' + (4 * gg).toFixed(2) + 'px) translateZ(' + (-18 * gg).toFixed(2) + 'px) rotateY(' + (34 * gg).toFixed(2) + 'deg)' : '';
     box.style.pointerEvents = gg > 0.5 ? 'none' : '';
     $('gbtn').style.left = 'calc(var(--u) * ' + bx.toFixed(3) + ')';
     const on = [255, 255, 255, 1], off = onPhoto ? [255, 255, 255, 0.4] : [0, 0, 0, 0.2];
@@ -2002,6 +2005,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   let gBusy = false;
   const G_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';     // long, soft landing
   const G_OPEN = 980, G_CLOSE = 820, G_BLOOM = 900, G_STEP = 120, G_LEAVE = 380;
+  const G_UI = 380;                                   // the controls: quick enough that you never wait on them
 
   // fit the grid to the room there is: the gap above the dots always matches the gap below them; when height runs
   // short the cells shorten toward squares, then the rows close up
@@ -2077,7 +2081,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       c.animate([{ opacity: 0, transform: 'scale(0.94)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
         { duration: G_BLOOM, delay: 180 + d * G_STEP, easing: G_EASE, fill: 'forwards' });
     });
-    animGG(1, G_OPEN); haptic([6]);
+    animGG(1, G_UI); haptic([6]);
     a1.onfinish = () => {
       if (k === 0) { cell.appendChild(el); place(el, fit); }      // the video stays live in its square
       else giveBack(el);
@@ -2121,7 +2125,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       c.style.opacity = from.opacity;
       c.animate([from, { opacity: 0, transform: 'scale(0.96)', filter: 'blur(0px)' }], { duration: G_LEAVE, delay: (dmax - ds[j]) * 45, easing: EASE_FADE, fill: 'both' });
     });
-    animGG(0, G_CLOSE); haptic([6]);
+    animGG(0, G_UI); haptic([6]);
     a1.onfinish = () => {
       giveBack(el); el.getAnimations().forEach(a => a.cancel());
       stage.classList.remove('gq'); gridOn = false; phone.classList.remove('is-grid');
