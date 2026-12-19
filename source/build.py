@@ -24,6 +24,16 @@ html = r'''<!DOCTYPE html>
 <meta name="theme-color" content="#ffffff">
 <script>if (/[?&]placed=1\b/.test(location.search)) document.documentElement.classList.add("boot-placed"); else document.documentElement.classList.add("landing");</script>
 <title>Predator Precision · prototype</title>
+<meta property="og:title" content="Predator Precision · prototype">
+<meta property="og:site_name" content="AA/ Lab">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lab.aaronjackson.studio/predator-precision/">
+<meta property="og:image" content="https://lab.aaronjackson.studio/predator-precision/og.jpg">
+<meta property="og:image:width" content="1248">
+<meta property="og:image:height" content="1558">
+<meta property="og:image:alt" content="Predator Precision x-ray, top view">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lab.aaronjackson.studio/predator-precision/og.jpg">
 <meta name="claude:search" content="Interactive mobile prototype of a sneaker product page and checkout flow for a football boot. Tap Get it now to open a size sheet, add to bag, pay with Apple Pay and see an order placed screen. Tilt the phone or drag to rotate the boot. Monospaced black and white e-commerce UI concept.">
 <style>
 :root{
