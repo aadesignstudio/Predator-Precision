@@ -1323,11 +1323,11 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     szClear();
     const u = phone.getBoundingClientRect().width / 402, cells = [...$('szgrid').querySelectorAll('.cell')], rows = Math.ceil(cells.length / 4);
     cells.forEach((el, i) => { const r = Math.floor(i / 4), c = i % 4;
-      szAnims.push(el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate(' + (-4 * u) + 'px,' + (-6 * u) + 'px) scale(.96)' }], { duration: 300, delay: ((rows - 1 - r) + (3 - c)) * 28, easing: EF, fill: 'forwards' })); });
-    [[$('szhead'), .5, 190], [$('szgtog'), 1, 240], [$('szgenhead'), .5, 290]].forEach(([el, o, d]) =>
-      szAnims.push(el.animate([{ opacity: o, transform: 'none' }, { opacity: 0, transform: 'translateY(' + (6 * u) + 'px)' }], { duration: 300, delay: d, easing: EF, fill: 'forwards' })));
-    szTimers.push(setTimeout(() => { phone.classList.add('sz-closing'); phone.classList.remove('is-sizing'); }, 360));   // then the buttons rise and the sheet settles down
-    szTimers.push(setTimeout(() => phone.classList.remove('sz-closing'), 360 + 800));
+      szAnims.push(el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate(' + (-4 * u) + 'px,' + (-6 * u) + 'px) scale(.96)' }], { duration: 220, delay: ((rows - 1 - r) + (3 - c)) * 16, easing: EF, fill: 'forwards' })); });   // quick, overlapping the sheet's move (as it does opening)
+    [[$('szhead'), .5, 40], [$('szgtog'), 1, 70], [$('szgenhead'), .5, 100]].forEach(([el, o, d]) =>
+      szAnims.push(el.animate([{ opacity: o, transform: 'none' }, { opacity: 0, transform: 'translateY(' + (6 * u) + 'px)' }], { duration: 240, delay: d, easing: EF, fill: 'forwards' })));
+    szTimers.push(setTimeout(() => { phone.classList.add('sz-closing'); phone.classList.remove('is-sizing'); }, 60));    // the sheet starts down almost at once, under the fades
+    szTimers.push(setTimeout(() => phone.classList.remove('sz-closing'), 60 + 800));
     szTimers.push(setTimeout(() => { phone.classList.remove('sz-show'); szClear(); }, 700));
   }
   function szSetGender(g){
