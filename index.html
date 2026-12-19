@@ -55,7 +55,7 @@ body{display:flex;align-items:center;justify-content:center}
 .device{display:none}
 @media (min-aspect-ratio: 402/874) and (min-width: 521px){
   :root{ --u: calc((100dvh - 96px) / 902); }                          /* 874 screen + 14 bezel top and bottom, 48 clear above and below */
-  html,body{background:#000}
+  html,body,html.boot-placed,html.boot-placed body{background:#000!important}   /* black on every page, the order page too */
   /* the device: one dark shape behind the screen; the screen stays square and a rounded window covers its corners in the
      same dark, so there is a single curved edge with nothing under it to bleed through */
   .device{display:block;position:fixed;left:50%;top:50%;width:calc(var(--u)*428.4);height:calc(var(--u)*900.4);margin:calc(var(--u)*-450.2) 0 0 calc(var(--u)*-214.2);
@@ -69,7 +69,7 @@ body{display:flex;align-items:center;justify-content:center}
 }
 @media (min-aspect-ratio: 402/874) and (min-width: 900px){
   /* View on phone: a quiet button; the code only appears when asked for */
-  .deskqr{display:flex;flex-direction:column;align-items:flex-end;gap:12px;position:fixed;right:48px;bottom:48px}
+  .deskqr{display:flex;flex-direction:column;align-items:center;gap:12px;position:fixed;right:48px;bottom:48px}
   .deskqr .lab{appearance:none;border:0;background:none;padding:8px 0;cursor:pointer;display:flex}
   .deskqr .lab .g{color:rgba(255,255,255,.5);transition:color .2s cubic-bezier(.45,0,.2,1)}
   .deskqr .lab:hover .g,.deskqr.open .lab .g{color:#fff}
@@ -146,7 +146,7 @@ body{display:flex;align-items:center;justify-content:center}
 .dots.photo i{background:rgba(255,255,255,.4)}
 .dots.photo i.on{background:#fff}
 /* pagination: every slide gets a dot; the active one is a pill that hands over to the next as you swipe */
-.dots{left:calc(var(--u)*139);width:calc(var(--u)*124);display:block!important;padding:0!important}
+.dots{left:calc(var(--u)*179);width:calc(var(--u)*44);display:block!important;padding:0!important}
 .dots{top:auto!important;bottom:calc(var(--barh) + var(--dotgap))}
 .dots i{position:absolute;left:0;top:calc(50% - var(--u)*2.5);width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:calc(var(--u)*2.5);transition:none!important}
 
@@ -980,7 +980,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     document.querySelectorAll('.price').forEach(el => el.innerHTML = T('$290', 'A'));
     $('get').innerHTML = T('Get it now', 'A');
     $('dqlab').innerHTML = T('View on phone', 'B');
-    $('qrpop').style.width = Math.round($('dqlab').querySelector('svg, .aa-t, span') ? $('dqlab').getBoundingClientRect().width : 88) + 'px';   // the code never runs wider than its label
+    $('qrpop').style.width = Math.max(56, Math.round($('dqlab').getBoundingClientRect().width) - 28) + 'px';   // narrower than its label, centred on it
     if (!$('dqlab').dataset.wired) {
       $('dqlab').dataset.wired = 1;
       const box = $('deskqr'), set = (on) => { box.classList.toggle('open', on); $('dqlab').setAttribute('aria-expanded', on); };
@@ -1833,23 +1833,33 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   const slides = [...stage.querySelectorAll('.slide')];
   const N = slides.length;
   const pars = slides.map(sl => sl.querySelector('.par'));
-  $('dots').innerHTML = '<i></i>'.repeat(N);
+  $('dots').innerHTML = '<i></i>'.repeat(5);
   const dots = [...$('dots').children];
-  // each dot's share of "active" comes straight from the swipe position, so the pill stretches out of one dot and into the next
-  // under your finger, and the spring settles it; the row's total width never changes, so nothing around it moves
-  const DOT = 5, GAP = 5, GROW = 9;
+  // the five-dot window: dots slide through and shrink at the edges; the active one also stretches into a pill,
+  // so as you swipe it narrows out of one dot and widens into the next (x centre and diameter in pill units, opacity)
+  const KF = [[-1, 4.5, 2, 0], [-0.5, 8.5, 3.5, 0], [0, 12.5, 5, 1], [1, 23, 4, 1], [2, 31.5, 4, 0.5], [3, 39.5, 1, 0]];
+  const GROW = 6;                                   // the active dot is 5 tall and 11 wide
+  function kf(t){
+    if (t <= KF[0][0]) return KF[0].slice(1);
+    for (let i = 1; i < KF.length; i++) if (t <= KF[i][0]) {
+      const a = KF[i - 1], b = KF[i], p = (t - a[0]) / (b[0] - a[0]);
+      return [a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p, a[3] + (b[3] - a[3]) * p];
+    }
+    return KF[KF.length - 1].slice(1);
+  }
   let onPhoto = false;
   function renderDots(){
-    const u = $('dots').clientWidth / 124;
+    const box = $('dots'), u = box.clientWidth / 44, H = box.clientHeight / u, base = Math.floor(pos);
     const on = onPhoto ? [255, 255, 255, 1] : [0, 0, 0, 0.88], off = onPhoto ? [255, 255, 255, 0.4] : [0, 0, 0, 0.2];
-    let x = (124 - (N * DOT + (N - 1) * GAP + GROW)) / 2;
-    for (let k = 0; k < N; k++) {
-      const w = Math.max(0, 1 - Math.abs(wrapRel(k - pos)));
-      const width = DOT + GROW * w;
+    for (let j = -1; j < 4; j++) {
+      const k = base + j, t = k - pos, el = dots[mod(k, 5)].style;
+      const [x, d, o] = kf(t);
+      const w = Math.max(0, 1 - Math.abs(t));                 // 1 in the active slot, 0 one slot away
+      const width = d + GROW * w;
       const c = off.map((v, i) => i < 3 ? Math.round(v + (on[i] - v) * w) : +(v + (on[i] - v) * w).toFixed(3));
-      const el = dots[k].style;
-      el.left = (x * u).toFixed(2) + 'px'; el.width = (width * u).toFixed(2) + 'px'; el.background = 'rgba(' + c.join(',') + ')';
-      x += width + GAP;
+      el.left = ((x - width / 2) * u).toFixed(2) + 'px'; el.top = ((H - d) / 2 * u).toFixed(2) + 'px';
+      el.width = (width * u).toFixed(2) + 'px'; el.height = (d * u).toFixed(2) + 'px'; el.borderRadius = (d * u / 2).toFixed(2) + 'px';
+      el.background = 'rgba(' + c.join(',') + ')'; el.opacity = o.toFixed(3);
     }
   }
   const PAR = 0.36;                     // inner layer travels 36% slower than the slide
