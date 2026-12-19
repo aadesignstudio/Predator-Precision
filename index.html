@@ -214,7 +214,7 @@ body{display:flex;align-items:center;justify-content:center}
 /* ---------- Apple Pay sheet (iOS 26 layout, from Aaron's device screenshot) ---------- */
 .phone{--apTop:calc(var(--u)*118)}
 .phone .pay{top:var(--apTop);bottom:calc(var(--u)*8 + var(--sab));height:auto;z-index:20}
-.pay .ap-body{position:absolute;inset:0;border-radius:calc(var(--u)*46);background:rgba(240,240,245,.9);-webkit-backdrop-filter:blur(40px) saturate(1.8) brightness(1.15);backdrop-filter:blur(40px) saturate(1.8) brightness(1.15);box-shadow:0 calc(var(--u)*10) calc(var(--u)*50) rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,.9),inset 0 1px 1px rgba(255,255,255,.95)}
+.pay .ap-body{position:absolute;inset:0;border-radius:calc(var(--u)*46);background:linear-gradient(180deg,rgba(250,250,253,.66),rgba(242,242,247,.58));-webkit-backdrop-filter:blur(28px) saturate(1.9) brightness(1.08);backdrop-filter:blur(28px) saturate(1.9) brightness(1.08);box-shadow:0 calc(var(--u)*10) calc(var(--u)*50) rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,.9),inset 0 1px 1px rgba(255,255,255,.95)}
 .pay .ap{position:absolute;inset:0;font-family:-apple-system,"SF Pro Text","SF Pro",system-ui,"Helvetica Neue",sans-serif;color:#000;-webkit-font-smoothing:antialiased;border-radius:calc(var(--u)*46);overflow:hidden}
 .pay .ap-head{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*70);z-index:3;pointer-events:none}
 .pay .ap-head > *{pointer-events:auto}
@@ -249,7 +249,12 @@ body{display:flex;align-items:center;justify-content:center}
 .pay .ap-blur{position:absolute;inset:0;-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);background:linear-gradient(180deg,rgba(244,245,252,0) 0%,rgba(244,245,252,.8) 38%,rgba(246,247,253,.92) 100%);-webkit-mask:linear-gradient(180deg,transparent 0,#000 34%);mask:linear-gradient(180deg,transparent 0,#000 34%)}
 .pay .ap-confirm{position:absolute;left:0;right:0;bottom:calc(var(--u)*22);height:calc(var(--u)*28);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*7);font-size:calc(var(--u)*17);letter-spacing:-.024em;cursor:pointer}
 .pay .ap-cicon{width:calc(var(--u)*26);height:calc(var(--u)*24)}
-.pay .done{z-index:4;background:rgba(242,242,247,.98);border-radius:calc(var(--u)*46)}
+.pay .done{z-index:4;background:rgba(246,246,250,.6);-webkit-backdrop-filter:blur(28px) saturate(1.9) brightness(1.08);backdrop-filter:blur(28px) saturate(1.9) brightness(1.08);border-radius:calc(var(--u)*46)}
+/* paid: the order page is built under the dim while Done shows; the sheet then leaves and uncovers it */
+.phone.pay-reveal .payscrim{z-index:15}
+.phone.pay-reveal .order{z-index:14;opacity:1;visibility:visible;transition:none}
+.phone.pay-reveal:not(.is-placed) .ostack{opacity:0}
+.phone.pay-reveal .pay{opacity:1!important;transition:transform .56s var(--ease-sheet),visibility 0s!important}   /* the sheet slides away; it never just vanishes */
 /* scrim */
 .scrim{inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);opacity:0;pointer-events:none;transition:opacity .6s var(--ease-fade),-webkit-backdrop-filter .6s var(--ease-fade),backdrop-filter .6s var(--ease-fade)}
 
@@ -869,9 +874,10 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     renderOrder('Apple Pay');
     // hold on Done, then the sheet leaves the way it came in (same curve and timing) while the page under it turns white
     // hold on Done; the sheet leaves the way it came in over solid black, then the order page's white rises out of the black
-    setTimeout(() => {
-      phone.classList.add('pay-out'); phone.classList.remove('is-pay');
-      setTimeout(() => goPlaced(560), 360);
+    setTimeout(() => phone.classList.add('pay-reveal'), 700);              // the order page is ready under the sheet
+    setTimeout(() => {                                                      // the sheet leaves as iOS does; the page it uncovers is already there
+      phone.classList.remove('is-pay'); state = 'placed'; enterPlaced();
+      setTimeout(quietSwap, 2400);
     }, 1000);
   }
   function cancelPay(){
@@ -909,7 +915,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       }
       // reset everything under the dark screen with no motion
       phone.classList.add('snap');
-      phone.classList.remove('is-paid', 'is-pay', 'is-open', 'is-checkout', 'is-sizing', 'sz-show', 'has-bag', 'is-bagview', 'bag-swap', 'bag-enter');
+      phone.classList.remove('is-paid', 'is-pay', 'pay-reveal', 'pay-out', 'is-placed', 'is-open', 'is-checkout', 'is-sizing', 'sz-show', 'has-bag', 'is-bagview', 'bag-swap', 'bag-enter');
       ship = 'std'; cart.classList.remove('one'); inBag = false; lines = []; picking = null; panel.style.height = '';
       updateCart(); clearTimeout(addedTimer); labKeep.classList.add('hide'); labAdded.classList.add('hide'); labAdd.classList.remove('hide');
       if (window.__carouselHome) window.__carouselHome();
@@ -1504,6 +1510,11 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       setTimeout(() => location.replace(location.pathname + '?placed=1'), wait);
     } catch (e) { state = 'placed'; enterPlaced(); }
   }
+  // once the confirmation has landed, swap to its own page load (white on white, no entrance) so iOS keeps white bars from then on
+  function quietSwap(){
+    if (state !== 'placed' || phone.classList.contains('is-leaving') || $('order').classList.contains('det')) return;
+    try { sessionStorage.setItem('pp-order', JSON.stringify(lastOrder)); location.replace(location.pathname + '?placed=1&still=1'); } catch (e) {}
+  }
   let cleanTimer = 0;
   function enterPlaced(){
     placedAnims.forEach(a => a.cancel()); placedAnims = [];
@@ -1933,7 +1944,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       lines = data.lines || []; renderOrder(data.method, data.o);
       state = 'placed'; vid.pause();
       phone.classList.add('is-placed', 'placed-clean');
-      enterPlaced(); clearTimeout(cleanTimer);
+      if (/[?&]still=1\b/.test(location.search)) history.replaceState(null, '', location.pathname + '?placed=1');   // already on screen: no entrance
+      else { enterPlaced(); clearTimeout(cleanTimer); }
       document.documentElement.classList.add('placed-go');
     } else {
       document.documentElement.classList.remove('boot-placed');
