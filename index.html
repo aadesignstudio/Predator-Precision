@@ -331,8 +331,8 @@ html.land-go .gbtn{transition:none!important}
 .phone.is-sizing .btns{top:calc(var(--u)*493.68)}
 .phone.is-open.is-sizing .panel{height:calc(var(--u)*637.68 + var(--sab))}
 /* closing the size picker: the sheet settles down instead of dropping (eases in gently, long soft landing) */
-.phone.sz-closing .panel{transition-duration:.46s;transition-timing-function:cubic-bezier(0.3, 0, 0.1, 1)}
-.phone.sz-closing .btns{transition:top .46s cubic-bezier(0.3, 0, 0.1, 1)!important}   /* the buttons ride the same curve, so they stay put on screen */
+.phone.sz-closing .panel{transition-duration:.66s;transition-timing-function:cubic-bezier(0.4, 0, 0.12, 1)}
+.phone.sz-closing .btns{transition:top .66s cubic-bezier(0.4, 0, 0.12, 1)!important}   /* the buttons ride the same curve, so they stay put on screen */
 .btns{left:calc(var(--u)*16 + 1px);top:calc(var(--u)*138.6);width:calc(var(--u)*370);height:calc(var(--u)*104);display:flex;flex-direction:column;gap:calc(var(--u)*8);opacity:1!important;transform:none!important}
 .btn{flex:0 0 calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*12);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;opacity:0;transform:translateY(calc(var(--u)*12));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .btn:active{transform:scale(.97)!important}
