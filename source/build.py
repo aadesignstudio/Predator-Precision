@@ -678,7 +678,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     if (state !== 'pay' || phone.classList.contains('is-paid')) return;
     phone.classList.add('is-paid'); haptic([10, 40, 20]);
     renderOrder('Apple Pay');
-    setTimeout(() => goPlaced(), 1200);
+    // hold on Done, then the sheet leaves the way it came in (same curve and timing) while the page under it turns white
+    setTimeout(() => { phone.classList.remove('is-pay'); goPlaced(620); }, 1000);
   }
   function cancelPay(){
     if (state !== 'pay' || phone.classList.contains('is-paid')) return;
@@ -1302,11 +1303,11 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   const EASE_HERO = 'cubic-bezier(0.16, 1, 0.3, 1)';
   let placedAnims = [];
   // load the order placed page; where the browser keeps no session storage, show it in place instead
-  function goPlaced(){
+  function goPlaced(wait = 480){
     try {
       sessionStorage.setItem('pp-order', JSON.stringify(lastOrder));
       phone.classList.add('to-white');                       // fade to plain white, then load the order page on white
-      setTimeout(() => location.replace(location.pathname + '?placed=1'), 480);
+      setTimeout(() => location.replace(location.pathname + '?placed=1'), wait);
     } catch (e) { state = 'placed'; enterPlaced(); }
   }
   let cleanTimer = 0;
