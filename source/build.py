@@ -159,8 +159,30 @@ body{display:flex;align-items:center;justify-content:center}
 .dots.photo i{background:rgba(255,255,255,.4)}
 .dots.photo i.on{background:#fff}
 /* pagination: every slide gets a dot; the active one is a pill that hands over to the next as you swipe */
-.dots{left:calc(var(--u)*179);width:calc(var(--u)*44);display:block!important;padding:0!important}
-.dots{top:auto!important;bottom:calc(var(--barh) + var(--dotgap))}
+.dots{left:calc(var(--u)*165);width:calc(var(--u)*46);display:block!important;padding:0!important}
+/* the grid button sits 2 to the right of the dots (Figma H01 · Product-gallery concept 1a / 1b) */
+.gbtn{appearance:none;border:0;padding:0;cursor:pointer;left:calc(var(--u)*213);width:calc(var(--u)*24);height:calc(var(--u)*24);border-radius:calc(var(--u)*6);
+  background:rgba(0,0,0,.1);color:#b7b7b7;display:grid;place-items:center;top:auto;bottom:calc(var(--barh) + var(--dotgap));
+  transition:background-color .35s var(--ease-out),color .3s var(--ease-fade),-webkit-backdrop-filter .35s,backdrop-filter .35s;-webkit-tap-highlight-color:transparent}
+.gbtn svg{width:calc(var(--u)*24);height:calc(var(--u)*24);display:block}
+.gbtn.photo{background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
+.gbtn.on{color:#fff}
+html.landing .gbtn{opacity:0!important}
+html.land-go .gbtn{transition:none!important}
+/* all twelve, 3 by 4: each cell 83 by 104 (radius 12), rows 26 apart, columns spread to the edges */
+.ggrid{left:calc(var(--u)*16);top:calc(var(--stop) + var(--u)*3);width:calc(var(--u)*370);height:calc(var(--u)*494);display:grid;
+  grid-template-columns:repeat(3,calc(var(--u)*83.5));grid-auto-rows:calc(var(--u)*104);row-gap:calc(var(--u)*26);justify-content:space-between;visibility:hidden;pointer-events:none}
+.phone.is-grid .ggrid{visibility:visible;pointer-events:auto}
+.stage.gq .slide{visibility:hidden!important}
+.ggrid .gc{position:relative;border-radius:calc(var(--u)*12);overflow:hidden;background:#fff;cursor:pointer;opacity:0;-webkit-tap-highlight-color:transparent}
+.ggrid .gc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ggrid .gc.bot img{object-position:50% 100%}
+.ggrid .gc.dim::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18);pointer-events:none}
+.gclone{position:absolute;overflow:hidden;z-index:6;pointer-events:none;background:#fff}
+.phone > .dots,.phone > .gbtn{z-index:7}
+.gclone img,.gclone canvas{position:absolute;display:block;max-width:none}
+.gclone .ov{position:absolute;inset:0;background:rgba(0,0,0,.18)}
+.dots{top:auto!important;bottom:calc(var(--barh) + var(--dotgap));cursor:pointer}
 .dots i{position:absolute;left:0;top:calc(50% - var(--u)*2.5);width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:calc(var(--u)*2.5);transition:none!important}
 
 
@@ -541,17 +563,21 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   <div class="u price">__PRICE__</div>
   <div class="u stage" id="stage">
     <div class="slide"><div class="par"><div class="boot" id="boot"><img class="bposter" id="bposter" src="poster.jpg" alt="" decoding="async" fetchpriority="high"><video id="loop" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-label="Predator Precision David Beckham"><source src="boot-loop-hevc.mp4" type='video/mp4; codecs="hvc1"'><source src="boot-loop-h264.mp4" type="video/mp4"></video></div></div></div>
-    <div class="slide"><div class="par"><img class="shot" src="g01.webp" alt="Shoebox engraved with England vs Greece, Manchester, 06.10.2001" decoding="async" draggable="false"></div></div>
-    <div class="slide"><div class="par"><img class="shot" data-fy="0.488" data-ty="0.45" src="g02.webp" alt="Predator Precision x-ray, top view" decoding="async" draggable="false"></div></div>
-    <div class="slide"><div class="par"><img class="shot" src="g03.webp" alt="Predator Precision in low light" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g04.webp" alt="David Beckham mid-strike" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g01.webp" alt="Shoebox engraved with England vs Greece, Manchester, 06.10.2001" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g10.webp" alt="The boots on dark ground" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g03.webp" alt="Predator Precision in low light" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g08.webp" alt="Goal net from below" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g05.webp" alt="Predator Precision soleplate" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g06.webp" alt="England, Manchester, 06.10 embossed lettering" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g07.webp" alt="Predator Precision heel close-up" decoding="async" draggable="false"></div></div>
-    <div class="slide"><div class="par"><img class="shot" src="g08.webp" alt="Goal net from below" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g11.webp" alt="Predator Precision x-ray, mirrored" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g12.webp" alt="David Beckham celebrating" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g09.webp" alt="Predator Precision heel" decoding="async" draggable="false"></div></div>
   </div>
+  <div class="u ggrid" id="ggrid" aria-hidden="true"></div>
   <div class="u dots" id="dots"></div>
+  <button type="button" class="u gbtn" id="gbtn" aria-label="Show all photos" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.5 12.5C11.0523 12.5 11.5 12.9477 11.5 13.5V15.5C11.5 16.0523 11.0523 16.5 10.5 16.5H8.5C7.94772 16.5 7.5 16.0523 7.5 15.5V13.5C7.5 12.9477 7.94772 12.5 8.5 12.5H10.5ZM15.5 12.5C16.0523 12.5 16.5 12.9477 16.5 13.5V15.5C16.5 16.0523 16.0523 16.5 15.5 16.5H13.5C12.9477 16.5 12.5 16.0523 12.5 15.5V13.5C12.5 12.9477 12.9477 12.5 13.5 12.5H15.5ZM10.5 7.5C11.0523 7.5 11.5 7.94772 11.5 8.5V10.5C11.5 11.0523 11.0523 11.5 10.5 11.5H8.5C7.94772 11.5 7.5 11.0523 7.5 10.5V8.5C7.5 7.94772 7.94772 7.5 8.5 7.5H10.5ZM15.5 7.5C16.0523 7.5 16.5 7.94772 16.5 8.5V10.5C16.5 11.0523 16.0523 11.5 15.5 11.5H13.5C12.9477 11.5 12.5 11.0523 12.5 10.5V8.5C12.5 7.94772 12.9477 7.5 13.5 7.5H15.5Z" fill="currentColor"/></svg></button>
 
 
   <!-- scrim + morphing panel -->
@@ -1647,10 +1673,11 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   const pars = slides.map(sl => sl.querySelector('.par'));
   $('dots').innerHTML = '<i></i>'.repeat(5);
   const dots = [...$('dots').children];
-  // the five-dot window: dots slide through and shrink at the edges; the active one also stretches into a pill,
-  // so as you swipe it narrows out of one dot and widens into the next (x centre and diameter in pill units, opacity)
-  const KF = [[-1, 4.5, 2, 0], [-0.5, 8.5, 3.5, 0], [0, 12.5, 5, 1], [1, 23, 4, 1], [2, 31.5, 4, 0.5], [3, 39.5, 1, 0]];
-  const GROW = 6;                                   // the active dot is 5 tall and 11 wide
+  // the dot window (Figma 1a): active pill 8 by 4 at x 14, dots 4 at 25 and 34, more fading in and out at the edges.
+  // As you swipe the active pill narrows out of one dot and widens into the next. In the grid (Figma 1b) it settles
+  // to three plain dots, 42 wide, and the grid button turns white.
+  const KF = [[-1, 4, 2, 0], [-0.5, 8, 3, 0], [0, 14, 4, 1], [1, 25, 4, 1], [2, 34, 4, 1], [3, 42, 2, 0]];
+  const GROW = 4;
   function kf(t){
     if (t <= KF[0][0]) return KF[0].slice(1);
     for (let i = 1; i < KF.length; i++) if (t <= KF[i][0]) {
@@ -1659,17 +1686,20 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     }
     return KF[KF.length - 1].slice(1);
   }
-  let onPhoto = false;
+  let onPhoto = false, gridOn = false, gg = 0;      // gg: 0 carousel, 1 grid
   function renderDots(){
-    const box = $('dots'), u = box.clientWidth / 44, H = box.clientHeight / u, base = Math.floor(pos);
-    const on = onPhoto ? [255, 255, 255, 1] : [0, 0, 0, 0.88], off = onPhoto ? [255, 255, 255, 0.4] : [0, 0, 0, 0.2];
+    const box = $('dots'), u = box.clientHeight / 24, base = Math.floor(pos);
+    box.style.left = 'calc(var(--u) * ' + (165 + 2 * gg).toFixed(3) + ')'; box.style.width = 'calc(var(--u) * ' + (46 - 4 * gg).toFixed(3) + ')';
+    $('gbtn').style.left = 'calc(var(--u) * ' + (213 - 2 * gg).toFixed(3) + ')';
+    const on = [255, 255, 255, 1], off = onPhoto ? [255, 255, 255, 0.4] : [0, 0, 0, 0.2];
     for (let j = -1; j < 4; j++) {
       const k = base + j, t = k - pos, el = dots[mod(k, 5)].style;
-      const [x, d, o] = kf(t);
-      const w = Math.max(0, 1 - Math.abs(t));                 // 1 in the active slot, 0 one slot away
+      let [x, d, o] = kf(t);
+      x -= gg * (2 + 2 * Math.min(1, Math.max(0, t)));         // grid spacing: 12, 21, 30
+      const w = Math.max(0, 1 - Math.abs(t)) * (1 - gg);       // 1 in the active slot, 0 one slot away or in the grid
       const width = d + GROW * w;
       const c = off.map((v, i) => i < 3 ? Math.round(v + (on[i] - v) * w) : +(v + (on[i] - v) * w).toFixed(3));
-      el.left = ((x - width / 2) * u).toFixed(2) + 'px'; el.top = ((H - d) / 2 * u).toFixed(2) + 'px';
+      el.left = ((x - width / 2) * u).toFixed(2) + 'px'; el.top = ((24 - d) / 2 * u).toFixed(2) + 'px';
       el.width = (width * u).toFixed(2) + 'px'; el.height = (d * u).toFixed(2) + 'px'; el.borderRadius = (d * u / 2).toFixed(2) + 'px';
       el.background = 'rgba(' + c.join(',') + ')'; el.opacity = o.toFixed(3);
     }
@@ -1692,10 +1722,10 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     }
     const r = mod(Math.round(pos), N);
     real = r;
-    onPhoto = r !== 0; $('dots').classList.toggle('photo', onPhoto);
+    onPhoto = r !== 0 && !gridOn; $('dots').classList.toggle('photo', onPhoto); $('gbtn').classList.toggle('photo', onPhoto);
     renderDots();
     const bootOn = Math.abs(wrapRel(0 - pos)) < 0.999;      // slide 1 anywhere on screen
-    if (bootOn && !userPaused) { if (vid.paused) play(); } else if (!bootOn && !vid.paused) vid.pause();
+    if (bootOn && !userPaused && !gridOn) { if (vid.paused) play(); } else if ((!bootOn || gridOn) && !vid.paused) vid.pause();
   }
 
   // spring: tuned like an iOS page settle (response ~0.42s, slightly under critical damping)
@@ -1749,7 +1779,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   function go(d){ const base = anim ? target : Math.round(pos); settleTo(base + d, vel); }
   window.__carouselHome = () => { pos = 0; target = 0; vel = 0; anim = false; render(); const v = $('loop'); if (v) { try { v.currentTime = 0; } catch (_) {} const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
   document.addEventListener('keydown', (e) => {
-    if (state !== 'product') return;
+    if (state !== 'product' || gridOn) return;
     if (e.key === 'ArrowRight') go(1);
     if (e.key === 'ArrowLeft') go(-1);
   });
@@ -1763,6 +1793,111 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     haptic([5]);
   }
   render();
+
+  // ---------- gallery grid (Figma H01 · Product-gallery concept 1b) ----------
+  // Tap the grid button: the photo you're on shrinks straight into its square, and the rest fade up in order of distance
+  // from it, nearest first, so the grid spreads out from where you were. Tap a square: it grows back into the carousel
+  // and the others fade away, farthest first.
+  const CELLS = [{ src: 'poster.jpg', cls: 'boot' }, { src: 'g04.webp', cls: 'dim' }, { src: 'g01.webp' }, { src: 'g10.webp' },
+    { src: 'g03.webp', cls: 'bot' }, { src: 'g08.webp' }, { src: 'g05.webp', cls: 'bot' }, { src: 'g06.webp' }, { src: 'g07.webp' },
+    { src: 'g11.webp' }, { src: 'g12.webp' }, { src: 'g09.webp' }];
+  const ggrid = $('ggrid');
+  ggrid.innerHTML = CELLS.map((c, k) => '<div class="gc ' + (c.cls || '') + '" data-k="' + k + '"><img src="' + c.src + '" alt="" decoding="async" draggable="false"></div>').join('');
+  const gcells = [...ggrid.children];
+  let gBusy = false, gFrame = null;          // gFrame: the boot video frame, kept for the way back
+  const G_MOVE = 620, G_FADE = 420;          // the sheet curve and timing, reused
+  function rel(r, o){ return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; }
+  function px(g){ return { left: g.x + 'px', top: g.y + 'px', width: g.w + 'px', height: g.h + 'px' }; }
+  // where the photo sits inside its square, as the square crops it
+  function cellFit(k, cw, ch, iw, ih){
+    const sc = Math.max(cw / iw, ch / ih), w = iw * sc, h = ih * sc;
+    return { x: (cw - w) / 2, y: CELLS[k].cls === 'bot' ? ch - h : (ch - h) / 2, w, h };
+  }
+  // the carousel's view of slide k: the visible stage, and where its photo (or the boot video) sits inside it
+  function slideView(k, P){
+    const st = stage.getBoundingClientRect(), box = { x: st.left - P.left, y: st.top - P.top, w: st.width, h: st.height - 4 };
+    const el = k === 0 ? vid : slides[k].querySelector('.shot');
+    const r = el.getBoundingClientRect();
+    return { box, img: { x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height } };
+  }
+  function animGG(to){
+    const from = gg, t0 = performance.now(), D = G_MOVE;
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    (function f(now){ const t = Math.min(1, (now - t0) / D); gg = from + (to - from) * ease(t); renderDots(); if (t < 1) requestAnimationFrame(f); })(t0);
+  }
+  function makeClone(k, P){
+    const cl = document.createElement('div'); cl.className = 'gclone' + (CELLS[k].cls === 'dim' ? ' dim' : '');
+    const img = document.createElement('img'); img.src = k === 0 ? 'poster.jpg' : slides[k].querySelector('.shot').currentSrc || CELLS[k].src;
+    cl.appendChild(img); let ov = null;
+    if (CELLS[k].cls === 'dim') { ov = document.createElement('div'); ov.className = 'ov'; cl.appendChild(ov); }
+    phone.appendChild(cl); return { cl, img, ov };
+  }
+  function gridOpen(){
+    if (gridOn || gBusy || state !== 'product') return;
+    gBusy = true; anim = false; vel = 0; pos = target = Math.round(pos); render();
+    const k = mod(Math.round(pos), N), P = phone.getBoundingClientRect(), from = slideView(k, P);
+    const cell = gcells[k], cr = rel(cell.getBoundingClientRect(), P);
+    const nat = k === 0 ? { w: 1320, h: 1760 } : { w: from.img.w, h: from.img.h };
+    const fit = cellFit(k, cr.w, cr.h, nat.w, nat.h);
+    const { cl, img, ov } = makeClone(k, P);
+    let frame = null;
+    if (k === 0) {                                       // the video's current frame rides on top of the still and fades into it
+      try { frame = document.createElement('canvas'); frame.width = vid.videoWidth; frame.height = vid.videoHeight; frame.getContext('2d').drawImage(vid, 0, 0); cl.appendChild(frame); gFrame = frame; } catch (e) { frame = null; }
+    }
+    gridOn = true; phone.classList.add('is-grid'); $('gbtn').classList.add('on'); $('gbtn').setAttribute('aria-pressed', 'true'); render();
+    stage.classList.add('gq');
+    gcells.forEach(c => { c.getAnimations().forEach(a => a.cancel()); c.style.opacity = 0; });
+    const R = parseFloat(getComputedStyle(cell).borderRadius) || 12;
+    const o = { duration: G_MOVE, easing: EASE_SHEET, fill: 'forwards' };
+    const a1 = cl.animate([{ ...px(from.box), borderRadius: '0px' }, { ...px(cr), borderRadius: R + 'px' }], o);
+    img.animate([px(from.img), px(fit)], o);
+    if (frame) { frame.animate([px(from.img), px(fit)], o); frame.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: EASE_FADE, fill: 'forwards' }); }
+    if (ov) ov.animate([{ opacity: 0 }, { opacity: 1 }], o);
+    // the rest fade up by distance from this square, nearest first
+    const c0 = cr;
+    gcells.forEach((c, j) => {
+      if (j === k) return;
+      const r = rel(c.getBoundingClientRect(), P), d = Math.hypot(r.x - c0.x, r.y - c0.y) / c0.h;
+      c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: G_FADE, delay: 120 + d * 70, easing: EASE_FADE, fill: 'forwards' });
+    });
+    animGG(1); haptic([6]);
+    a1.onfinish = () => { cell.style.opacity = 1; cl.remove(); gBusy = false; };
+  }
+  function gridClose(k){
+    if (!gridOn || gBusy) return;
+    gBusy = true;
+    const P = phone.getBoundingClientRect(), cell = gcells[k], cr = rel(cell.getBoundingClientRect(), P);
+    pos = target = k; vel = 0; anim = false; render();          // the carousel waits, hidden, on the chosen photo
+    const to = slideView(k, P);
+    const nat = k === 0 ? { w: 1320, h: 1760 } : { w: to.img.w, h: to.img.h };
+    const fit = cellFit(k, cr.w, cr.h, nat.w, nat.h);
+    const { cl, img, ov } = makeClone(k, P);
+    const R = parseFloat(getComputedStyle(cell).borderRadius) || 12;
+    const o = { duration: G_MOVE, easing: EASE_SHEET, fill: 'forwards' };
+    cell.getAnimations().forEach(a => a.cancel()); cell.style.opacity = 0;
+    const a1 = cl.animate([{ ...px(cr), borderRadius: R + 'px' }, { ...px(to.box), borderRadius: '0px' }], o);
+    img.animate([px(fit), px(to.img)], o);
+    if (k === 0 && gFrame) { cl.appendChild(gFrame); gFrame.animate([px(fit), px(to.img)], o); gFrame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: G_MOVE - 360, easing: EASE_FADE, fill: 'forwards' }); }
+    if (ov) ov.animate([{ opacity: 1 }, { opacity: 0 }], o);
+    // the others leave farthest first, so the last to go are the ones beside it
+    const ds = gcells.map(c => { const r = rel(c.getBoundingClientRect(), P); return Math.hypot(r.x - cr.x, r.y - cr.y) / cr.h; });
+    const dmax = Math.max(...ds);
+    gcells.forEach((c, j) => {
+      if (j === k) return;
+      c.getAnimations().forEach(a => a.cancel());
+      c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: (dmax - ds[j]) * 40, easing: EASE_FADE, fill: 'forwards' });
+    });
+    animGG(0); haptic([6]);
+    a1.onfinish = () => {
+      stage.classList.remove('gq'); gridOn = false; phone.classList.remove('is-grid');
+      $('gbtn').classList.remove('on'); $('gbtn').setAttribute('aria-pressed', 'false');
+      gcells.forEach(c => { c.getAnimations().forEach(a => a.cancel()); c.style.opacity = 0; });
+      render(); cl.remove(); gBusy = false;
+    };
+  }
+  $('gbtn').addEventListener('click', (e) => { e.stopPropagation(); if (gridOn) gridClose(mod(Math.round(pos), N)); else gridOpen(); });
+  $('dots').addEventListener('click', () => { if (gridOn) gridClose(mod(Math.round(pos), N)); });
+  ggrid.addEventListener('click', (e) => { const c = e.target.closest('.gc'); if (c) gridClose(+c.dataset.k); });
   // ---------- landing: the boot fades up and grows in from its heel, then the page arrives in reading order ----------
   if (document.documentElement.classList.contains('landing')) {
     let landed = false;
@@ -1778,7 +1913,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       boot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: EASE_FADE, fill: 'backwards' });
       boot.animate([{ transform: 'scale(0.9)' }, { transform: 'none' }], { duration: 1400, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' });
       reveal([[$('back'), null, 200], [document.querySelector('.phone > .heart'), null, 220], [$('cart'), null, 240],
-              [document.querySelector('.phone > .title'), null, 280], [document.querySelector('.phone > .price'), null, 320], [$('dots'), null, 560]]);
+              [document.querySelector('.phone > .title'), null, 280], [document.querySelector('.phone > .price'), null, 320], [$('dots'), null, 560], [$('gbtn'), null, 600]]);
       panel.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 620, delay: 420, easing: EASE_SHEET, fill: 'backwards' });
     };
     const bp = $('bposter');
