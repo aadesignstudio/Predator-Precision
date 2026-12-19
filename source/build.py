@@ -267,7 +267,7 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.pay-reveal .payscrim{z-index:15}
 .phone.pay-reveal .order{z-index:14;opacity:1;visibility:visible;transition:none}
 .phone.pay-reveal:not(.is-placed) .ostack{opacity:0}
-.phone.pay-reveal .pay{opacity:1!important;transition:transform .56s var(--ease-sheet),visibility 0s!important}   /* the sheet slides away; it never just vanishes */
+.phone.pay-reveal .pay{opacity:1!important;transition:transform .56s var(--ease-sheet),top .56s var(--ease-sheet),visibility 0s!important}   /* the sheet slides away; it never just vanishes */
 /* scrim */
 .scrim{inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);opacity:0;pointer-events:none;transition:opacity .6s var(--ease-fade),-webkit-backdrop-filter .6s var(--ease-fade),backdrop-filter .6s var(--ease-fade)}
 
@@ -357,9 +357,29 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-pay .pay{transform:translateY(0)}
 .pay{visibility:hidden;transition:transform .56s var(--ease-sheet),visibility 0s linear .6s}
 .phone.is-pay .pay,.phone.is-paid .pay{visibility:visible;transition:transform .56s var(--ease-sheet),visibility 0s}   /* never seen below checkout, even when iOS scrolls the page for the keyboard */
-.phone.is-paid .pay .done{opacity:1}
-.phone.is-paid .pay .ring{transform:scale(1)}
-.phone.is-paid .pay .ring .check path{stroke-dashoffset:0}
+.pay .done{display:none}
+/* paid, as iOS does it: the sheet shrinks to the amount and the card, the footer reads Processing Payment, then Done */
+.phone .pay{transition:transform .56s var(--ease-sheet),top .56s var(--ease-sheet),visibility 0s linear .6s}
+.phone.is-pay .pay,.phone.is-paid .pay{transition:transform .56s var(--ease-sheet),top .56s var(--ease-sheet),visibility 0s}
+.phone.is-paid{--apTop:calc(100% - var(--u)*380 - var(--sab))}
+.pay .ap-pill,.pay .ap-card,.pay .ap-confirm,.pay .ap-close{transition:opacity .24s var(--ease-fade)}
+.phone.is-paid .pay .ap-pill,.phone.is-paid .pay .ap-card,.phone.is-paid .pay .ap-confirm,.phone.is-paid .pay .ap-close{opacity:0;pointer-events:none}
+.pay .ap-status{position:absolute;z-index:5;left:0;right:0;bottom:calc(var(--u)*22);height:calc(var(--u)*28);pointer-events:none}
+.pay .ap-status > span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*8);font-size:calc(var(--u)*17);letter-spacing:-.024em;opacity:0;transition:opacity .24s var(--ease-fade)}
+.pay .st-proc{color:rgba(60,60,67,.6)}
+.pay .st-proc i{width:calc(var(--u)*16);height:calc(var(--u)*16);border-radius:50%;border:calc(var(--u)*2) solid rgba(60,60,67,.18);border-top-color:rgba(60,60,67,.6);animation:apspin .8s linear infinite}
+@keyframes apspin{to{transform:rotate(360deg)}}
+.pay .st-done svg{width:calc(var(--u)*15);height:calc(var(--u)*12)}
+.phone.is-paid .pay .st-proc{opacity:1;transition-delay:.18s}
+.phone.pay-done .pay .st-proc{opacity:0;transition-delay:0s}
+.phone.pay-done .pay .st-done{opacity:1}
+/* the Wallet notification that lands a moment after the purchase */
+.wban{z-index:40;left:calc(var(--u)*10);right:calc(var(--u)*10);top:calc(var(--u)*8);height:calc(var(--u)*70);border-radius:calc(var(--u)*24);background:rgba(250,250,252,.78);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 calc(var(--u)*8) calc(var(--u)*30) rgba(0,0,0,.14);display:flex;align-items:center;gap:calc(var(--u)*12);padding:0 calc(var(--u)*16) 0 calc(var(--u)*14);font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:#000;transform:translateY(calc(-100% - var(--u)*40));transition:transform .6s var(--ease-sheet);pointer-events:none}
+.wban.on{transform:none}
+.wban .wcard{flex:none;width:calc(var(--u)*38);height:calc(var(--u)*24);border-radius:calc(var(--u)*4);background:url(card-art.webp) center/cover}
+.wban .wtx{flex:1;min-width:0;display:flex;flex-direction:column;font-size:calc(var(--u)*15);line-height:calc(var(--u)*19);letter-spacing:-.012em}
+.wban b{font-weight:600}
+.wban .wnow{align-self:flex-start;margin-top:calc(var(--u)*14);font-size:calc(var(--u)*13);color:rgba(60,60,67,.6)}
 .cue{z-index:30;left:calc(var(--u)*262);top:calc(var(--u)*266);width:calc(var(--u)*121);height:calc(var(--u)*106.67);pointer-events:none;opacity:0;transform:translateX(calc(var(--u)*10));transition:opacity .4s var(--ease-out),transform .5s var(--ease-out)}
 .cue em{position:absolute;left:0;width:calc(var(--u)*107);top:50%;transform:translateY(-50%);font-family:"SF Pro", -apple-system, system-ui, sans-serif;font-size:calc(var(--u)*18);font-style:normal;font-weight:400;line-height:calc(var(--u)*21);color:rgba(60,60,67,.5);text-shadow:0 0 calc(var(--u)*6) #fff,0 0 calc(var(--u)*14) #fff,0 0 calc(var(--u)*22) rgba(255,255,255,.9);text-align:right;letter-spacing:0;white-space:nowrap}
 .cue i{position:absolute;left:calc(var(--u)*116);top:0;width:calc(var(--u)*5);height:100%;border-radius:999px;background:rgba(60,60,67,.32);box-shadow:0 0 calc(var(--u)*8) rgba(255,255,255,.9);animation:cue 1.6s ease-in-out infinite}
@@ -577,6 +597,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
         <div class="ap-card"><div class="ap-ico ap-gray"><svg class="ap-glyph" viewBox="0 0 36 36" fill="#fff" aria-hidden="true"><g transform="translate(11.008 10.544)"><path d="M 1.41943359375 14.9248046875 C 0.9767252504825592 14.9248046875 0.6280924379825592 14.8251953125 0.37353515625 14.6259765625 C 0.12451171875 14.43229167163372 0 14.16389974951744 0 13.82080078125 C 0 13.284016907215118 0.1604817807674408 12.722330749034882 0.4814453125 12.1357421875 C 0.8024088442325592 11.543619811534882 1.2672526240348816 10.990234375 1.8759765625 10.4755859375 C 2.4847005009651184 9.955403625965118 3.2179362177848816 9.53483071923256 4.07568359375 9.2138671875 C 4.93896484375 8.88736978173256 5.907389283180237 8.72412109375 6.98095703125 8.72412109375 C 8.06005859375 8.72412109375 9.028483092784882 8.88736978173256 9.88623046875 9.2138671875 C 10.74951171875 9.53483071923256 11.482747375965118 9.955403625965118 12.0859375 10.4755859375 C 12.694661438465118 10.990234375 13.15950521826744 11.543619811534882 13.48046875 12.1357421875 C 13.80696615576744 12.722330749034882 13.97021484375 13.284016907215118 13.97021484375 13.82080078125 C 13.97021484375 14.16389974951744 13.84293618798256 14.43229167163372 13.58837890625 14.6259765625 C 13.33935546875 14.8251953125 12.99348959326744 14.9248046875 12.55078125 14.9248046875 L 1.41943359375 14.9248046875 Z M 6.9892578125 7.23828125 C 6.397135436534882 7.23828125 5.849283874034882 7.077799469232559 5.345703125 6.7568359375 C 4.842122375965118 6.430338531732559 4.435384124517441 5.9931640625 4.12548828125 5.4453125 C 3.821126312017441 4.891927063465118 3.6689453125 4.272135436534882 3.6689453125 3.5859375 C 3.6689453125 2.9108073115348816 3.821126312017441 2.3020833134651184 4.12548828125 1.759765625 C 4.435384124517441 1.2174479365348816 4.842122375965118 0.78857421875 5.345703125 0.47314453125 C 5.849283874034882 0.15771484375 6.397135436534882 0 6.9892578125 0 C 7.581380188465118 0 8.129231750965118 0.1549479067325592 8.6328125 0.46484375 C 9.136393249034882 0.7747395932674408 9.54036459326744 1.2008463740348816 9.8447265625 1.7431640625 C 10.15462240576744 2.2799479365348816 10.3095703125 2.888671875 10.3095703125 3.5693359375 C 10.3095703125 4.261067688465118 10.15462240576744 4.883626282215118 9.8447265625 5.43701171875 C 9.54036459326744 5.990397155284882 9.136393249034882 6.430338531732559 8.6328125 6.7568359375 C 8.129231750965118 7.077799469232559 7.581380188465118 7.23828125 6.9892578125 7.23828125 Z"/></g></svg></div><div class="ap-text"><div class="ap-t15 ap-sec">Contact</div><div class="ap-t17">hello@aaronjackson.studio</div><div class="ap-t17">(408) 123-45678</div></div><svg class="apchev" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><g transform="translate(3.445 2.135)"><path d="M 7.66845703125 6.5771484375 C 7.66845703125 6.7236328125 7.63916015625 6.86279296875 7.58056640625 6.99462890625 C 7.52685546875 7.12158203125 7.43896484375 7.24365234375 7.31689453125 7.36083984375 L 1.6845703125 12.8759765625 C 1.494140625 13.0615234375 1.26220703125 13.154296875 0.98876953125 13.154296875 C 0.81298828125 13.154296875 0.6494140625 13.1103515625 0.498046875 13.0224609375 C 0.3466796875 12.9345703125 0.224609375 12.8173828125 0.1318359375 12.6708984375 C 0.0439453125 12.5244140625 0 12.3583984375 0 12.1728515625 C 0 11.904296875 0.1025390625 11.6650390625 0.3076171875 11.455078125 L 5.32470703125 6.5771484375 L 0.3076171875 1.69921875 C 0.1025390625 1.494140625 0 1.2548828125 0 0.9814453125 C 0 0.80078125 0.0439453125 0.63720703125 0.1318359375 0.49072265625 C 0.224609375 0.33935546875 0.3466796875 0.2197265625 0.498046875 0.1318359375 C 0.6494140625 0.0439453125 0.81298828125 0 0.98876953125 0 C 1.26220703125 0 1.494140625 0.0927734375 1.6845703125 0.2783203125 L 7.31689453125 5.79345703125 C 7.43408203125 5.91064453125 7.52197265625 6.03271484375 7.58056640625 6.15966796875 C 7.63916015625 6.28662109375 7.66845703125 6.42578125 7.66845703125 6.5771484375 Z"/></g></svg></div>
       </div>
       <div class="ap-foot"><div class="ap-blur"></div><div class="ap-confirm" id="confirm" role="button" aria-label="Confirm with Side Button"><svg class="ap-cicon" viewBox="0 0 26 24" fill="none" aria-hidden="true"><rect x="1.4" y="1.4" width="10.2" height="21.2" rx="2.4" stroke="#0a84ff" stroke-width="1.7"/><rect x="12.3" y="6.6" width="1.7" height="5.4" rx=".85" fill="#0a84ff"/><path d="M25 9.3h-7.6m3-3.1-3.1 3.1 3.1 3.1" stroke="#0a84ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Confirm with Side Button</span></div></div>
+      <div class="ap-status"><span class="st-proc"><i></i>Processing Payment</span><span class="st-done"><svg viewBox="19 477 11.4 8.9" aria-hidden="true"><path d="M20 481.707L23 484.707L29 478.207" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none"/></svg>Done</span></div>
       <div class="done"><div class="ring"><svg class="g check" viewBox="19 477 11.4 8.9" aria-hidden="true"><path d="M20 481.707L23 484.707L29 478.207" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none"/></svg></div><em>Done</em></div>
     </div>
   </div>
@@ -620,6 +641,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   </div>
 
   <!-- order placed -->
+  <div class="u wban" id="wban" aria-hidden="true"><div class="wcard"></div><div class="wtx"><b>Apple Card</b><span>adidas</span><span id="wamt">$290.00</span></div><div class="wnow">now</div></div>
   <div class="u order" id="order">
     <div class="ostack" id="ostack">
       <div class="oplane" id="oplane">
@@ -682,15 +704,19 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   $('bagpay').addEventListener('click', openPay);
   function pay(){
     if (state !== 'pay' || phone.classList.contains('is-paid')) return;
-    phone.classList.add('is-paid'); haptic([10, 40, 20]);
+    phone.classList.add('is-paid'); haptic([8]);
     renderOrder('Apple Pay');
     // hold on Done, then the sheet leaves the way it came in (same curve and timing) while the page under it turns white
     // hold on Done; the sheet leaves the way it came in over solid black, then the order page's white rises out of the black
-    setTimeout(() => phone.classList.add('pay-reveal'), 700);              // the order page is ready under the sheet
+    $('apscroll').scrollTo({ top: 0, behavior: 'smooth' });
+    $('wamt').textContent = $('amt').textContent;
+    setTimeout(() => { phone.classList.add('pay-done', 'pay-reveal'); haptic([10, 40, 20]); }, 1400);   // Done; the order page is ready under the sheet
     setTimeout(() => {                                                      // the sheet leaves as iOS does; the page it uncovers is already there
       phone.classList.remove('is-pay'); state = 'placed'; enterPlaced();
-      setTimeout(quietSwap, 2400);
-    }, 1000);
+      setTimeout(() => { if (state === 'placed') $('wban').classList.add('on'); }, 1500);
+      setTimeout(() => $('wban').classList.remove('on'), 5000);
+      setTimeout(quietSwap, 5800);
+    }, 2200);
   }
   function cancelPay(){
     if (state !== 'pay' || phone.classList.contains('is-paid')) return;
@@ -727,7 +753,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       }
       // reset everything under the dark screen with no motion
       phone.classList.add('snap');
-      phone.classList.remove('is-paid', 'is-pay', 'pay-reveal', 'pay-out', 'is-placed', 'is-open', 'is-checkout', 'is-sizing', 'sz-show', 'has-bag', 'is-bagview', 'bag-swap', 'bag-enter');
+      phone.classList.remove('is-paid', 'is-pay', 'pay-done', 'pay-reveal', 'pay-out', 'is-placed', 'is-open', 'is-checkout', 'is-sizing', 'sz-show', 'has-bag', 'is-bagview', 'bag-swap', 'bag-enter');
       ship = 'std'; cart.classList.remove('one'); inBag = false; lines = []; picking = null; panel.style.height = '';
       updateCart(); clearTimeout(addedTimer); labKeep.classList.add('hide'); labAdded.classList.add('hide'); labAdd.classList.remove('hide');
       if (window.__carouselHome) window.__carouselHome();
