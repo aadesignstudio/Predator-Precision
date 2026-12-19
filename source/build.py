@@ -81,6 +81,8 @@ body{display:flex;align-items:center;justify-content:center}
   /* real phone browser: no fake status bar, 48 tall bar, image area fills what is left */
   :root{ --barh: calc(var(--u)*58.4 + var(--sab)); --stop: calc(var(--u)*156); --hdr: calc(var(--u)*-32); --dotgap: calc(var(--u)*24); }
   html,body{background:#fff}
+  /* during checkout the page behind the prototype matches the sheet, so the strip iOS reveals above the keyboard is dark */
+  html.ck-dark,html.ck-dark body{background:#0f0f0f}
   .phone{width:100vw;height:100dvh;max-height:none}
   .phone .panel .lab-get{top:auto;bottom:calc(var(--u)*24 + var(--sab))}
   /* Safari 26 tints its toolbar from the topmost fixed element at the bottom edge (its own background-color).
@@ -817,6 +819,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     phone.classList.toggle('is-picking', picking !== null);
     sizeDrawers();
   }
+  { const tc = document.querySelector('meta[name=theme-color]'), sync = () => { const on = phone.classList.contains('is-checkout') && !phone.classList.contains('is-placed'); document.documentElement.classList.toggle('ck-dark', on); if (tc) tc.content = on ? '#0f0f0f' : '#ffffff'; };
+    new MutationObserver(sync).observe(phone, { attributes: true, attributeFilter: ['class'] }); }
   phone.addEventListener('scroll', () => { if (phone.scrollTop || phone.scrollLeft) { phone.scrollTop = 0; phone.scrollLeft = 0; } });
   panel.addEventListener('scroll', () => { if (panel.scrollTop) panel.scrollTop = 0; });   // older Safari without overflow: clip
   function sizeDrawers(){
