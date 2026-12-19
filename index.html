@@ -326,8 +326,10 @@ body{display:flex;align-items:center;justify-content:center}
 .phone.is-open .btn{opacity:1;transform:none}
 .phone.is-open .btn.sec{transition-delay:.3s}
 .phone.is-open .btn.pri{transition-delay:.24s}
-.payscrim{left:-1px;right:-1px;top:0;bottom:-1px;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .7s var(--ease-fade)}
-.phone.is-pay .payscrim{opacity:1;pointer-events:auto}
+.payscrim{left:-1px;right:-1px;top:0;bottom:-1px;background:#000;opacity:0;pointer-events:none;transition:opacity .7s var(--ease-fade)}
+/* Apple Pay takes the whole stage: the page fades to solid black behind the sheet, and back if you cancel */
+.phone.is-pay .payscrim,.phone.pay-out .payscrim{opacity:1;pointer-events:auto}
+html.pay-dark,html.pay-dark body{background:#000!important}
 .pay{left:calc(var(--u)*8);bottom:calc(var(--u)*8 + var(--sab));width:calc(var(--u)*386);height:calc(var(--u)*460);transform:translateY(calc(100% + var(--u)*30));transition:transform .56s var(--ease-sheet);will-change:transform;}
 .pay .x{position:absolute;right:calc(var(--u)*8);top:calc(var(--u)*6);width:calc(var(--u)*56);height:calc(var(--u)*56);cursor:pointer}
 .pay .side{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*96);cursor:pointer}
@@ -352,13 +354,14 @@ body{display:flex;align-items:center;justify-content:center}
 /* order placed */
 /* landing: nothing shows until the asset is ready; the video stays invisible until its first real frame is on screen,
    with the poster (that same frame) under it, so iOS's black video layer is never seen */
+html.land-go .back,html.land-go .heart,html.land-go .cart,html.land-go .title,html.land-go .price,html.land-go .dots{transition:none!important}
 html.landing .boot,html.landing .title,html.landing .price,html.landing .back,html.landing .heart,html.landing .cart,html.landing .dots,html.landing .panel{opacity:0!important}
 .boot video{opacity:0;transition:opacity .2s linear}
 .boot video.on{opacity:1}
 /* the order placed page is its own page load, so iOS sets its status bar and toolbar from a page that is white
    from the first frame; the two loads crossfade */
 /* the reload always happens on plain white: the page fades to white first, so white swaps for white and nothing can flash */
-.phone.to-white .order{opacity:1;visibility:visible;transition:opacity .45s var(--ease-fade),visibility 0s}
+.phone.to-white .order{opacity:1;visibility:visible;transition:opacity .5s var(--ease-fade),visibility 0s}
 .phone.to-white .ostack,.phone.to-white .odsheet,.phone.to-white .odscrim{visibility:hidden}
 html.boot-placed,html.boot-placed body{background:#fff}
 html.boot-placed .phone > :not(.order){display:none!important}
@@ -867,7 +870,11 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     phone.classList.add('is-paid'); haptic([10, 40, 20]);
     renderOrder('Apple Pay');
     // hold on Done, then the sheet leaves the way it came in (same curve and timing) while the page under it turns white
-    setTimeout(() => { phone.classList.remove('is-pay'); goPlaced(620); }, 1000);
+    // hold on Done; the sheet leaves the way it came in over solid black, then the order page's white rises out of the black
+    setTimeout(() => {
+      phone.classList.add('pay-out'); phone.classList.remove('is-pay');
+      setTimeout(() => goPlaced(560), 360);
+    }, 1000);
   }
   function cancelPay(){
     if (state !== 'pay' || phone.classList.contains('is-paid')) return;
@@ -1008,7 +1015,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     phone.classList.toggle('is-picking', picking !== null);
     sizeDrawers();
   }
-  { const tc = document.querySelector('meta[name=theme-color]'), sync = () => { const on = phone.classList.contains('is-checkout') && !phone.classList.contains('is-placed'); document.documentElement.classList.toggle('ck-dark', on); if (tc) tc.content = on ? '#0f0f0f' : '#ffffff'; };
+  { const tc = document.querySelector('meta[name=theme-color]'), sync = () => { const c = phone.classList, white = c.contains('to-white') || c.contains('is-placed'), dark = !white && (c.contains('is-pay') || c.contains('pay-out')), on = !white && !dark && c.contains('is-checkout');
+      document.documentElement.classList.toggle('ck-dark', on); document.documentElement.classList.toggle('pay-dark', dark); if (tc) tc.content = dark ? '#000000' : on ? '#0f0f0f' : '#ffffff'; };
     new MutationObserver(sync).observe(phone, { attributes: true, attributeFilter: ['class'] }); }
   phone.addEventListener('scroll', () => { if (phone.scrollTop || phone.scrollLeft) { phone.scrollTop = 0; phone.scrollLeft = 0; } });
   panel.addEventListener('scroll', () => { if (panel.scrollTop) panel.scrollTop = 0; });   // older Safari without overflow: clip
@@ -1905,7 +1913,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       const html = document.documentElement, boot = $('boot');
       const vr = vid.getBoundingClientRect(), br = boot.getBoundingClientRect();
       const heelX = vr.left + vr.width / 2 - br.left, heelY = vr.top + vr.height * 0.9227 - br.top;   // the heel, in the boot's box
-      html.classList.remove('landing');
+      html.classList.add('land-go'); void html.offsetWidth;      // CSS fades off first, or Safari runs them over the reveal (the header pops, vanishes, then fades in)
+      html.classList.remove('landing'); setTimeout(() => html.classList.remove('land-go'), 1600);
       if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       boot.style.transformOrigin = heelX.toFixed(1) + 'px ' + heelY.toFixed(1) + 'px';
       boot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: EASE_FADE, fill: 'backwards' });
