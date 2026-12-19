@@ -30,7 +30,7 @@ html = r'''<!DOCTYPE html>
 <meta property="og:url" content="https://lab.aaronjackson.studio/predator-precision/">
 <meta property="og:image" content="https://lab.aaronjackson.studio/predator-precision/og.jpg">
 <meta property="og:image:width" content="1248">
-<meta property="og:image:height" content="1558">
+<meta property="og:image:height" content="1664">
 <meta property="og:image:alt" content="Predator Precision x-ray, top view">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://lab.aaronjackson.studio/predator-precision/og.jpg">
