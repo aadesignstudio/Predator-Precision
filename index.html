@@ -1389,7 +1389,25 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const drop = bT - sT;
     // the chip sits closer under the title in the bag, so it measures its own landing
     const sC = $('chip').getBoundingClientRect().top - top0, bC = bag.querySelector('.line .szchip').getBoundingClientRect().top - bag.getBoundingClientRect().top;
-    [[document.querySelector('.panel .title'), drop], [$('chip'), bC - sC]].forEach(([el, d]) => el.animate([{ translate: '0 0' }, { translate: '0 ' + d + 'px' }], { duration: DUR_C, easing: EASE_C, fill: 'forwards' }));
+    // Your bag, the name and the size pill travel as one welded piece, and that piece is tied to the sheet's edge: every
+    // frame reads where the edge really is and places all three from that one number. Nothing runs on a clock of its own, so
+    // nothing can fall a frame behind the edge and hop (on iPhone the edge's height and a separate animation drift apart).
+    const sTitle = document.querySelector('.panel .title'), sChip = $('chip'), head = $('baghead');
+    const dChip = bC - sC, edgeEnd = top0 + dTop, span = top0 - edgeEnd || 1;
+    const gap = head.getBoundingClientRect().top - bag.querySelector('.bag-title').getBoundingClientRect().top;   // Your bag above the name, as the bag sets it
+    head.style.transition = 'none'; head.style.opacity = '0';
+    const weld = () => {
+      if (!phone.classList.contains('bag-carry')) return;
+      const p = Math.min(1, Math.max(0, (top0 - panel.getBoundingClientRect().top) / span));   // the edge's own progress, 0 to 1
+      sTitle.style.translate = '0 ' + (drop * p).toFixed(2) + 'px';
+      sChip.style.translate = '0 ' + (dChip * p).toFixed(2) + 'px';
+      head.style.translate = '';
+      const want = sTitle.getBoundingClientRect().top + gap, natural = head.getBoundingClientRect().top;
+      head.style.translate = '0 ' + (want - natural).toFixed(2) + 'px';                         // held exactly that distance above the name
+      head.style.opacity = Math.min(1, Math.max(0, (p - 0.3) / 0.5)).toFixed(3);                // and fades in as it clears the edge
+      requestAnimationFrame(weld);
+    };
+    requestAnimationFrame(weld);
     // the bag's buttons take over at once: the same two buttons, in the same place, pinned to the bottom of the screen
     const a2 = $('more').querySelector('.lab-a2'), c2 = $('more').querySelector('.lab-c2');
     a2.classList.add('snapnow'); c2.classList.add('snapnow'); a2.classList.remove('hide'); c2.classList.add('hide'); void a2.offsetWidth;
@@ -1398,12 +1416,13 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     // everything new cascades in, top first
     // Your bag sits right under the moving edge, so it only fades: any rise there would fight the edge's landing
     // everything new arrives by the reveal rule, in reading order (the title and chip are already riding in)
-    reveal([...bag.querySelectorAll('#baghead, .line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #totnote')]);
+    reveal([...bag.querySelectorAll('.line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #totnote')]);   // Your bag rides with the name instead
     // the top edge has landed: the bag's own title and chip take over in exactly the same place
     setTimeout(() => {
       if (!phone.classList.contains('is-bagview')) return;
       phone.classList.add('carry-swap'); phone.classList.remove('bag-carry'); void panel.offsetHeight;
-      [document.querySelector('.panel .title'), $('chip')].forEach(el => el.getAnimations().filter(a => a.effect && a.effect.getKeyframes().some(k => k.translate)).forEach(a => a.cancel()));
+      [sTitle, sChip, head].forEach(el => { el.style.translate = ''; });
+      head.style.opacity = ''; head.style.transition = '';
       requestAnimationFrame(() => { phone.classList.remove('carry-swap'); resetChip(); });
     }, DUR_C + 20);
   }
