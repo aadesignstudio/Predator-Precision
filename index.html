@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#ffffff">
 <script>if (/[?&]placed=1\b/.test(location.search)) document.documentElement.classList.add("boot-placed"); else document.documentElement.classList.add("landing");
 // the sheet's motion: one curve and one duration for every part of it. ?sheet=b (or c, d) tries an alternative, kept for the visit
-window.PP_SHEETS = null; (function(){ var S = window.PP_SHEETS = { a: ["cubic-bezier(0.32, 0.72, 0, 1)", 620], b: ["cubic-bezier(0.4, 0, 0.12, 1)", 660], c: ["cubic-bezier(0.45, 0, 0.05, 1)", 720], d: ["cubic-bezier(0.42, 0, 0.18, 1)", 620] };
-  var m = location.search.match(/[?&]sheet=([a-d])\b/), k = "a";
+window.PP_SHEETS = null; (function(){ var S = window.PP_SHEETS = { a: ["cubic-bezier(0.32, 0.72, 0, 1)", 620], b: ["cubic-bezier(0.4, 0, 0.12, 1)", 660], c: ["cubic-bezier(0.45, 0, 0.05, 1)", 720], d: ["cubic-bezier(0.42, 0, 0.18, 1)", 620], e: ["cubic-bezier(0.4, 0.7, 0, 1)", 620] };
+  var m = location.search.match(/[?&]sheet=([a-e])\b/), k = "a";
   try { if (m) sessionStorage.setItem("pp-sheet", m[1]); k = sessionStorage.getItem("pp-sheet") || "a"; } catch (e) { if (m) k = m[1]; }
   window.PP_SHEET = { key: k, ease: S[k][0], ms: S[k][1] };
   document.documentElement.style.setProperty("--ease-sheet", S[k][0]); document.documentElement.style.setProperty("--dur-sheet", S[k][1] / 1000 + "s"); })();</script>
@@ -559,7 +559,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 <body>
 <div class="device" aria-hidden="true"></div>
 <div class="phone" id="phone">
-  <div class="easepick" id="easepick" role="radiogroup" aria-label="Sheet curve"><span>Sheet</span><button type="button" data-k="a">A</button><button type="button" data-k="b">B</button><button type="button" data-k="c">C</button><button type="button" data-k="d">D</button></div>
+  <div class="easepick" id="easepick" role="radiogroup" aria-label="Sheet curve"><span>Sheet</span><button type="button" data-k="a">A</button><button type="button" data-k="b">B</button><button type="button" data-k="c">C</button><button type="button" data-k="d">D</button><button type="button" data-k="e">E</button></div>
 
   <!-- product -->
   <div class="u back" id="back"><svg class="g " viewBox="18.800 445.007 6.400 10.400" width="6.40" height="10.40"  aria-hidden="true"><path fill="none" d="M24 454.207L20 450.207L24 446.207" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></svg></div>
