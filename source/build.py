@@ -199,7 +199,8 @@ html.land-go .gbtn{transition:none!important}
 .phone.bag-carry .bbtns #bagpay,.phone.bag-carry .bbtns #more{transition:none!important}
 .phone.bag-carry .bag > #lines{transform:none!important}
 .phone.bag-carry .bag #lines .line:first-child .szchip{opacity:0!important}
-.phone.carry-swap .bag > #lines{transition:none!important}
+.phone.bag-carry .bag > .bag-title{opacity:0!important;transform:none!important;transition:none!important}
+.phone.carry-swap .bag > .bag-title,.phone.carry-swap .bag > #lines{transition:none!important}
 .chip .cp-pre,.chip .cp-val{display:flex;align-items:center;flex:none}
 .chip{overflow:hidden}
 .bag{position:absolute;left:0;right:0;bottom:var(--sab);padding:calc(var(--u)*32) calc(var(--u)*16 + 1px) calc(var(--u)*40);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out)}
@@ -208,8 +209,8 @@ html.land-go .gbtn{transition:none!important}
 /* same build as the Get it now sheet: each part rises and fades in, top to bottom */
 .bag > :not(.bbtns){opacity:0;transform:translateY(calc(var(--u)*10));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .phone.is-open .bag > :not(.bbtns){opacity:1;transform:none}
-.phone.is-open .bag > #lines{transition-delay:.14s}
-.lbl#baghead{margin-bottom:calc(var(--u)*16)}
+.phone.is-open .bag > .bag-title{transition-delay:.14s}
+.phone.is-open .bag > #lines{transition-delay:.17s}
 .picker.nog #genhead,.picker.nog #gtog{display:none}
 .phone.is-open .bag > #addsize,.phone.is-open .bag > #picker{transition-delay:.19s}
 .phone.is-open .bag > .rule,.phone.is-open .bag > .total,.phone.is-open .bag > #methods{transition-delay:.2s}
@@ -219,7 +220,12 @@ html.land-go .gbtn{transition:none!important}
 .lbl{box-sizing:border-box;height:calc(var(--u)*27.04);padding-top:calc(var(--u)*.96);display:flex;align-items:flex-start;flex:none}
 .lbl .g{color:rgba(255,255,255,.5)}
 .lbl.note{height:calc(var(--u)*13.8);padding-top:calc(var(--u)*1.2);margin-top:calc(var(--u)*4);margin-bottom:calc(var(--u)*32)}
-#baghead .g{color:#fff}   /* Your bag at full opacity */
+#baghead .g{color:#fff}
+.bag-title{margin-top:calc(var(--u)*16.96);margin-bottom:calc(var(--u)*16.7)}
+.bag-title .g{display:block}
+/* the product just added: no picture, its name large above it (the sheet's title lands here); other items are picture rows */
+#lines{margin-bottom:calc(var(--u)*16)}
+#lines .line{display:flex;align-items:center;justify-content:space-between;gap:0;height:calc(var(--u)*32);margin:0 0 calc(var(--u)*8)}   /* Your bag at full opacity */
 .line{display:flex;align-items:flex-start;gap:calc(var(--u)*12);margin-bottom:calc(var(--u)*16)}   /* every product: picture left, then name and price, then size and quantity */
 .line .th{flex:none;width:calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*8);background:#fff;display:grid;place-items:center;overflow:hidden}
 .line .th img{width:100%;height:100%;object-fit:cover}
@@ -401,6 +407,7 @@ html.land-go .gbtn{transition:none!important}
 .phone.is-open .panel{background:#0f0f0f;height:calc(var(--u)*282.6 + var(--sab));border-radius:calc(var(--u)*24) calc(var(--u)*24) 0 0;cursor:default}
 .phone.is-open .panel .lab-get{opacity:0;transition:opacity .14s var(--ease-out)}
 .panel .lab-co{opacity:0}
+.panel .lab-co .g{color:#fff}
 .panel .lab-co .g{color:#fff}
 .phone.has-bag .panel .lab-gin{opacity:0}
 .phone.has-bag:not(.is-open) .panel .lab-co{opacity:1}
@@ -641,6 +648,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     </div>
     <div class="bag" id="bag">
       <div class="lbl" id="baghead"></div>
+      <div class="bag-title">__TITLE__</div>
       <div id="lines"></div>
       <div class="addsize" id="addsize"></div>
       <div class="drawer picker" id="picker"><div class="pk-in"><i class="prule"></i><div class="head" id="genhead"></div><div class="gtog" id="gtog" role="radiogroup" aria-label="Gender"><i class="thumb"></i><div class="gopt" data-g="M" role="radio"></div><div class="gopt" data-g="W" role="radio"></div></div><div class="head" id="pickhead"></div><div class="grid4" id="grid"></div></div></div>
@@ -946,7 +954,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       '<div class="nm"><div class="nmt">' + name + '</div><div class="pr">' + T('$' + price.toLocaleString('en-US'), 'B') + '</div></div>' +
       '<div class="ctl"><div class="szchip' + (editing ? ' editing' : '') + '" data-act="size">' + T(chip, 'B') + '</div>' + stepper(q) + '</div></div></div>';
     const BOOT_ART = '<img src="order-thumb.webp" alt="" decoding="async">', BOOT_NAME = T('Predator® Precision', 'B') + T('David Beckham', 'B');
-    $('lines').innerHTML = lines.map((l, i) => row('data-i="' + i + '"', l.id || (l.id = ++lineSeq), BOOT_ART, BOOT_NAME, l.qty * PRICE, sizeLabel(l.size, l.g), picking === i, l.qty)).join('');
+    $('lines').innerHTML = lines.map((l, i) => '<div class="line" data-i="' + i + '" data-key="' + (l.id || (l.id = ++lineSeq)) + '">' +
+      '<div class="szchip' + (picking === i ? ' editing' : '') + '" data-act="size">' + T(sizeLabel(l.size, l.g), 'B') + '</div>' + stepper(l.qty) + '</div>').join('');
     $('addsize').innerHTML = T('+ Add another size', 'B');
     $('addsize').classList.toggle('on', picking === 'new');
     $('pickhead').innerHTML = T(picking === 'new' ? 'Add a size' : 'Change size', 'B');
@@ -1059,7 +1068,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function bagParts(){                       // everything in the bag that can move, keyed so it can be found again after a re-render
     const m = new Map();
-    bag.querySelectorAll('#baghead, #addsize, #oprule, .olbl, .rule, .total, #totnote, .bbtns').forEach(el => m.set(el.id || el.classList[0], el));
+    bag.querySelectorAll('.bag-title, #baghead, #addsize, .rule, .total, #totnote, .bbtns').forEach(el => m.set(el.id || el.classList[0], el));
     bag.querySelectorAll('.line').forEach(el => m.set('line|' + el.dataset.key, el));
     return m;
   }
@@ -1313,6 +1322,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   $('bagpay').innerHTML = T('Buy with Apple Pay', 'A');
   // the third state of the add button reads View bag
   labKeep.innerHTML = T('View bag', 'A');
+  document.querySelector('.panel .lab-co').innerHTML = T('View bag', 'A');
 
   // turn the open Get it now sheet into the checkout view, payment options showing
 
@@ -1331,35 +1341,38 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     renderBag();
     sizeDrawers();                                          // the sheet starts growing now, on the sheet curve
     const dTop = bag.getBoundingClientRect().top - top0;    // how far the top edge will travel (negative: up)
-    // the size pill carries the product into the bag: it rides the edge and glides across into the first row, where the
-    // product's picture, name and price are waiting, welded to it. The sheet's big title rides with the pill and fades out
+    // the bag holds its title lower, under Your bag: the sheet's title and chip glide down to meet it as they ride the edge
+    const sT = document.querySelector('.panel .title').getBoundingClientRect().top - top0, bT = bag.querySelector('.bag-title').getBoundingClientRect().top - bag.getBoundingClientRect().top;
+    const drop = bT - sT;
+    // the chip sits closer under the title in the bag, so it measures its own landing
+    const sC = $('chip').getBoundingClientRect().top - top0, bC = bag.querySelector('.line .szchip').getBoundingClientRect().top - bag.getBoundingClientRect().top;
+    // Your bag, the name and the size pill travel as one welded piece, and that piece is tied to the sheet's edge: every
+    // frame reads where the edge really is and places all three from that one number. Nothing runs on a clock of its own, so
+    // nothing can fall a frame behind the edge and hop (on iPhone the edge's height and a separate animation drift apart).
     const sTitle = document.querySelector('.panel .title'), sChip = $('chip'), head = $('baghead');
-    const row0 = bag.querySelector('#lines .line'), bChip = row0.querySelector('.szchip');
-    const sC = sChip.getBoundingClientRect(), bCr = bChip.getBoundingClientRect(), bagTop = bag.getBoundingClientRect().top;
-    const dChip = (bCr.top - bagTop) - (sC.top - top0), dxChip = bCr.left - sC.left;
-    const edgeEnd = top0 + dTop, span = top0 - edgeEnd || 1;
+    const dChip = bC - sC, edgeEnd = top0 + dTop, span = top0 - edgeEnd || 1;
     // WELDED GROUPS (see motion-principles.md). The bag sits still, anchored to the bottom, so every part's resting place is read once.
-    // Blue: Your bag, the product row (picture, name, price, size, quantity) and Add another size are one piece riding the pill.
-    // Red: the other items, the hairline, Subtotal and its note are one piece rising out from behind the buttons on the edge's curve.
-    const linesEl = $('lines'), addEl = $('addsize'), fadeIn = [...row0.querySelectorAll('.th, .nm, .step')];
-    const chipNat = bCr.top;
+    // Blue: Your bag, the name, the size row and Add another size are one piece riding the title and chip, invisible or not.
+    // Red: the hairline, Subtotal and its note are one piece that rises out from behind the buttons on the edge's curve.
+    const bTitle = bag.querySelector('.bag-title'), linesEl = $('lines'), addEl = $('addsize'), stepEl = bag.querySelector('.line .step');
+    const titleNat = bTitle.getBoundingClientRect().top, chipNat = bag.querySelector('.line .szchip').getBoundingClientRect().top;
     const red = [...bag.querySelectorAll(':scope > #others, :scope > .rule, :scope > .total, :scope > #totnote')].filter(el => el.offsetHeight > 0);
     const bbTop = bag.querySelector('.bbtns').getBoundingClientRect().top;
     const redNat = red.map(el => el.getBoundingClientRect()), redRise = bbTop - redNat[0].top;   // far enough to start fully behind the buttons
     const blue = [head, linesEl, addEl];
-    [...blue, ...red, ...fadeIn].forEach(el => { el.style.transition = 'none'; });
-    [head, addEl, ...red, ...fadeIn].forEach(el => { el.style.opacity = '0'; });
+    [...blue, ...red, stepEl].forEach(el => { el.style.transition = 'none'; });
+    head.style.opacity = '0'; stepEl.style.opacity = '0'; addEl.style.opacity = '0'; red.forEach(el => { el.style.opacity = '0'; });
     const clamp = v => Math.min(1, Math.max(0, v));
     const weld = () => {
       if (!phone.classList.contains('bag-carry')) return;
       const p = clamp((top0 - panel.getBoundingClientRect().top) / span);   // the edge's own progress, 0 to 1: the one clock for everything
-      sChip.style.translate = (dxChip * p).toFixed(2) + 'px ' + (dChip * p).toFixed(2) + 'px';
-      sTitle.style.translate = '0 ' + (dChip * p).toFixed(2) + 'px';
-      sTitle.style.opacity = (1 - clamp(p / 0.45)).toFixed(3);
-      const tC = sChip.getBoundingClientRect().top - chipNat;
-      head.style.translate = linesEl.style.translate = addEl.style.translate = '0 ' + tC.toFixed(2) + 'px';   // everything blue rides the pill
-      const f = clamp((p - 0.3) / 0.5).toFixed(3);
-      head.style.opacity = f; fadeIn.forEach(el => { el.style.opacity = f; });
+      sTitle.style.translate = '0 ' + (drop * p).toFixed(2) + 'px';
+      sChip.style.translate = '0 ' + (dChip * p).toFixed(2) + 'px';
+      const tT = sTitle.getBoundingClientRect().top - titleNat, tC = sChip.getBoundingClientRect().top - chipNat;
+      head.style.translate = '0 ' + tT.toFixed(2) + 'px';   // Your bag and the picture ride the name
+      linesEl.style.translate = addEl.style.translate = '0 ' + tC.toFixed(2) + 'px';   // the size row and Add another size ride the pill
+      head.style.opacity = clamp((p - 0.3) / 0.5).toFixed(3);
+      stepEl.style.opacity = clamp((p - 0.3) / 0.5).toFixed(3);
       addEl.style.opacity = (0.5 * clamp((p - 0.4) / 0.5)).toFixed(3);
       const tR = redRise * (1 - p);
       red.forEach((el, i) => {
@@ -1383,8 +1396,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     setTimeout(() => {
       if (!phone.classList.contains('is-bagview')) return;
       phone.classList.add('carry-swap'); phone.classList.remove('bag-carry'); void panel.offsetHeight;
-      [sTitle, sChip, ...blue, ...red, ...fadeIn].forEach(el => { el.style.translate = ''; el.style.opacity = ''; el.style.clipPath = ''; });
-      void panel.offsetHeight; [...blue, ...red, ...fadeIn].forEach(el => { el.style.transition = ''; });
+      [sTitle, sChip, ...blue, ...red, stepEl].forEach(el => { el.style.translate = ''; el.style.opacity = ''; el.style.clipPath = ''; });
+      void panel.offsetHeight; [...blue, ...red, stepEl].forEach(el => { el.style.transition = ''; });
       requestAnimationFrame(() => { phone.classList.remove('carry-swap'); resetChip(); });
     }, DUR_C + 20);
   }
