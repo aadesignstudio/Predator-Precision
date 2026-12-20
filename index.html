@@ -1224,13 +1224,19 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const hadMethods = $('methods').offsetHeight > 0, hadPicker = $('picker').offsetHeight > 0;
     const rowSnaps = hadMethods ? snapEls([...$('methods').querySelectorAll('.lbl, .m')]) : [];
     const pickSnap = hadPicker ? snapEls([$('picker')]) : [];
-    const panelH0 = panel.getBoundingClientRect().height;
+    const pr0 = panel.getBoundingClientRect(), panelH0 = pr0.height, P0 = pr0.top;
+    cancelAnimationFrame(morphBag.raf); bag.querySelectorAll('.line, .bag > *').forEach(el => { el.style.translate = ''; el.style.clipPath = ''; });
     const lineSnaps = new Map(); bag.querySelectorAll('.line').forEach(el => lineSnaps.set('line|' + el.dataset.key, snapEls([el])[0]));
     change();                                  // new layout lands at once; the panel height eases via CSS
     const parts = bagParts();
     const hasMethods = $('methods').offsetHeight > 0, hasPicker = $('picker').offsetHeight > 0;
     const closingGrid = hadPicker && !hasPicker, openingGrid = !hadPicker && hasPicker;
     const hold = 0;                            // nothing waits: every piece moves with the sheet's edge, on its curve
+    // THE EDGE IS THE ONE CLOCK (motion-principles.md, rule 2). Where will the top edge land? The bottom is fixed, so from the new height.
+    const hm = /calc\(([\d.]+)px/.exec(panel.style.height || ''), H1 = hm ? +hm[1] + panelSab() : panelH0, Pf = P0 - (H1 - panelH0);
+    const edgeMoves = Math.abs(Pf - P0) > 0.5;
+    const edgeP = () => edgeMoves ? Math.min(1, Math.max(0, (P0 - panel.getBoundingClientRect().top) / (P0 - Pf))) : 1;
+    const ridersT = [];                        // [el, dy, extra(p)] placed from the edge every frame
     const tot = bag.querySelector('.total'), travel = tot.getBoundingClientRect().top - before.get('total');   // + when the total moves down
     // measure every part's new place BEFORE animating any of them: a part already moving reads as its old place
     const now = new Map(); parts.forEach((el, k) => now.set(k, el.getBoundingClientRect().top));
@@ -1238,14 +1244,14 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       const nowTop = now.get(k);
       if (before.has(k)) {
         const dy = before.get(k) - nowTop;
-        if (Math.abs(dy) > 0.5) el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: SHEET_MS, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
+        if (Math.abs(dy) > 0.5) { if (edgeMoves) ridersT.push([el, dy]); else el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: SHEET_MS, delay: hold, easing: EASE_SHEET, fill: 'backwards' }); }
       } else if (el.classList.contains('line')) {   // a new line opens out from between its neighbours, riding with the row below it
         let below = el.nextElementSibling;
         while (below && !before.has('line|' + below.dataset.key)) below = below.nextElementSibling;
         const ref = below ? 'line|' + below.dataset.key : 'addsize';
         const dyBelow = before.get(ref) - now.get(ref);
         // it rides down with the same momentum as everything above it, fading in as it travels
-        el.animate([{ transform: 'translateY(' + dyBelow + 'px)' }, { transform: 'none' }], { duration: SHEET_MS, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
+        if (edgeMoves) ridersT.push([el, dyBelow]); else el.animate([{ transform: 'translateY(' + dyBelow + 'px)' }, { transform: 'none' }], { duration: SHEET_MS, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
         el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: hold + 60, easing: EASE_FADE, fill: 'backwards' });
       }
     });
@@ -1259,10 +1265,12 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     });
     if (closingGrid) {
       // the size section leaves as ONE piece: down and out, welded under the group above it, sliding behind the hairline
-      const [g] = ghosts(pickSnap), h = pickSnap[0].r.height;
-      g.animate([{ transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' }, { transform: 'translateY(' + h + 'px)', clipPath: 'inset(0px 0px ' + h + 'px 0px)' }],
-        { duration: SHEET_MS, easing: EASE_SHEET, fill: 'forwards' });
-      after(g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(SHEET_MS * 0.55), easing: EASE_FADE, fill: 'forwards' }), () => g.remove());
+      const [g] = ghosts(pickSnap), h = pickSnap[0].r.height, gb = pickSnap[0].r.bottom;
+      const moved = now.get('addsize') - before.get('addsize');          // how far the group above it travels in all
+      const hair = () => bag.querySelector(':scope > .rule').getBoundingClientRect().top;
+      if (edgeMoves) ridersT.push([g, 0, p => { const t = moved * p; g.style.translate = '0 ' + t.toFixed(2) + 'px';
+        g.style.clipPath = 'inset(0 0 ' + Math.max(0, gb + t - hair()).toFixed(2) + 'px 0)'; g.style.opacity = Math.max(0, 1 - p / 0.55).toFixed(3); if (p >= 1) g.remove(); }]);
+      else g.remove();
     }
     // payment rows arriving: they rise with the total and resolve top first
     if (!hadMethods && hasMethods) {
@@ -1274,12 +1282,22 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     }
     if (openingGrid) {
       // the size section arrives as ONE piece: up and in, welded under the group above it, rising from behind the hairline
-      const pk = $('picker'), h = pk.getBoundingClientRect().height;
-      pk.animate([{ transform: 'translateY(' + h + 'px)', clipPath: 'inset(0px 0px ' + h + 'px 0px)' }, { transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' }],
-        { duration: SHEET_MS, easing: EASE_SHEET, fill: 'backwards' });
+      const pk = $('picker'), pb = pk.getBoundingClientRect().bottom, dyA = before.get('addsize') - now.get('addsize');
+      const hair = bag.querySelector(':scope > .rule').getBoundingClientRect().top;
+      if (edgeMoves) ridersT.push([pk, 0, p => { const t = dyA * (1 - p); pk.style.translate = '0 ' + t.toFixed(2) + 'px';
+        pk.style.clipPath = p >= 1 ? '' : 'inset(0 0 ' + Math.max(0, pb + t - hair).toFixed(2) + 'px 0)'; }]);
       // inside it, Gender, the toggle, then Add a size, in reading order; then the cells wave in from top left
       reveal([[$('picker').querySelector('.prule'), 1], [$('genhead'), .5], [$('gtog'), 1], [$('pickhead'), .5]], 80);
       revealGrid($('grid').querySelectorAll('.cell'), 240);
+    }
+    if (ridersT.length) {
+      const t0 = performance.now();
+      const ride = () => {
+        const p = edgeP(), done = p >= 1 || performance.now() - t0 > SHEET_MS + 400;
+        ridersT.forEach(([el, dy, fn]) => { if (fn) fn(done ? 1 : p); else el.style.translate = done ? '' : '0 ' + (dy * (1 - p)).toFixed(2) + 'px'; });
+        if (!done) morphBag.raf = requestAnimationFrame(ride);
+      };
+      ride();
     }
   }
 
