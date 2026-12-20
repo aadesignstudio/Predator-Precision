@@ -1,0 +1,342 @@
+# Version 2 of the prototype: the bag as cards (Figma: new 1, new 1b, new 1c).
+# build.py writes index.html (version 1) and v2.html (this). Everything else is shared.
+
+V2_CSS = r"""
+/* ===================== VERSION 2: THE BAG AS CARDS ===================== */
+html.v2 .panel, html.v2 .scrim{display:none!important}
+.cs{display:none}
+html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:none;
+  --kA: calc(var(--u) * 14 / 10); --kB: calc(var(--u) * 10 / 10);
+  --csb: calc(var(--u) * 16 + var(--sab));}
+@media (max-width: 520px){ html.v2 .cs{ --kA: calc(14px / 10); --kB: calc(10px / 10); } }
+.cs .g{display:block;color:inherit;fill:currentColor}
+.cs .g path{fill:currentColor}
+.cs-scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;visibility:hidden}
+.cs.open .cs-scrim{pointer-events:auto}
+/* text boxes: Figma measures from the text box, so each line sits in one (0.92 leading, 1.0 for the two-line names) */
+.cs .tb{display:flex;align-items:center;height:calc(9.2 * var(--kA))}
+.cs .tbs{display:flex;align-items:center;height:calc(9.2 * var(--kB))}
+.cs .nm2{display:flex;flex-direction:column}
+.cs .nm2 .g{margin:calc(1.2 * var(--kA)) 0}
+.cs .dim{opacity:.65}
+/* the button that becomes Checkout */
+.cs-go{position:absolute;left:calc(var(--u) * 122);width:calc(var(--u) * 158);bottom:var(--csb);height:calc(var(--u) * 44);border-radius:calc(var(--u) * 12);
+  background:rgba(0,0,0,.1);overflow:hidden;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;color:#000}
+.cs-go .wh{position:absolute;inset:0;background:#fff;opacity:0}
+.cs-go .lb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.cs-go .l2,.cs-go .l3{opacity:0}
+/* Buy with Apple Pay opens up out of the top of Checkout, 4 above it */
+.cs-ap{position:absolute;left:calc(var(--u) * 16);width:calc(var(--u) * 370);bottom:calc(var(--csb) + var(--u) * 48);height:0;border-radius:calc(var(--u) * 12);
+  background:#000;overflow:hidden;pointer-events:auto;cursor:pointer;color:#fff;visibility:hidden}
+.cs-ap .lb{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u) * 44);display:flex;align-items:center;justify-content:center}
+/* the bag card opens up out of the top of Apple Pay, 4 above it */
+.cs-card{position:absolute;left:calc(var(--u) * 16);width:calc(var(--u) * 370);bottom:calc(var(--csb) + var(--u) * 96);height:0;border-radius:calc(var(--u) * 12);
+  background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(50px);backdrop-filter:blur(50px);overflow:hidden;pointer-events:auto;color:#fff;visibility:hidden}
+.cs-in{position:absolute;left:0;right:0;top:0;padding:calc(var(--u) * 32) calc(var(--u) * 16) calc(var(--u) * 40)}
+.cs-card.full .cs-in{bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+.cs-card.full .cs-in::-webkit-scrollbar{display:none}
+.cs-head{position:relative;display:flex;align-items:center;justify-content:space-between;height:calc(9.2 * var(--kB));margin-bottom:calc(var(--u) * 32)}
+.cs-pill{position:absolute;right:0;top:50%;transform:translateY(-50%);height:calc(var(--u) * 21.2);min-width:calc(var(--u) * 36);padding:0 calc(var(--u) * 12);border-radius:999px;
+  background:rgba(0,0,0,.1);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cs-pill > *{grid-area:1/1;display:flex;align-items:center}
+.cs-pill .ch svg{width:calc(var(--u) * 12);height:calc(var(--u) * 12);color:#fff}
+.cs-pill .ch{opacity:0}
+.cs-pill.full{padding:0}
+.cs-pill.full .pl{opacity:0}
+.cs-pill.full .ch{opacity:1}
+.cs-pill .pl,.cs-pill .ch{transition:opacity .28s var(--ease-fade)}
+/* a product: in the short card, its name over its size and quantity; in the full bag, a picture on the left */
+.cs-row{position:relative}
+.cs-row + .cs-row{margin-top:calc(var(--u) * 16)}
+.cs-th{position:absolute;left:0;top:0;width:calc(var(--u) * 74);height:calc(var(--u) * 74);border-radius:calc(var(--u) * 12);background:#fff;overflow:hidden;display:grid;place-items:center;opacity:0}
+.cs-th img{width:100%;height:100%;object-fit:contain;display:block}
+.cs-th svg{width:62%;height:62%}
+.cs-tx{display:flex;flex-direction:column;gap:calc(var(--u) * 16)}
+.cs-card.full .cs-row{height:calc(var(--u) * 74)}
+.cs-card.full .cs-th{opacity:1}
+.cs-card.full .cs-tx{position:absolute;left:calc(var(--u) * 90);right:0;top:0;bottom:0;padding:calc(var(--u) * 2) 0;justify-content:space-between;gap:0}
+.cs-nmrow{display:flex;justify-content:space-between;align-items:flex-start}
+.cs-ln{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u) * 32)}
+.cs-chip{height:calc(var(--u) * 31);padding:0 calc(var(--u) * 14);border-radius:999px;background:rgba(0,0,0,.1);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s var(--ease-fade),color .25s var(--ease-fade)}
+.cs-chip.on{background:#fff;color:#000}
+.cs-step{display:flex;align-items:center;gap:calc(var(--u) * 6)}
+.cs-step i{width:calc(var(--u) * 32);height:calc(var(--u) * 32);border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cs-step i svg{width:calc(var(--u) * 12);height:calc(var(--u) * 12);color:#fff}
+.cs-step .n{width:calc(var(--u) * 26);display:flex;justify-content:center}
+.cs-add{margin-top:calc(var(--u) * 16);height:calc(9.2 * var(--kB));display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;align-self:flex-start;width:max-content}
+.cs-rule{height:1px;background:rgba(255,255,255,.1)}
+.cs-oth{margin-top:calc(var(--u) * 32)}
+.cs-oth .cs-rule{margin-bottom:calc(var(--u) * 32)}
+.cs-oth .cs-row + .cs-row{margin-top:calc(var(--u) * 32)}
+.cs-tot{margin-top:calc(var(--u) * 32)}
+.cs-tot .cs-rule{margin-bottom:calc(var(--u) * 12)}
+.cs-trow{display:flex;justify-content:space-between;align-items:flex-start}
+.cs-tl{display:flex;flex-direction:column;gap:calc(var(--u) * 4)}
+/* sizes open under the product being changed */
+.cs-pick{margin-top:calc(var(--u) * 16);display:grid;grid-template-columns:repeat(4, 1fr);gap:calc(var(--u) * 6)}
+.cs-pick .c{height:calc(var(--u) * 40);border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cs-pick .c.on{background:#fff;color:#000}
+.cs .ghost{position:absolute;pointer-events:none;margin:0}
+/* the hand-off to checkout: the card becomes the page */
+html.v2 .ck{z-index:13}
+html.v2 .payscrim{z-index:13}
+html.v2 .phone.is-checkout .ck{clip-path:none!important;-webkit-clip-path:none!important}
+html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
+"""
+
+V2_HTML = r"""
+  <div class="cs" id="cs" aria-live="polite">
+    <div class="cs-scrim" id="csscrim"></div>
+    <div class="cs-card" id="cscard" role="dialog" aria-label="Your bag"><div class="cs-in" id="csin"></div></div>
+    <div class="cs-ap" id="csap" role="button" aria-label="Buy with Apple Pay"><div class="lb" id="csapl"></div></div>
+    <div class="cs-go" id="csgo" role="button"><div class="wh"></div><div class="lb l1" id="csl1"></div><div class="lb l2" id="csl2"></div><div class="lb l3" id="csl3"></div></div>
+  </div>
+"""
+
+V2_JS = r"""
+  // ===================== VERSION 2: THE BAG AS CARDS =====================
+  // Signed in, so the size is known: Add to bag adds it. The button widens into Checkout, Buy with Apple Pay opens up 4 above it,
+  // and the bag card opens up 4 above that. Everything moves on one clock: the sheet curve, driven frame by frame.
+  if (document.documentElement.classList.contains('v2')) (() => {
+    const cs = $('cs'), card = $('cscard'), inn = $('csin'), ap = $('csap'), go = $('csgo'), scr = $('csscrim');
+    const U = () => phone.getBoundingClientRect().width / 402;
+    const ACCT = { size: '9', g: 'M' };                       // from the account
+    // the sheet curve as a function, so every piece can be placed from one progress value
+    const bez = (x1, y1, x2, y2) => t => { if (t <= 0) return 0; if (t >= 1) return 1;
+      let u = t; for (let i = 0; i < 8; i++) { const cx = 3 * x1 * u * (1 - u) * (1 - u) + 3 * x2 * u * u * (1 - u) + u * u * u - t;
+        const d = 3 * x1 * (1 - u) * (1 - u) + 6 * (x2 - x1) * u * (1 - u) + 3 * (1 - x2) * u * u; if (Math.abs(cx) < 1e-5 || !d) break; u -= cx / d; u = Math.min(1, Math.max(0, u)); }
+      return 3 * y1 * u * (1 - u) * (1 - u) + 3 * y2 * u * u * (1 - u) + u * u * u; };
+    const m = /cubic-bezier\(([^)]+)\)/.exec(EASE_SHEET), E = bez(...m[1].split(',').map(Number));
+    const soft = bez(0.33, 0, 0.2, 1), clamp = v => Math.min(1, Math.max(0, v)), lerp = (a, b, t) => a + (b - a) * t;
+    let open = false, full = false, pick = null, raf = 0, busy = false;
+    $('csl1').innerHTML = T('Add to bag', 'A'); $('csl2').innerHTML = T('Checkout', 'A'); $('csl3').innerHTML = T('View bag', 'A');
+    $('csapl').innerHTML = T('Buy with Apple Pay', 'A');
+
+    const tb = (s, cls) => '<span class="tb ' + (cls || '') + '">' + T(s, 'A') + '</span>';
+    const tbs = (s, cls) => '<span class="tbs ' + (cls || '') + '">' + T(s, 'B') + '</span>';
+    const name2 = (a, b) => '<div class="nm2">' + T(a, 'A') + T(b, 'A') + '</div>';
+    const step = (q, act) => '<div class="cs-step"><i data-a="' + act + '-dec" aria-label="' + (q > 1 ? 'Decrease' : 'Remove') + '">' + ICON.minus + '</i><span class="n">' + tb(q) + '</span><i data-a="' + act + '-inc" aria-label="Increase">' + ICON.plus + '</i></div>';
+    const BOOT_IMG = '<img src="order-thumb.webp" alt="" decoding="async">';
+    const items = () => lines.reduce((a, l) => a + l.qty, 0) + extrasCount();
+    const others = () => multi && EXTRAS.length > 0;
+    const picker = (sizes, cur, key) => '<div class="cs-pick" data-f="pick">' + sizes.map(z => '<div class="c' + (z === cur ? ' on' : '') + '" data-z="' + z + '" data-k="' + key + '">' + tbs(z) + '</div>').join('') + '</div>';
+
+    function render(){
+      const n = items();
+      let h = '<div class="cs-head" data-f="head">' + tbs('Your bag') + '<div class="cs-pill' + (full ? ' full' : '') + '" id="cspill" data-f="pill" role="button" aria-label="' + (full ? 'Show less' : 'Show everything in your bag') + '">' +
+        '<span class="pl">' + tbs(n + (n === 1 ? ' item' : ' items')) + '</span><span class="ch">' + ICON.down + '</span></div></div>';
+      h += '<div class="cs-list">';
+      lines.forEach((l, i) => {
+        const key = 'b' + (l.id || (l.id = ++lineSeq));
+        h += '<div class="cs-row" data-f="' + key + '"><div class="cs-th" data-f="' + key + 'th">' + BOOT_IMG + '</div><div class="cs-tx">' +
+          '<div class="cs-nmrow" data-f="' + key + 'nm">' + name2('Predator® Precision', 'David Beckham') + '</div>' +
+          '<div class="cs-ln" data-f="' + key + 'ln"><div class="cs-chip' + (pick === i ? ' on' : '') + '" data-a="chip" data-i="' + i + '">' + tbs(isMine(l.size, l.g) ? 'Your size · ' + l.size : 'Size · ' + l.size) + '</div>' + step(l.qty, 'b' + i) + '</div></div></div>';
+        if (pick === i) h += picker(SIZES, l.size, 'b' + i);
+      });
+      h += '<div class="cs-add tbs" data-a="add" data-f="add">' + T('+ Add another size', 'B') + '</div>';
+      if (pick === 'new') h += picker(SIZES, null, 'new');
+      h += '</div>';
+      if (full && others()) {
+        h += '<div class="cs-oth"><div class="cs-rule" data-f="orule"></div>';
+        EXTRAS.forEach(x => {
+          h += '<div class="cs-row" data-f="' + x.id + '"><div class="cs-th" data-f="' + x.id + 'th">' + x.art + '</div><div class="cs-tx">' +
+            '<div class="cs-nmrow" data-f="' + x.id + 'nm">' + name2(x.name, '$' + x.price * x.qty) + '</div>' +
+            '<div class="cs-ln" data-f="' + x.id + 'ln"><div class="cs-chip' + (pick === x.id ? ' on' : '') + '" data-a="chip" data-i="' + x.id + '">' + tbs('Size · ' + x.size) + '</div>' + step(x.qty, x.id) + '</div></div></div>';
+          if (pick === x.id) h += picker(x.sizes, x.size, x.id);
+        });
+        h += '</div>';
+      }
+      h += '<div class="cs-tot" data-f="tot"><div class="cs-rule"></div><div class="cs-trow"><div class="cs-tl">' + tb('Subtotal', 'dim') + tb('Tax at checkout', 'dim') + tb('Free shipping', 'dim') + '</div>' + tb(money(total())) + '</div></div>';
+      inn.innerHTML = h;
+      card.classList.toggle('full', full);
+      updateCart();
+    }
+
+    // ---- geometry: where every piece sits for a given state ----
+    const goW = (o) => (o ? 370 : 158) * U(), goL = (o) => (o ? 16 : 122) * U();
+    const natH = () => { const s = inn.style.cssText; inn.style.position = 'absolute'; inn.style.bottom = 'auto'; inn.style.overflow = 'visible'; const hh = inn.scrollHeight; inn.style.cssText = s; return hh; };
+    const fullH = () => { const ph = phone.getBoundingClientRect().height, b = parseFloat(getComputedStyle(card).bottom); const hdr = parseFloat(getComputedStyle(phone).getPropertyValue('--hdr')) || 0;
+      const top = hdr >= 0 && !(window.matchMedia && matchMedia('(max-width: 520px)').matches) ? 63 * U() : Math.max(16 * U(), envPx('top') + 8 * U());   // the desktop picture draws a status bar: stay 16 below its island
+      return ph - b - top; };
+    const cardTarget = () => full ? fullH() : Math.min(natH(), fullH());
+    let cur = { p: 0, h: 0 };                                   // what is on screen now
+    function place(p, h){
+      cur = { p, h };
+      const w = lerp(goW(false), goW(true), p), l = lerp(goL(false), goL(true), p);
+      go.style.width = w + 'px'; go.style.left = l + 'px';
+      go.querySelector('.wh').style.opacity = clamp(p * 1.4).toFixed(3);
+      const inBagLabel = !!lines.length;
+      $('csl1').style.opacity = inBagLabel ? 0 : clamp(1 - p * 2.2).toFixed(3);
+      $('csl3').style.opacity = inBagLabel ? clamp(1 - p * 2.2).toFixed(3) : 0;
+      $('csl2').style.opacity = clamp((p - 0.35) / 0.5).toFixed(3);
+      ap.style.height = (44 * U() * p) + 'px';
+      card.style.bottom = 'calc(var(--csb) + ' + (48 * U() + 44 * U() * p + 4 * U()) + 'px)';   /* always 4 above Apple Pay, whatever its height */ ap.style.visibility = card.style.visibility = scr.style.visibility = p > 0.001 ? 'visible' : 'hidden';
+      ap.style.opacity = clamp(p / 0.25).toFixed(3); card.style.opacity = clamp(p / 0.25).toFixed(3);
+      card.style.height = h + 'px';
+      scr.style.opacity = clamp(p).toFixed(3);
+    }
+    place(0, 0);
+
+    // ---- motion: one clock for everything; each piece reads the same eased progress ----
+    function run(dur, frame, done){
+      cancelAnimationFrame(raf); const t0 = performance.now();
+      const f = (now) => { const t = clamp((now - t0) / dur); frame(E(t), t); if (t < 1) raf = requestAnimationFrame(f); else { done && done(); } };
+      raf = requestAnimationFrame(f); frame(0, 0);
+    }
+    // content enters in reading order, heavily overlapped: each piece fades and rises a little
+    function cascade(start, stepMs, rise){
+      const els = [...inn.querySelectorAll('[data-f]')].filter(e => !e.closest('.cs-pill') && e.offsetParent !== null && !e.dataset.f.endsWith('th'));
+      els.forEach((el, k) => el.animate([{ opacity: 0, transform: 'translateY(' + rise + 'px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 520, delay: start + k * stepMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }));
+      if (full) inn.querySelectorAll('.cs-th').forEach((el, k) => el.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }],
+        { duration: 520, delay: start + k * stepMs * 2, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }));
+    }
+    function openStack(){
+      if (busy) return; open = true; busy = true; pick = null; state = 'sheet';
+      cs.classList.add('open'); phone.classList.add('is-open-cs');
+      render(); inn.scrollTop = 0;
+      const h1 = cardTarget(), p0 = cur.p, h0 = cur.h;
+      cascade(140, 45, 10 * U());
+      run(SHEET_MS, (e) => place(lerp(p0, 1, e), lerp(h0, h1, e)), () => { busy = false; });
+    }
+    function closeStack(){
+      if (busy && !open) return; open = false; busy = true; pick = null;
+      phone.classList.remove('is-open-cs');
+      inn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' });
+      const p0 = cur.p, h0 = cur.h;
+      run(SHEET_MS, (e) => place(lerp(p0, 0, e), lerp(h0, 0, e)), () => {
+        busy = false; cs.classList.remove('open'); inn.getAnimations().forEach(a => a.cancel()); full = false; card.classList.remove('full');
+        if (state === 'sheet') state = 'product';
+      });
+    }
+
+    // ---- changes inside the open card: measure, change, then every piece rides from where it was to where it is ----
+    const rel = (el) => { const r = el.getBoundingClientRect(), c = card.getBoundingClientRect(); return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height }; };
+    function morph(change, opts){
+      opts = opts || {};
+      cancelAnimationFrame(raf);
+      inn.querySelectorAll('[data-f]').forEach(el => { el.style.translate = ''; el.style.opacity = ''; el.style.scale = ''; });
+      const before = new Map(); inn.querySelectorAll('[data-f]').forEach(el => { if (el.offsetParent !== null) before.set(el.dataset.f, { r: rel(el), el }); });
+      const st0 = inn.scrollTop, h0 = cur.h;
+      change();
+      render();
+      const h1 = cardTarget();
+      if (opts.keepScroll) inn.scrollTop = st0;
+      // where each piece lands, measured as if the card already had its new height
+      card.style.height = h1 + 'px';
+      const now = new Map(); inn.querySelectorAll('[data-f]').forEach(el => { if (el.offsetParent !== null) now.set(el.dataset.f, { r: rel(el), el }); });
+      card.style.height = h0 + 'px';
+      const movers = [], enters = [], leaves = [];
+      now.forEach((v, k) => { const b = before.get(k); if (b) movers.push({ el: v.el, dx: b.r.x - v.r.x, dy: b.r.y - v.r.y }); else enters.push(v.el); });
+      before.forEach((v, k) => { if (!now.has(k) && !v.el.closest('[data-f]:not([data-f="' + k + '"])')?.isConnected) leaves.push(v); });
+      // pieces that leave: a still copy fades where it was, riding with the card
+      const ghosts = leaves.filter(v => !before.has(v.el.parentElement?.closest('[data-f]')?.dataset.f) || !now.has(v.el.parentElement?.closest('[data-f]')?.dataset.f))
+        .map(v => { const g = v.el.cloneNode(true); g.classList.add('ghost'); g.removeAttribute('data-f'); g.querySelectorAll('[data-f]').forEach(x => x.removeAttribute('data-f'));
+          Object.assign(g.style, { left: v.r.x + 'px', top: v.r.y + 'px', width: v.r.w + 'px', height: v.r.h + 'px' }); card.appendChild(g); return g; });
+      // the thumbnails: in from the left, a little scale, as the names and sizes step across to make room
+      const thIn = enters.filter(e => e.classList.contains('cs-th')), thOut = ghosts.filter(g => g.classList.contains('cs-th'));
+      const enterOther = enters.filter(e => !e.classList.contains('cs-th'));
+      run(SHEET_MS, (e, t) => {
+        card.style.height = lerp(h0, h1, e) + 'px'; cur.h = lerp(h0, h1, e);
+        movers.forEach(m => { m.el.style.translate = (m.dx * (1 - e)).toFixed(2) + 'px ' + (m.dy * (1 - e)).toFixed(2) + 'px'; });
+        if (opts.thumbs !== false) {
+          thIn.forEach(el => { const v = clamp((e - 0.1) / 0.75); el.style.opacity = v.toFixed(3); el.style.translate = (-24 * U() * (1 - e)).toFixed(2) + 'px 0'; el.style.scale = (0.9 + 0.1 * e).toFixed(4); });
+          thOut.forEach(g => { g.style.opacity = clamp(1 - e / 0.6).toFixed(3); g.style.translate = (-24 * U() * e).toFixed(2) + 'px 0'; g.style.scale = (1 - 0.1 * e).toFixed(4); });
+        }
+        ghosts.forEach(g => { if (!g.classList.contains('cs-th')) g.style.opacity = clamp(1 - t / 0.35).toFixed(3); });
+        enterOther.forEach((el, k) => { const d = 0.18 + k * 0.05, v = soft(clamp((t - d) / 0.5)); el.style.opacity = v.toFixed(3); el.style.translate = '0 ' + ((1 - v) * 10 * U()).toFixed(2) + 'px'; });
+      }, () => {
+        inn.querySelectorAll('[data-f]').forEach(el => { el.style.translate = ''; el.style.opacity = ''; el.style.scale = ''; });
+        ghosts.forEach(g => g.remove()); card.style.height = h1 + 'px'; cur.h = h1;
+      });
+    }
+
+    // ---- taps ----
+    go.addEventListener('click', (e) => {
+      e.stopPropagation(); haptic([6]);
+      if (!open) {
+        if (!lines.length) { lines = [{ size: ACCT.size, g: ACCT.g, qty: 1 }]; inBag = true; full = false; }
+        else full = others();                                // View bag asks for the whole bag
+        openStack(); return;
+      }
+      // Checkout: the card becomes the page
+      toCheckout();
+    });
+    ap.addEventListener('click', (e) => { if (!open) return; openPay(e); });
+    scr.addEventListener('click', () => { if (open && !busy) closeStack(); });
+    card.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-a], .cs-pill, .c'); if (!t || busy) return; e.stopPropagation();
+      if (t.classList.contains('cs-pill')) { haptic([6]); pick = null; morph(() => { full = !full; }); return; }
+      if (t.classList.contains('c')) { haptic([6]); const z = t.dataset.z, k = t.dataset.k;
+        morph(() => {
+          if (k === 'new') { const same = lines.find(l => l.size === z && (l.g || 'M') === 'M'); if (same) same.qty++; else lines.push({ size: z, g: 'M', qty: 1 }); full = true; }
+          else if (k[0] === 'b') { lines[+k.slice(1)].size = z; }
+          else { const x = EXTRAS.find(x => x.id === k); if (x) x.size = z; }
+          pick = null; }, { keepScroll: true }); return; }
+      const a = t.dataset.a;
+      if (a === 'chip') { haptic([6]); const i = t.dataset.i, v = isX(i) ? i : +i; morph(() => { pick = pick === v ? null : v; }, { keepScroll: true }); return; }
+      if (a === 'add') { haptic([6]); morph(() => { pick = pick === 'new' ? null : 'new'; }, { keepScroll: true }); return; }
+      const mm = /^(b(\d+)|x\d+)-(inc|dec)$/.exec(a);
+      if (mm) { haptic([6]);
+        const isB = mm[2] !== undefined, idx = +mm[2], x = isB ? null : EXTRAS.find(x => x.id === mm[1]);
+        const q = isB ? lines[idx].qty : x.qty;
+        if (mm[3] === 'inc' || q > 1) {                     // quantity only: the number changes in place
+          if (isB) lines[idx].qty += mm[3] === 'inc' ? 1 : -1; else x.qty += mm[3] === 'inc' ? 1 : -1;
+          morph(() => {}, { keepScroll: true }); return; }
+        // the minus at 1 removes it
+        if (isB && lines.length === 1) { lines = []; inBag = false; updateCart(); closeStack(); return; }
+        morph(() => { if (isB) lines.splice(idx, 1); else EXTRAS.splice(EXTRAS.indexOf(x), 1); pick = null; if (!others() && lines.length < 2) full = false; }, { keepScroll: true });
+      }
+    });
+    // swipe down: the full bag goes back to the short card; the short card closes
+    { let y0 = null;
+      card.addEventListener('touchstart', e => { y0 = (inn.scrollTop <= 0 && !e.target.closest('.c, .cs-step i')) ? e.touches[0].clientY : null; }, { passive: true });
+      card.addEventListener('touchmove', e => { if (y0 !== null && e.touches[0].clientY - y0 > 56) { y0 = null; if (busy) return; haptic([6]); if (full) morph(() => { full = false; pick = null; }); else closeStack(); } }, { passive: true });
+      card.addEventListener('touchend', () => { y0 = null; }, { passive: true }); }
+
+    // ---- checkout: the card grows to the edges and turns solid, and the checkout page appears on it ----
+    let saved = null;
+    function toCheckout(){
+      if (busy) return; busy = true; haptic([6]);
+      const c0 = card.getBoundingClientRect(), ph = phone.getBoundingClientRect();
+      saved = { full };
+      const from = { l: c0.left - ph.left, t: c0.top - ph.top, w: c0.width, h: c0.height, r: 12 * U() };
+      const to = { l: 0, t: 0, w: ph.width, h: ph.height, r: parseFloat(getComputedStyle(phone).borderRadius) || 0 };
+      card.style.bottom = 'auto'; card.style.zIndex = 3;
+      inn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' });
+      renderCheckout(); $('ckscroll').scrollTop = 0;
+      run(SHEET_MS, (e, t) => {
+        card.style.left = lerp(from.l, to.l, e) + 'px'; card.style.top = lerp(from.t, to.t, e) + 'px';
+        card.style.width = lerp(from.w, to.w, e) + 'px'; card.style.height = lerp(from.h, to.h, e) + 'px'; card.style.borderRadius = lerp(from.r, to.r, e) + 'px';
+        card.style.background = 'rgba(0,0,0,' + lerp(0.5, 1, e).toFixed(3) + ')';
+        if (t > 0.45 && !phone.classList.contains('is-checkout')) { phone.classList.add('is-checkout'); state = 'checkout'; }
+      }, () => { busy = false; });
+    }
+    function fromCheckout(){
+      if (busy) return; busy = true;
+      document.activeElement && document.activeElement.blur && document.activeElement.blur();
+      phone.classList.remove('is-checkout'); state = 'sheet'; full = saved ? saved.full : full;
+      const ph = phone.getBoundingClientRect();
+      const from = { l: 0, t: 0, w: ph.width, h: ph.height, r: parseFloat(card.style.borderRadius) || 0 };
+      render(); inn.scrollTop = 0;
+      const h1 = cardTarget(), bottom = parseFloat(getComputedStyle(card).bottom === 'auto' ? '0' : getComputedStyle(card).bottom);
+      const csb = ph.height - (go.getBoundingClientRect().top - ph.top) + 4 * U() + 44 * U() + 4 * U();
+      const to = { l: 16 * U(), t: ph.height - csb - h1, w: 370 * U(), h: h1, r: 12 * U() };
+      inn.getAnimations().forEach(a => a.cancel());
+      cascade(220, 40, 10 * U());
+      run(SHEET_MS, (e) => {
+        card.style.left = lerp(from.l, to.l, e) + 'px'; card.style.top = lerp(from.t, to.t, e) + 'px';
+        card.style.width = lerp(from.w, to.w, e) + 'px'; card.style.height = lerp(from.h, to.h, e) + 'px'; card.style.borderRadius = lerp(from.r, to.r, e) + 'px';
+        card.style.background = 'rgba(0,0,0,' + lerp(1, 0.5, e).toFixed(3) + ')';
+      }, () => {
+        ['left', 'top', 'width', 'borderRadius', 'background', 'bottom', 'zIndex'].forEach(k => card.style[k] = '');
+        card.style.height = h1 + 'px'; cur.h = h1; busy = false;
+      });
+    }
+    $('ckback').removeEventListener('click', closeCheckout); $('ckback').addEventListener('click', (e) => { e.stopPropagation(); fromCheckout(); });
+    // after Apple Pay is cancelled the card is still there; after paying, the order page takes over as before
+    const devp = document.getElementById('devpick');
+    if (devp) devp.addEventListener('click', () => { if (!open) updateCart(); });
+    updateCart();
+  })();
+"""

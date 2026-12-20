@@ -64,3 +64,11 @@ When many items enter or leave together (a grid of images), they should read as 
 ## The sheet curve (Predator Precision)
 
 Chosen: **cubic-bezier(0.4, 0.7, 0, 1), 620ms** (E). A softer take-off than the common iOS-style curve (0.32, 0.72, 0, 1), with the same long tail and no slow start, so it still answers a tap at once. Every sheet move and everything welded to it uses it.
+
+## Stacked cards (version 2 bag)
+
+When cards stack (bag card, Buy with Apple Pay, Checkout), the gap between them is part of the weld. Each card sits exactly 4 above the one below it on every frame, so a card that grows pushes the ones above it up with it. Drive every height, width and gap from one progress value on the sheet curve, never from separate animations.
+
+- A button that becomes a bigger thing widens in place and swaps its label as it goes; whatever opens out of it grows from its top edge.
+- Content in a card that grows upward is pinned to the card's top edge.
+- Going from the short card to the full bag, the picture comes in from the left (fade and a little scale) while the name and size step right on the same clock.

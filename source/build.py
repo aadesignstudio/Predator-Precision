@@ -2242,4 +2242,14 @@ rep = {
 for k, v in rep.items():
     html = html.replace(k, v)
 open('/home/claude/proto/index.html', 'w').write(html)
+# ---- version 2: the bag as cards (v2.html); everything else is shared ----
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location('v2_parts', '/home/claude/proto/v2_parts.py'); _v2 = _iu.module_from_spec(_sp); _sp.loader.exec_module(_v2)
+h2 = html.replace('<html lang="en">', '<html lang="en" class="v2">', 1)
+h2 = h2.replace('<title>Predator Precision · prototype</title>', '<title>Predator Precision · prototype v2</title>', 1)
+assert h2.count('</style>\n</head>') == 1 or h2.count('</style>') >= 1
+i = h2.index('</style>'); h2 = h2[:i] + _v2.V2_CSS + h2[i:]
+k = '<div class="u pay" id="pay"'; assert h2.count(k) == 1; h2 = h2.replace(k, _v2.V2_HTML.strip('\n') + '\n  ' + k)
+j = h2.rindex('})();\n</script>'); h2 = h2[:j] + _v2.V2_JS + h2[j:]
+open('/home/claude/proto/v2.html', 'w').write(h2)
 print(len(html)//1024, 'KB')
