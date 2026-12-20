@@ -218,6 +218,18 @@ html.land-go .gbtn{transition:none!important}
 .bag > #addsize{margin-left:calc(var(--u)*60)}   /* lines up with the product's text: it belongs to that product */
 .line .nm .pr{flex:none}
 .line .ctl{display:flex;justify-content:space-between;align-items:center;height:calc(var(--u)*32)}
+.bag > #addsize{display:none!important}
+.lbl#baghead{justify-content:space-between;align-items:center;padding-top:0}
+.bagpill{position:relative;height:calc(var(--u)*24);min-width:calc(var(--u)*24);padding:0 calc(var(--u)*10);border-radius:999px;background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bagpill > *{grid-area:1/1;display:flex;align-items:center;transition:opacity .3s var(--ease-fade),transform .45s var(--ease-move)}
+.bagpill .ch svg{width:calc(var(--u)*12);height:calc(var(--u)*12);color:#fff}
+.bagpill .ch{opacity:0;transform:translateY(calc(var(--u)*-4))}
+.bagpill.full{padding:0}
+.bagpill.full .pl{opacity:0;transform:translateY(calc(var(--u)*4))}
+.bagpill.full .ch{opacity:1;transform:none}
+.others .line{margin:0;padding:calc(var(--u)*16) 0;border-top:1px solid rgba(255,255,255,.1)}
+.others .line:last-child{padding-bottom:calc(var(--u)*24)}
+.bfill{flex:none}
 .others .olbl{box-sizing:border-box;height:calc(var(--u)*27.04);padding-top:calc(var(--u)*.96);margin-bottom:calc(var(--u)*16)}
 .others .olbl .g{color:rgba(255,255,255,.5)}
 #oprule{margin-bottom:calc(var(--u)*20)}
@@ -775,6 +787,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       <div class="addsize" id="addsize"></div>
       <div class="drawer picker" id="picker"><div class="pk-in"><i class="prule"></i><div class="head" id="genhead"></div><div class="gtog" id="gtog" role="radiogroup" aria-label="Gender"><i class="thumb"></i><div class="gopt" data-g="M" role="radio"></div><div class="gopt" data-g="W" role="radio"></div></div><div class="head" id="pickhead"></div><div class="grid4" id="grid"></div></div></div>
       <div class="drawer others" id="others"></div>
+      <div class="bfill" id="bfill"></div>
       <div class="rule"></div>
       <div class="total"><span class="l" id="totL"></span><span class="r" id="totR"></span></div>
       <div class="lbl note" id="totnote"></div>
@@ -1019,8 +1032,11 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   })();
   const ICON = {
     minus: '<svg viewBox="0 0 12 12"><path d="M1.5 6h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
-    plus:  '<svg viewBox="0 0 12 12"><path d="M1.5 6h9M6 1.5v9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+    plus:  '<svg viewBox="0 0 12 12"><path d="M1.5 6h9M6 1.5v9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    trash: '<svg viewBox="0 0 12 12"><path d="M2 3.2h8M4.6 3.2V2h2.8v1.2M3.1 3.2l.5 6.8h4.8l.5-6.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    down:  '<svg viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
+  let bagFull = false;   // the full bag: the sheet grows to full height and lists everything
 
   // ---------- bag ----------
   const PRICE = 290;
@@ -1080,7 +1096,9 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     });
   }
   function renderBag(){
-    const stepper = q => '<div class="step"><i data-act="dec" aria-label="Decrease">' + ICON.minus + '</i><span class="n">' + T(q, 'A') + '</span><i data-act="inc" aria-label="Increase">' + ICON.plus + '</i></div>';
+    const pk = $('picker'); if (pk.parentNode !== bag) bag.insertBefore(pk, $('others'));   // re-rendering a list must never take the size section with it
+    // at quantity 1 the minus is a remove button: one control does both
+    const stepper = q => '<div class="step"><i data-act="dec" aria-label="' + (q > 1 ? 'Decrease' : 'Remove') + '">' + (q > 1 ? ICON.minus : ICON.trash) + '</i><span class="n">' + T(q, 'A') + '</span><i data-act="inc" aria-label="Increase">' + ICON.plus + '</i></div>';
     const row = (attr, key, art, name, price, chip, editing, q) => '<div class="line" ' + attr + ' data-key="' + key + '"><div class="th">' + art + '</div><div class="tx">' +
       '<div class="nm"><div class="nmt">' + name + '</div><div class="pr">' + T('$' + price.toLocaleString('en-US'), 'B') + '</div></div>' +
       '<div class="ctl"><div class="szchip' + (editing ? ' editing' : '') + '" data-act="size">' + T(chip, 'B') + '</div>' + stepper(q) + '</div></div></div>';
@@ -1093,14 +1111,16 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     document.querySelectorAll('#gtog .gopt').forEach(o => { o.innerHTML = T(GLABEL[o.dataset.g], 'A'); o.setAttribute('aria-checked', o.dataset.g === pickG); });
     $('gtog').classList.toggle('w', pickG === 'W');
     renderGrid();
-    $('baghead').innerHTML = T('Your bag', 'B');
+    const others = multi && EXTRAS.length > 0; if (!others) bagFull = false;
+    if (!$('bagpill')) $('baghead').innerHTML = T('Your bag', 'B') + '<div class="bagpill" id="bagpill" role="button"><span class="pl"></span><span class="ch">' + ICON.down + '</span></div>';
+    const bp = $('bagpill'); bp.style.display = others ? '' : 'none'; bp.classList.toggle('full', bagFull);
+    bp.setAttribute('aria-label', bagFull ? 'Show less' : 'Show everything in your bag'); bp.querySelector('.pl').innerHTML = T(count() + ' items', 'B');
+    phone.classList.toggle('bag-full', bagFull);
     phone.classList.toggle('multi', multi);
-    const pk = $('picker');
-    if (pk.parentNode !== bag) bag.insertBefore(pk, $('others'));   // re-rendering the other items must never take the size section with it
-    $('others').innerHTML = multi ? '<i class="prule" id="oprule"></i><div class="olbl">' + T('Also in your bag', 'B') + '</div>' +
-      EXTRAS.map(x => row('data-x="' + x.id + '"', x.id, x.art, T(x.name, 'B'), x.qty * x.price, 'Size ' + x.size, picking === x.id, x.qty)).join('') : '';
+    $('others').innerHTML = multi ? EXTRAS.map(x => row('data-x="' + x.id + '"', x.id, x.art, T(x.name, 'B'), x.qty * x.price, 'Size ' + x.size, picking === x.id, x.qty)).join('') : '';
     // the size section opens under the product being changed
     if (isX(picking)) { const r = $('others').querySelector('[data-x="' + picking + '"]'); if (r) r.after(pk); }
+    else if (typeof picking === 'number') { const r = $('lines').querySelector('[data-i="' + picking + '"]'); if (r) r.after(pk); }
     pk.classList.toggle('nog', isX(picking));
     $('totL').innerHTML = T('Subtotal', 'A');
     $('totnote').innerHTML = T('Free shipping · tax at checkout', 'A');
@@ -1131,12 +1151,12 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     pk.style.maxHeight = picking !== null ? (pk.scrollHeight + 1) + 'px' : '0px';
     const showM = methodsOpen && picking === null;          // the size grid and the payment list take turns
     me.style.maxHeight = showM ? (me.scrollHeight + 1) + 'px' : '0px';
-    const ot = $('others'), showO = () => { ot.style.maxHeight = multi && (picking === null || isX(picking)) ? (ot.scrollHeight + 1) + 'px' : '0px'; }; showO();
+    const ot = $('others'), showO = () => { ot.style.maxHeight = multi && bagFull && (picking === null || isX(picking)) ? (ot.scrollHeight + 1) + 'px' : '0px'; }; showO();
     // panel height = the bag's exact height (drawers resize at once; morphBag animates the move)
     const u = phone.getBoundingClientRect().width / 402, bb = bag.querySelector('.bbtns');
     const measure = () => bag.getBoundingClientRect().height - bb.getBoundingClientRect().height + (methodsOpen ? 48 : 104) * u;
     // the sheet's top must stay clear of the status bar: if it would not, the size section and the bag's top padding tighten
-    phone.style.setProperty('--fit', '0');
+    phone.style.setProperty('--fit', '0'); $('bfill').style.height = '0px';   // measure the content alone, then fill
     pk.style.maxHeight = picking !== null ? (pk.scrollHeight + 1) + 'px' : '0px'; showO();
     let target = measure();
     const room = phone.getBoundingClientRect().height - satPx() - 12 * u - panelSab();
@@ -1146,12 +1166,14 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       pk.style.maxHeight = picking !== null ? (pk.scrollHeight + 1) + 'px' : '0px'; showO();
       target = measure();
     }
+    const fill = $('bfill');
+    if (bagFull && target < room) { fill.style.height = (room - target).toFixed(2) + 'px'; target = room; }   // full height: the list stays at the top, the totals at the bottom
     if (phone.classList.contains('is-open') && phone.classList.contains('is-bagview')) panel.style.height = 'calc(' + target.toFixed(2) + 'px + var(--sab))';
     panel.scrollTop = 0;   // a clipped sheet must never be scrolled by the browser
   }
 
   function openBag(){
-    picking = null; 
+    picking = null; bagFull = false;
     phone.classList.add('is-bagview');
     renderBag();
     void panel.offsetHeight;                       // commit the hidden starting state so the build plays
@@ -1159,6 +1181,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     sizeDrawers();
   }
   function closeBagView(){
+    bagFull = false;
     panel.style.height = '';
     picking = null; 
     setTimeout(() => { if (!phone.classList.contains('is-open')) phone.classList.remove('is-bagview'); }, 640);
@@ -1290,19 +1313,22 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       reveal([[$('picker').querySelector('.prule'), 1], [$('genhead'), .5], [$('gtog'), 1], [$('pickhead'), .5]], 80);
       revealGrid($('grid').querySelectorAll('.cell'), 240);
     }
+    // the other items are welded under the product above them: they ride with it, and show only above the hairline
+    const lastKey = keyOf([...$('lines').querySelectorAll('.line')].pop()), aboveMoved = (now.get(lastKey) ?? 0) - (before.get(lastKey) ?? 0);
+    const hairTop = () => bag.querySelector(':scope > .rule').getBoundingClientRect().top;
     if (closingOth) {
-      // the other items step aside for the size section: down and out behind the hairline, as one piece
-      const [g] = ghosts(othSnap), gb = othSnap[0].r.bottom, h = othSnap[0].r.height;
-      const hair = () => bag.querySelector(':scope > .rule').getBoundingClientRect().top;
-      if (edgeMoves) ridersT.push([g, 0, p => { const t = h * p; g.style.translate = '0 ' + t.toFixed(2) + 'px';
-        g.style.clipPath = 'inset(0 0 ' + Math.max(0, gb + t - hair()).toFixed(2) + 'px 0)'; g.style.opacity = Math.max(0, 1 - p / 0.55).toFixed(3); if (p >= 1) g.remove(); }]);
+      // down and out: they ride down with the product above and slide behind the hairline, fading as they go
+      const [g] = ghosts(othSnap), gb = othSnap[0].r.bottom;
+      if (edgeMoves) ridersT.push([g, 0, p => { const t = aboveMoved * p; g.style.translate = '0 ' + t.toFixed(2) + 'px';
+        g.style.clipPath = 'inset(0 0 ' + Math.max(0, gb + t - hairTop()).toFixed(2) + 'px 0)'; g.style.opacity = Math.max(0, 1 - p / 0.6).toFixed(3); if (p >= 1) g.remove(); }]);
       else g.remove();
     }
     if (openingOth) {
-      // and come back up and in from behind the hairline as the size section leaves
-      const ot = $('others'), ob = ot.getBoundingClientRect().bottom, h = ot.getBoundingClientRect().height, hair = bag.querySelector(':scope > .rule').getBoundingClientRect().top;
-      if (edgeMoves) ridersT.push([ot, 0, p => { const t = h * (1 - p); ot.style.translate = '0 ' + t.toFixed(2) + 'px';
-        ot.style.clipPath = p >= 1 ? '' : 'inset(0 0 ' + Math.max(0, ob + t - hair).toFixed(2) + 'px 0)'; ot.style.opacity = p >= 1 ? '' : Math.min(1, Math.max(0, (p - 0.2) / 0.6)).toFixed(3); }]);
+      // up and in: they rise welded under the product above, out from behind the hairline, each row resolving in reading order
+      const ot = $('others'), ob = ot.getBoundingClientRect().bottom, hair = hairTop();
+      if (edgeMoves) ridersT.push([ot, 0, p => { const t = -aboveMoved * (1 - p); ot.style.translate = '0 ' + t.toFixed(2) + 'px';
+        ot.style.clipPath = p >= 1 ? '' : 'inset(0 0 ' + Math.max(0, ob + t - hair).toFixed(2) + 'px 0)'; }]);
+      reveal([...ot.querySelectorAll('.line')], 80, 60);
     }
     if (ridersT.length) {
       const t0 = performance.now();
@@ -1315,10 +1341,16 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     }
   }
 
+  // a swipe down on the full bag takes it back to the short sheet, as an iPhone sheet would
+  { let y0 = null;
+    bag.addEventListener('touchstart', e => { y0 = bagFull && !e.target.closest('.cell, .gtog') ? e.touches[0].clientY : null; }, { passive: true });
+    bag.addEventListener('touchmove', e => { if (y0 !== null && e.touches[0].clientY - y0 > 56) { y0 = null; haptic([6]); morphBag(() => { bagFull = false; picking = null; renderBag(); }); } }, { passive: true });
+    bag.addEventListener('touchend', () => { y0 = null; }, { passive: true }); }
   bag.addEventListener('click', (e) => {
     e.stopPropagation();
-    const t = e.target.closest('[data-act],[data-size],[data-method],[data-g],#addsize,#more');
+    const t = e.target.closest('[data-act],[data-size],[data-method],[data-g],#addsize,#bagpill,#more');
     if (!t) return;
+    if (t.id === 'bagpill') { haptic([6]); morphBag(() => { bagFull = !bagFull; picking = null; renderBag(); }); return; }
     if (t.id === 'addsize') { morphBag(() => { picking = picking === 'new' ? null : 'new'; if (picking === 'new') pickG = (lines[lines.length - 1] || {}).g || 'M'; renderBag(); }); return; }
     if (t.dataset.g) { setGender(t.dataset.g); return; }
     if (t.id === 'more') { openCheckout('Credit or debit card'); return; }
@@ -1451,7 +1483,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const EASE_C = EASE_SHEET, DUR_C = SHEET_MS, EASE_F = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_M = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
     const top0 = panel.getBoundingClientRect().top;
     haptic([6]);
-    picking = null; methodsOpen = false;
+    picking = null; methodsOpen = false; bagFull = false;
     phone.classList.add('bag-carry', 'is-bagview');
     renderBag();
     sizeDrawers();                                          // the sheet starts growing now, on the sheet curve
@@ -1521,7 +1553,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     phone.classList.add('bag-swap');                      // current contents lift and fade
     setTimeout(() => {
       if (!phone.classList.contains('is-open')) return;   // sheet was closed mid-swap
-      picking = null; methodsOpen = false;
+      picking = null; methodsOpen = false; bagFull = false;
       phone.classList.add('bag-enter', 'is-bagview');
       renderBag();
       void panel.offsetHeight;                            // commit the hidden starting state
