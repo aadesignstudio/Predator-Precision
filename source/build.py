@@ -236,7 +236,7 @@ html.land-go .gbtn{transition:none!important}
 .step .n{min-width:calc(var(--u)*26);display:grid;place-items:center}
 .addsize{height:calc(var(--u)*31);display:flex;align-items:center;align-self:flex-start;cursor:pointer;opacity:.5;margin-top:calc(var(--u)*-2.48);margin-bottom:calc(var(--u)*22.02)}
 .addsize.on{opacity:1}
-.drawer{overflow:hidden;max-height:0;transition:max-height var(--dur-sheet) var(--ease-sheet)}
+.drawer{overflow:hidden;max-height:0}   /* lands at once: morphBag moves it, welded to the sheet */
 .picker .pk-in{padding-top:0}
 .prule{display:block;height:calc(var(--u)*1);background:rgba(255,255,255,.1);margin-bottom:calc(var(--u)*12)}   /* hairline, then 12 to the Gender text box */
 .phone.sz-show .sizer > .prule{opacity:1;transition:opacity .4s var(--ease-fade) .08s}
@@ -563,6 +563,10 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 .easepick button{all:unset;cursor:pointer;width:calc(var(--u)*26);height:calc(var(--u)*26);border-radius:999px;display:grid;place-items:center;color:rgba(0,0,0,.55);transition:background .2s ease,color .2s ease}
 .easepick button.on{background:#000;color:#fff}
 .phone.is-open .easepick,.phone.is-pay .easepick,html.boot-placed .easepick{opacity:0;pointer-events:none}
+.bag{padding-top:calc(var(--u)*(32 - 16*var(--fit,0)))}
+.bag .gtog{margin-bottom:calc(var(--u)*(24 - 12*var(--fit,0)))}
+.bag .grid4{gap:calc(var(--u)*(8 - 4*var(--fit,0)));padding-bottom:calc(var(--u)*(32 - 16*var(--fit,0)))}
+.bag .cell{height:calc(var(--u)*(43 - 7*var(--fit,0)))}
 </style>
 </head>
 <body>
@@ -927,15 +931,32 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     new MutationObserver(sync).observe(phone, { attributes: true, attributeFilter: ['class'] }); }
   phone.addEventListener('scroll', () => { if (phone.scrollTop || phone.scrollLeft) { phone.scrollTop = 0; phone.scrollLeft = 0; } });
   panel.addEventListener('scroll', () => { if (panel.scrollTop) panel.scrollTop = 0; });   // older Safari without overflow: clip
+  const FIT_MAX = 84;   // how much the bag can tighten, in layout units (see --fit in the styles)
+  function envPx(side){ const k = 'probe' + side; let d = envPx[k];
+    if (!d) { d = envPx[k] = document.createElement('div'); Object.assign(d.style, { position: 'fixed', top: '0', left: '0', width: '1px', height: 'env(safe-area-inset-' + side + ')', visibility: 'hidden', pointerEvents: 'none' }); document.body.appendChild(d); }
+    return d.getBoundingClientRect().height; }
+  const satPx = () => envPx('top');
+  const panelSab = () => { const v = getComputedStyle(document.documentElement).getPropertyValue('--sab').trim(); return /^[\d.]+px$/.test(v) ? parseFloat(v) : envPx('bottom'); };
   function sizeDrawers(){
     const pk = $('picker'), me = $('methods');
     // max-height a pixel above the content so the drawer takes its exact (fractional) height
     pk.style.maxHeight = picking !== null ? (pk.scrollHeight + 1) + 'px' : '0px';
     const showM = methodsOpen && picking === null;          // the size grid and the payment list take turns
     me.style.maxHeight = showM ? (me.scrollHeight + 1) + 'px' : '0px';
-    // panel height = the bag's exact height once the drawers settle (drawers resize at once; only the button row animates)
+    // panel height = the bag's exact height (drawers resize at once; morphBag animates the move)
     const u = phone.getBoundingClientRect().width / 402, bb = bag.querySelector('.bbtns');
-    const target = bag.getBoundingClientRect().height - bb.getBoundingClientRect().height + (methodsOpen ? 48 : 104) * u;
+    const measure = () => bag.getBoundingClientRect().height - bb.getBoundingClientRect().height + (methodsOpen ? 48 : 104) * u;
+    // the sheet's top must stay clear of the status bar: if it would not, the size section and the bag's top padding tighten
+    phone.style.setProperty('--fit', '0');
+    pk.style.maxHeight = picking !== null ? (pk.scrollHeight + 1) + 'px' : '0px';
+    let target = measure();
+    const room = phone.getBoundingClientRect().height - satPx() - 12 * u - panelSab();
+    if (target > room) {
+      const f = Math.min(1, (target - room) / (FIT_MAX * u));
+      phone.style.setProperty('--fit', f.toFixed(4));
+      pk.style.maxHeight = picking !== null ? (pk.scrollHeight + 1) + 'px' : '0px';
+      target = measure();
+    }
     if (phone.classList.contains('is-open') && phone.classList.contains('is-bagview')) panel.style.height = 'calc(' + target.toFixed(2) + 'px + var(--sab))';
     panel.scrollTop = 0;   // a clipped sheet must never be scrolled by the browser
   }
@@ -1014,23 +1035,14 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const before = new Map(); bagParts().forEach((el, k) => before.set(k, el.getBoundingClientRect().top));
     const hadMethods = $('methods').offsetHeight > 0, hadPicker = $('picker').offsetHeight > 0;
     const rowSnaps = hadMethods ? snapEls([...$('methods').querySelectorAll('.lbl, .m')]) : [];
-    const cellSnaps = hadPicker ? snapEls([...$('grid').querySelectorAll('.cell')]) : [];
-    const headSnaps = hadPicker ? snapEls([$('genhead'), $('gtog'), $('pickhead')]) : [];
+    const pickSnap = hadPicker ? snapEls([$('picker')]) : [];
     const panelH0 = panel.getBoundingClientRect().height;
     const lineSnaps = new Map(); bag.querySelectorAll('.line').forEach(el => lineSnaps.set('line|' + el.dataset.key, snapEls([el])[0]));
     change();                                  // new layout lands at once; the panel height eases via CSS
     const parts = bagParts();
     const hasMethods = $('methods').offsetHeight > 0, hasPicker = $('picker').offsetHeight > 0;
     const closingGrid = hadPicker && !hasPicker, openingGrid = !hadPicker && hasPicker;
-    const n = cellSnaps.length, rows = Math.ceil(n / 4);
-    // closing: cells leave bottom right to top left, then Add a size, the toggle and Gender; the bag rises as the last of them go
-    const hold = closingGrid ? 360 : 0;
-    if (hold) {                                // the sheet's edge waits with the content, so nothing is clipped
-      const to = panel.style.height;
-      panel.style.transition = 'none'; panel.style.height = panelH0 + 'px'; void panel.offsetHeight;
-      panel.style.transition = ''; panel.style.transitionDelay = hold + 'ms'; panel.style.height = to;
-      clearTimeout(morphBag.t); morphBag.t = setTimeout(() => { panel.style.transitionDelay = ''; }, hold + 700);
-    }
+    const hold = 0;                            // nothing waits: every piece moves with the sheet's edge, on its curve
     const tot = bag.querySelector('.total'), travel = tot.getBoundingClientRect().top - before.get('total');   // + when the total moves down
     // measure every part's new place BEFORE animating any of them: a part already moving reads as its old place
     const now = new Map(); parts.forEach((el, k) => now.set(k, el.getBoundingClientRect().top));
@@ -1058,16 +1070,11 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       after(g.animate([{ opacity: +g.style.opacity }, { opacity: 0 }], { duration: 300, delay: 20 + i * 70, easing: EASE_FADE, fill: 'forwards' }), () => g.remove());
     });
     if (closingGrid) {
-      // the entrance played backwards: each cell drifts back up and left as it fades, bottom right first
-      ghosts(cellSnaps).forEach((g, i) => {
-        const r = Math.floor(i / 4), c = i % 4;
-        after(g.animate([{ opacity: +g.style.opacity, transform: 'none' }, { opacity: 0, transform: 'translate(' + (-4 * u) + 'px,' + (-6 * u) + 'px) scale(.96)' }],
-          { duration: 300, delay: ((rows - 1 - r) + (3 - c)) * 28, easing: EASE_FADE, fill: 'forwards' }), () => g.remove());
-      });
-      const hs = ghosts(headSnaps);                 // [Gender, toggle, Add a size] leave in reverse: Add a size, toggle, Gender
-      [[hs[2], 190], [hs[1], 240], [hs[0], 290]].forEach(([g, d]) => g && after(g.animate(
-        [{ opacity: +g.style.opacity, transform: 'none' }, { opacity: 0, transform: 'translateY(' + (6 * u) + 'px)' }],
-        { duration: 300, delay: d, easing: EASE_FADE, fill: 'forwards' }), () => g.remove()));
+      // the size section leaves as ONE piece: down and out, welded under the group above it, sliding behind the hairline
+      const [g] = ghosts(pickSnap), h = pickSnap[0].r.height;
+      g.animate([{ transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' }, { transform: 'translateY(' + h + 'px)', clipPath: 'inset(0px 0px ' + h + 'px 0px)' }],
+        { duration: SHEET_MS, easing: EASE_SHEET, fill: 'forwards' });
+      after(g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(SHEET_MS * 0.55), easing: EASE_FADE, fill: 'forwards' }), () => g.remove());
     }
     // payment rows arriving: they rise with the total and resolve top first
     if (!hadMethods && hasMethods) {
@@ -1078,7 +1085,11 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       });
     }
     if (openingGrid) {
-      // Gender, the toggle, then Add a size, in reading order; then the cells wave in from top left
+      // the size section arrives as ONE piece: up and in, welded under the group above it, rising from behind the hairline
+      const pk = $('picker'), h = pk.getBoundingClientRect().height;
+      pk.animate([{ transform: 'translateY(' + h + 'px)', clipPath: 'inset(0px 0px ' + h + 'px 0px)' }, { transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' }],
+        { duration: SHEET_MS, easing: EASE_SHEET, fill: 'backwards' });
+      // inside it, Gender, the toggle, then Add a size, in reading order; then the cells wave in from top left
       reveal([[$('picker').querySelector('.prule'), 1], [$('genhead'), .5], [$('gtog'), 1], [$('pickhead'), .5]], 80);
       revealGrid($('grid').querySelectorAll('.cell'), 240);
     }
@@ -1225,20 +1236,38 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     // nothing can fall a frame behind the edge and hop (on iPhone the edge's height and a separate animation drift apart).
     const sTitle = document.querySelector('.panel .title'), sChip = $('chip'), head = $('baghead');
     const dChip = bC - sC, edgeEnd = top0 + dTop, span = top0 - edgeEnd || 1;
-    const gap = head.getBoundingClientRect().top - bag.querySelector('.bag-title').getBoundingClientRect().top;   // Your bag above the name, as the bag sets it
-    head.style.transition = 'none'; head.style.opacity = '0';
+    // WELDED GROUPS (see motion-principles.md). The bag sits still, anchored to the bottom, so every part's resting place is read once.
+    // Blue: Your bag, the name, the size row and Add another size are one piece riding the title and chip, invisible or not.
+    // Red: the hairline, Subtotal and its note are one piece that rises out from behind the buttons on the edge's curve.
+    const bTitle = bag.querySelector('.bag-title'), linesEl = $('lines'), addEl = $('addsize'), stepEl = bag.querySelector('.line .step');
+    const titleNat = bTitle.getBoundingClientRect().top, chipNat = bag.querySelector('.line .szchip').getBoundingClientRect().top;
+    const red = [...bag.querySelectorAll(':scope > .rule, :scope > .total, :scope > #totnote')];
+    const bbTop = bag.querySelector('.bbtns').getBoundingClientRect().top;
+    const redNat = red.map(el => el.getBoundingClientRect()), redRise = bbTop - redNat[0].top;   // far enough to start fully behind the buttons
+    const blue = [head, linesEl, addEl];
+    [...blue, ...red, stepEl].forEach(el => { el.style.transition = 'none'; });
+    head.style.opacity = '0'; stepEl.style.opacity = '0'; addEl.style.opacity = '0'; red.forEach(el => { el.style.opacity = '0'; });
+    const clamp = v => Math.min(1, Math.max(0, v));
     const weld = () => {
       if (!phone.classList.contains('bag-carry')) return;
-      const p = Math.min(1, Math.max(0, (top0 - panel.getBoundingClientRect().top) / span));   // the edge's own progress, 0 to 1
+      const p = clamp((top0 - panel.getBoundingClientRect().top) / span);   // the edge's own progress, 0 to 1: the one clock for everything
       sTitle.style.translate = '0 ' + (drop * p).toFixed(2) + 'px';
       sChip.style.translate = '0 ' + (dChip * p).toFixed(2) + 'px';
-      head.style.translate = '';
-      const want = sTitle.getBoundingClientRect().top + gap, natural = head.getBoundingClientRect().top;
-      head.style.translate = '0 ' + (want - natural).toFixed(2) + 'px';                         // held exactly that distance above the name
-      head.style.opacity = Math.min(1, Math.max(0, (p - 0.3) / 0.5)).toFixed(3);                // and fades in as it clears the edge
+      const tT = sTitle.getBoundingClientRect().top - titleNat, tC = sChip.getBoundingClientRect().top - chipNat;
+      head.style.translate = '0 ' + tT.toFixed(2) + 'px';                     // Your bag rides the name
+      linesEl.style.translate = addEl.style.translate = '0 ' + tC.toFixed(2) + 'px';   // the size row and Add another size ride the pill
+      head.style.opacity = clamp((p - 0.3) / 0.5).toFixed(3);
+      stepEl.style.opacity = clamp((p - 0.3) / 0.5).toFixed(3);
+      addEl.style.opacity = (0.5 * clamp((p - 0.4) / 0.5)).toFixed(3);
+      const tR = redRise * (1 - p);
+      red.forEach((el, i) => {
+        el.style.translate = '0 ' + tR.toFixed(2) + 'px';
+        el.style.clipPath = 'inset(0 0 ' + Math.max(0, redNat[i].bottom + tR - bbTop).toFixed(2) + 'px 0)';   // nothing shows below the buttons' top
+        el.style.opacity = clamp((p - 0.2) / 0.55).toFixed(3);
+      });
       requestAnimationFrame(weld);
     };
-    requestAnimationFrame(weld);
+    weld();
     // the bag's buttons take over at once: the same two buttons, in the same place, pinned to the bottom of the screen
     const a2 = $('more').querySelector('.lab-a2'), c2 = $('more').querySelector('.lab-c2');
     a2.classList.add('snapnow'); c2.classList.add('snapnow'); a2.classList.remove('hide'); c2.classList.add('hide'); void a2.offsetWidth;
@@ -1247,13 +1276,13 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     // everything new cascades in, top first
     // Your bag sits right under the moving edge, so it only fades: any rise there would fight the edge's landing
     // everything new arrives by the reveal rule, in reading order (the title and chip are already riding in)
-    reveal([...bag.querySelectorAll('.line .step, .line:not(:first-child) .szchip, #addsize, .bag .rule, .bag .total, #totnote')]);   // Your bag rides with the name instead
+    reveal([...bag.querySelectorAll('.line:not(:first-child) .szchip')]);   // everything else is welded above
     // the top edge has landed: the bag's own title and chip take over in exactly the same place
     setTimeout(() => {
       if (!phone.classList.contains('is-bagview')) return;
       phone.classList.add('carry-swap'); phone.classList.remove('bag-carry'); void panel.offsetHeight;
-      [sTitle, sChip, head].forEach(el => { el.style.translate = ''; });
-      head.style.opacity = ''; head.style.transition = '';
+      [sTitle, sChip, ...blue, ...red, stepEl].forEach(el => { el.style.translate = ''; el.style.opacity = ''; el.style.clipPath = ''; });
+      void panel.offsetHeight; [...blue, ...red, stepEl].forEach(el => { el.style.transition = ''; });
       requestAnimationFrame(() => { phone.classList.remove('carry-swap'); resetChip(); });
     }, DUR_C + 20);
   }

@@ -1,0 +1,65 @@
+# Motion principles
+
+Aaron's rules for interface motion. Apply them to every prototype, not just the one they were found on. When a new rule is agreed, add it here.
+
+## 1. Welded groups
+
+Content that reads as one unit moves as one unit. Before building any transition, outline the groups the way you would on a screenshot: blue, red, yellow. Then treat each group as a single rigid piece.
+
+- Every element in a group gets the **same** translate, at the same moment. Never animate them one by one on separate timelines.
+- A group still moves while it is invisible. An element fading in from 0% opacity is already travelling with its group. It never fades in on the spot while its neighbours move, because that reads as a heavy clunk.
+- Fading in at the end of the move is fine. Rising on its own small offset, apart from the group, is not.
+- Example (bag view): Your bag, product name, size row and Add another size are one piece. The hairline, Subtotal and its note are another.
+
+## 2. Nothing moves on a clock of its own
+
+When a sheet or container changes size, everything inside it takes its timing from the container's edge.
+
+- The edge is the one clock. Read where the edge actually is each frame, and place the welded groups from that one number.
+- Never give content a separate animation with a "matching" curve and duration. On iPhone the two drift apart, and the content hops or lags behind the edge.
+- If the content is anchored to the edge (it sits under the sheet's top), it must stay pinned to that corner for the whole move. No parallax inside the container. iOS doesn't do it either.
+
+## 3. Sections open up and in, close down and out
+
+A section that appears between two groups (the size picker, a payment list):
+
+- **Opening:** it rises into place as one piece, welded under the group above it. It comes out from behind the group below it, clipped at that group's edge, and fades in as it travels.
+- **Closing:** the exact reverse. It moves down and out as one piece, slides behind the group below, and fades. Items inside it don't leave one at a time.
+- Items inside the section can still cascade in on opening (the size chiclets do), but only inside the section's own move.
+- Nothing waits: no hold before the sheet moves. The section, the groups and the sheet edge all move together.
+
+## 4. A group arriving from behind something
+
+When a group arrives in a space where something is already pinned (Subtotal appearing above buttons that are already on screen):
+
+- It rises out from behind the pinned element, clipped at that element's top edge, on the edge's curve.
+- The pinned element doesn't move.
+
+## 5. The sheet never slides under the system UI
+
+- A sheet that grows to full height stops below the status bar, with a small margin.
+- If the content doesn't fit, tighten the spacing inside the expanding section first: cell heights, gaps, padding. Never let the top group clip off the screen.
+
+## 6. Sequence and timing
+
+- Content comes in sequentially in reading order, top to bottom, with heavily overlapping timelines. Fast and smooth, "like butter".
+- One proven curve and timing is reused across a flow. Don't invent a new one per transition.
+- UI controls respond quickly. Hero and photo moves can be long and lush.
+- Expanding, opening and growing all use the same sheet curve, so the edge and everything welded to it share one motion.
+
+## 7. Checking the work
+
+- Film it frame by frame. For each welded group, the distance between its members must stay constant on every frame (to a tenth of a pixel), and the distance to the edge must stay constant if the group is pinned to the edge.
+- Sample after paint, not at the start of a frame: a sample taken before the frame's code runs shows a false one-frame lag.
+- Check phone and desktop, and a short screen, every time.
+
+## Sheet curves under test (Predator Precision)
+
+| Key | Curve | Duration |
+|---|---|---|
+| A | cubic-bezier(0.32, 0.72, 0, 1) | 620ms |
+| B | cubic-bezier(0.4, 0, 0.12, 1) | 660ms |
+| C | cubic-bezier(0.45, 0, 0.05, 1) | 720ms |
+| D | cubic-bezier(0.42, 0, 0.18, 1) | 620ms |
+
+No curve has been chosen yet. Aaron's own curve (first value around 0.4) is to be added as E.
