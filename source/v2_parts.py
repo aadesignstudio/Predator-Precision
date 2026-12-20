@@ -4,6 +4,17 @@
 V2_CSS = r"""
 /* ===================== VERSION 2: THE BAG AS CARDS ===================== */
 html.v2 .panel, html.v2 .scrim{display:none!important}
+/* the page in version 2: the bottom UI is the Add to bag button (44, 16 above the bottom). Pagination sits 48 above it,
+   the photos end 24 above it, and the grid ends 48 above the pagination */
+html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*48); }
+html.v2 .stage{height:calc(100% - var(--stop) - var(--barh) - var(--u)*24)}
+/* the order page: its two buttons are the flow's own buttons (44 tall, 12 round, 4 apart, 14 type), 16 above the bottom */
+html.v2 .obtns{--kA: calc(var(--u) * 14 / 10);margin-top:calc(var(--u)*24);gap:calc(var(--u)*4)}
+@media (max-width: 520px){ html.v2 .obtns{ --kA: calc(14px / 10); } }
+html.v2 .okeep,html.v2 .odetb{height:calc(var(--u)*44)}
+html.v2 .okeep{background:#000}
+html.v2 .odetb{background:rgba(0,0,0,.1)}
+html.v2 .ostack{padding-bottom:calc(var(--u)*16 + var(--sab))}
 .cs{display:none}
 html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:none;
   --kA: calc(var(--u) * 14 / 10); --kB: calc(var(--u) * 10 / 10);
@@ -81,8 +92,8 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 /* checkout lives in the card: the same header as the bag (label left, pill right), the form under it, Place order on the white button */
 .cs-card .ck{inset:0;z-index:2}
 .cs-card .ck-top,.cs-card .ck-foot{display:none}
-.cs-card .ck-title{left:calc(var(--u)*16);right:auto;top:calc(var(--u)*32);height:calc(9.2 * var(--kB));align-items:center;justify-content:flex-start}
-.cs-card .ck-back{left:auto;right:calc(var(--u)*16);top:calc(var(--u)*32 + 4.6 * var(--kB) - var(--u)*10.6);width:calc(var(--u)*36);height:calc(var(--u)*21.2);border-radius:999px;background:rgba(0,0,0,.1)}
+.cs-card .ck-title{left:0;right:0;top:calc(var(--u)*32);height:calc(9.2 * var(--kB));align-items:center;justify-content:center}
+.cs-card .ck-back{left:calc(var(--u)*16);right:auto;top:calc(var(--u)*32 + 4.6 * var(--kB) - var(--u)*10.6);width:calc(var(--u)*36);height:calc(var(--u)*21.2);border-radius:999px;background:rgba(0,0,0,.1)}
 .cs-card .ck-back svg{width:calc(var(--u)*12);height:calc(var(--u)*12)}
 .cs-card .ck-scroll{padding:calc(var(--u)*73.2) calc(var(--u)*16) calc(var(--u)*32);
   -webkit-mask-image:linear-gradient(transparent calc(var(--u)*56), #000 calc(var(--u)*73), #000 calc(100% - var(--u)*24), transparent);mask-image:linear-gradient(transparent calc(var(--u)*56), #000 calc(var(--u)*73), #000 calc(100% - var(--u)*24), transparent)}
@@ -90,11 +101,20 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-card .fld,.cs-card .opt,.cs-card .seg,.cs-card .handoff{background:rgba(0,0,0,.1)}
 .cs-card .fld:focus,.cs-card .opt.on{background:rgba(0,0,0,.18)}
 .cs-card .seg.on{background:#fcfcfc}
+/* fields stay at 16 (smaller makes iOS zoom in on focus), but sit tighter: 44 tall like the buttons */
+.cs-card .fld{height:calc(var(--u)*44);padding:0 calc(var(--u)*14);border-radius:calc(var(--u)*12);font-size:16px}
+.cs-card .opt{height:calc(var(--u)*52);padding:0 calc(var(--u)*14)}
+.cs-card .seg{height:calc(var(--u)*36)}
+.cs-card .ck-sec{margin-top:calc(var(--u)*24)}
+.cs-card .ck-sec:first-child{margin-top:0}
+.cs-card .ck-sec{gap:calc(var(--u)*6)}
+.cs-card .ck-pair{gap:calc(var(--u)*6)}
 html.v2 .phone.is-checkout .cs-in{visibility:hidden}
 /* ---------- the desktop picture of the phone: Safari around the page (status bar on top, the tab bar at the bottom) ---------- */
 .sf{display:none}
 @media (min-aspect-ratio: 402/874) and (min-width: 521px){
   html.v2{ --sab: calc(var(--u) * 95); }                        /* the page ends above Safari's tab bar, as it does on the phone */
+  html.v2.boot-placed .phone > .sf{display:block!important}
   html.v2 .sf{display:block;position:absolute;inset:0;z-index:19;pointer-events:none;color:#000;--sfg:rgba(255,255,255,.72);--sfl:rgba(0,0,0,.08)}
   html.v2 .phone.is-open-cs .sf,html.v2 .phone.is-checkout .sf,html.v2 .phone.is-pay .sf{color:#fff;--sfg:rgba(44,44,46,.72);--sfl:rgba(255,255,255,.1)}
   .sf, .sf *{transition:color .35s var(--ease-fade),background-color .35s var(--ease-fade),border-color .35s var(--ease-fade)}
@@ -284,6 +304,9 @@ V2_JS = r"""
       card.style.height = h0 + 'px';
       const movers = [], enters = [], leaves = [];
       now.forEach((v, k) => { const b = before.get(k); if (b) movers.push({ el: v.el, dx: b.r.x - v.r.x, dy: b.r.y - v.r.y }); else enters.push(v.el); });
+      // a piece inside a piece that moves already rides with it: give it only the difference, or it travels twice
+      const byEl = new Map(movers.map(m => [m.el, { dx: m.dx, dy: m.dy }]));   // raw deltas, measured against the card
+      movers.forEach(m => { let p = m.el.parentElement; while (p && p !== inn) { const pm = byEl.get(p); if (pm) { m.dx -= pm.dx; m.dy -= pm.dy; break; } p = p.parentElement; } });
       before.forEach((v, k) => { if (!now.has(k) && !v.el.closest('[data-f]:not([data-f="' + k + '"])')?.isConnected) leaves.push(v); });
       // pieces that leave: a still copy fades where it was, riding with the card
       const ghosts = leaves.filter(v => !before.has(v.el.parentElement?.closest('[data-f]')?.dataset.f) || !now.has(v.el.parentElement?.closest('[data-f]')?.dataset.f))

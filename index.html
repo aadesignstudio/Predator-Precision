@@ -2234,7 +2234,9 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   // short the cells shorten toward squares, then the rows close up
   function layoutGrid(){
     const u = $('dots').clientHeight / 24, st = stage.getBoundingClientRect(), dr = $('dots').getBoundingClientRect();
-    const bar = document.querySelector('.phone > .panel') ? document.querySelector('.phone > .panel').getBoundingClientRect().top : dr.bottom + 24 * u;
+    const pnl = document.querySelector('.phone > .panel'), cta = $('csgo');
+    const barEl = pnl && pnl.offsetParent ? pnl : (cta && cta.offsetParent ? cta : null);   // the bar, or in version 2 the Add to bag button
+    const bar = barEl ? barEl.getBoundingClientRect().top : dr.bottom + 24 * u;
     const gap = Math.max(12 * u, bar - dr.bottom);
     const top = st.top + 3 * u, avail = dr.top - gap - top;
     const W = 83.5 * u;
