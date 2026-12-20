@@ -197,10 +197,9 @@ html.land-go .gbtn{transition:none!important}
 .phone.bag-carry .panel .inner .btns{visibility:hidden}
 .lab.snapnow{transition:none!important}
 .phone.bag-carry .bbtns #bagpay,.phone.bag-carry .bbtns #more{transition:none!important}
-.phone.bag-carry .bag > .bag-title{opacity:0!important;transform:none!important;transition:none!important}
 .phone.bag-carry .bag > #lines{transform:none!important}
 .phone.bag-carry .bag #lines .line:first-child .szchip{opacity:0!important}
-.phone.carry-swap .bag > .bag-title,.phone.carry-swap .bag > #lines{transition:none!important}
+.phone.carry-swap .bag > #lines{transition:none!important}
 .chip .cp-pre,.chip .cp-val{display:flex;align-items:center;flex:none}
 .chip{overflow:hidden}
 .bag{position:absolute;left:0;right:0;bottom:var(--sab);padding:calc(var(--u)*32) calc(var(--u)*16 + 1px) calc(var(--u)*40);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out)}
@@ -209,8 +208,9 @@ html.land-go .gbtn{transition:none!important}
 /* same build as the Get it now sheet: each part rises and fades in, top to bottom */
 .bag > :not(.bbtns){opacity:0;transform:translateY(calc(var(--u)*10));transition:opacity var(--dur-fade) var(--ease-fade),transform var(--dur-move) var(--ease-move)}
 .phone.is-open .bag > :not(.bbtns){opacity:1;transform:none}
-.phone.is-open .bag > .bag-title{transition-delay:.14s}
-.phone.is-open .bag > #lines{transition-delay:.17s}
+.phone.is-open .bag > #lines{transition-delay:.14s}
+.lbl#baghead{margin-bottom:calc(var(--u)*16)}
+.picker.nog #genhead,.picker.nog #gtog{display:none}
 .phone.is-open .bag > #addsize,.phone.is-open .bag > #picker{transition-delay:.19s}
 .phone.is-open .bag > .rule,.phone.is-open .bag > .total,.phone.is-open .bag > #methods{transition-delay:.2s}
 .phone.is-open .bag > #addsize{opacity:.5}
@@ -219,10 +219,21 @@ html.land-go .gbtn{transition:none!important}
 .lbl{box-sizing:border-box;height:calc(var(--u)*27.04);padding-top:calc(var(--u)*.96);display:flex;align-items:flex-start;flex:none}
 .lbl .g{color:rgba(255,255,255,.5)}
 .lbl.note{height:calc(var(--u)*13.8);padding-top:calc(var(--u)*1.2);margin-top:calc(var(--u)*4);margin-bottom:calc(var(--u)*32)}
-.bag-title{margin-top:calc(var(--u)*16.96);margin-bottom:calc(var(--u)*16.7)}
 #baghead .g{color:#fff}   /* Your bag at full opacity */
-.bag-title .g{display:block}
-.line{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*32);margin-bottom:calc(var(--u)*8)}
+.line{display:flex;align-items:flex-start;gap:calc(var(--u)*12);margin-bottom:calc(var(--u)*16)}   /* every product: picture left, then name and price, then size and quantity */
+.line .th{flex:none;width:calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*8);background:#fff;display:grid;place-items:center;overflow:hidden}
+.line .th img{width:100%;height:100%;object-fit:cover}
+.line .th svg{width:70%;height:70%}
+.line .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--u)*12)}
+.line .nm{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(var(--u)*12)}
+.line .nm .g{display:block}
+.line .nmt{display:flex;flex-direction:column;gap:calc(var(--u)*4)}
+.bag > #addsize{margin-left:calc(var(--u)*60)}   /* lines up with the product's text: it belongs to that product */
+.line .nm .pr{flex:none}
+.line .ctl{display:flex;justify-content:space-between;align-items:center;height:calc(var(--u)*32)}
+.others .olbl{box-sizing:border-box;height:calc(var(--u)*27.04);padding-top:calc(var(--u)*.96);margin-bottom:calc(var(--u)*16)}
+.others .olbl .g{color:rgba(255,255,255,.5)}
+#oprule{margin-bottom:calc(var(--u)*20)}
 .szchip{height:calc(var(--u)*31);padding:0 calc(var(--u)*16);border-radius:999px;background:rgba(255,255,255,.05);display:flex;align-items:center;cursor:pointer;transition:background .2s var(--ease-out)}
 .szchip.editing{background:#fff}.szchip.editing .g{color:#000}
 .step{display:flex;align-items:center;gap:calc(var(--u)*6)}
@@ -563,20 +574,6 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 .devpick button{all:unset;cursor:pointer;height:calc(var(--u)*26);padding:0 10px;border-radius:999px;display:grid;place-items:center;color:rgba(0,0,0,.55);transition:background .2s ease,color .2s ease}
 .devpick button.on{background:#000;color:#fff}
 .phone.is-open .devpick,.phone.is-pay .devpick,html.boot-placed .devpick{opacity:0;pointer-events:none}
-/* three-item bag (opt in from the home screen): every product shows a picture */
-.bthumb{display:none}
-.phone.multi .bag{position:absolute}
-.phone.multi .bthumb{display:block;position:absolute;right:calc(var(--u)*16 + 1px);top:calc(var(--u)*(32 - 16*var(--fit,0)));width:calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*8);object-fit:cover;background:#fff;pointer-events:none}
-.others .olbl{box-sizing:border-box;height:calc(var(--u)*27.04);padding-top:calc(var(--u)*.96)}
-.others .olbl .g{color:rgba(255,255,255,.5)}
-.orow{display:flex;align-items:center;gap:calc(var(--u)*12);height:calc(var(--u)*48);margin-bottom:calc(var(--u)*12)}
-.orow:last-child{margin-bottom:calc(var(--u)*24)}
-.orow .th{flex:none;width:calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*8);background:#fff;display:grid;place-items:center;overflow:hidden}
-.orow .th svg{width:70%;height:70%}
-.orow .tx{flex:1;display:flex;flex-direction:column;gap:calc(var(--u)*6)}
-.orow .tx .m .g{color:rgba(255,255,255,.5)}
-.orow .tx .n{display:flex;justify-content:space-between}
-.orow .tx .n .g{display:inline-block}
 .phone.is-open .bag > #others{transition-delay:.2s}
 </style>
 </head>
@@ -631,8 +628,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       </div>
     </div>
     <div class="bag" id="bag">
-      <div class="lbl" id="baghead"></div><img class="bthumb" id="bthumb" src="order-thumb.webp" alt="" decoding="async">
-      <div class="bag-title">__TITLE__</div>
+      <div class="lbl" id="baghead"></div>
       <div id="lines"></div>
       <div class="addsize" id="addsize"></div>
       <div class="drawer picker" id="picker"><div class="pk-in"><i class="prule"></i><div class="head" id="genhead"></div><div class="gtog" id="gtog" role="radiogroup" aria-label="Gender"><i class="thumb"></i><div class="gopt" data-g="M" role="radio"></div><div class="gopt" data-g="W" role="radio"></div></div><div class="head" id="pickhead"></div><div class="grid4" id="grid"></div></div></div>
@@ -874,15 +870,17 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   // the hypothetical: two other products were already in the bag before this page (placeholder pictures)
   const SVG_GUARD = '<svg viewBox="0 0 40 40"><path d="M12 6h16c2 0 3 1.5 3 3.5v15c0 6-5 10.5-11 10.5S9 30.5 9 24.5v-15C9 7.5 10 6 12 6z" fill="#1a1a1a"/><path d="M13 12h14" stroke="#e0e0e0" stroke-width="2" stroke-linecap="round"/></svg>';
   const SVG_SOCK = '<svg viewBox="0 0 40 40"><path d="M14 4h11v18l5 6c2 2.5.5 7-3.5 7H17c-3 0-4.5-2-4.5-4.5L14 24z" fill="#1a1a1a"/><path d="M14 9h11" stroke="#e0e0e0" stroke-width="2"/></svg>';
-  const EXTRAS = [{ name: 'Predator shin guards', meta: 'Size M · Qty 1', price: 45, art: SVG_GUARD }, { name: 'Football socks, 3 pairs', meta: 'Size L · Qty 1', price: 22, art: SVG_SOCK }];
+  const EXTRAS = [{ id: 'x0', name: 'Predator shin guards', sizes: ['XS', 'S', 'M', 'L', 'XL'], size: 'M', qty: 1, price: 45, art: SVG_GUARD }, { id: 'x1', name: 'Football socks, 3 pairs', sizes: ['S', 'M', 'L', 'XL'], size: 'L', qty: 1, price: 22, art: SVG_SOCK }];
   let multi = !!window.PP_MULTI;
   (function(){ const box = document.getElementById('devpick'); if (!box) return;
     const mark = () => box.querySelectorAll('button').forEach(b => { const on = (b.dataset.v === '3') === multi; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
     box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); multi = b.dataset.v === '3';
       try { sessionStorage.setItem('pp-bag', b.dataset.v); } catch (_) {} mark(); updateCart(); renderBag(); });
     mark(); })();
-  const extrasTotal = () => multi ? EXTRAS.reduce((a, x) => a + x.price, 0) : 0;
-  const extrasCount = () => multi ? EXTRAS.length : 0;
+  const extrasTotal = () => multi ? EXTRAS.reduce((a, x) => a + x.qty * x.price, 0) : 0;
+  const extrasCount = () => multi ? EXTRAS.reduce((a, x) => a + x.qty, 0) : 0;
+  const isX = v => typeof v === 'string' && v[0] === 'x';
+  const xItem = id => EXTRAS.find(x => x.id === id);   // picking an item already in the bag: 'x0', 'x1'
   const SIZES = ['7','7.5','8','8.5','9','9.5','10','10.5','11','11.5','12','12.5','13','13.5','14'];
   const WSIZES = SIZES.map(z => String(+z + 1));          // women's US runs one above men's
   const GLABEL = { M: "Men's", W: "Women's" };
@@ -902,9 +900,9 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     cart.classList.toggle('one', n >= 1);
   }
 
-  function gridSizes(){ return pickG === 'W' ? WSIZES : SIZES; }
+  function gridSizes(){ if (isX(picking)) return xItem(picking).sizes; return pickG === 'W' ? WSIZES : SIZES; }
   function renderGrid(){
-    const cur = typeof picking === 'number' && lines[picking] && (lines[picking].g || 'M') === pickG ? lines[picking].size : null;
+    const cur = isX(picking) ? xItem(picking).size : typeof picking === 'number' && lines[picking] && (lines[picking].g || 'M') === pickG ? lines[picking].size : null;
     $('grid').innerHTML = gridSizes().map(z => '<div class="cell' + (z === cur ? ' sel' : '') + '" data-size="' + z + '">' + T(z, 'A') + '</div>').join('');
   }
   // switching gender: the thumb slides, and the numbers change in a wave from top left, cells holding still
@@ -925,11 +923,12 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     });
   }
   function renderBag(){
-    $('lines').innerHTML = lines.map((l, i) =>
-      '<div class="line" data-i="' + i + '" data-key="' + (l.id || (l.id = ++lineSeq)) + '">' +
-        '<div class="szchip' + (picking === i ? ' editing' : '') + '" data-act="size">' + T(sizeLabel(l.size, l.g), 'B') + '</div>' +
-        '<div class="step"><i data-act="dec" aria-label="Decrease">' + ICON.minus + '</i><span class="n">' + T(l.qty, 'A') + '</span><i data-act="inc" aria-label="Increase">' + ICON.plus + '</i></div>' +
-      '</div>').join('');
+    const stepper = q => '<div class="step"><i data-act="dec" aria-label="Decrease">' + ICON.minus + '</i><span class="n">' + T(q, 'A') + '</span><i data-act="inc" aria-label="Increase">' + ICON.plus + '</i></div>';
+    const row = (attr, key, art, name, price, chip, editing, q) => '<div class="line" ' + attr + ' data-key="' + key + '"><div class="th">' + art + '</div><div class="tx">' +
+      '<div class="nm"><div class="nmt">' + name + '</div><div class="pr">' + T('$' + price.toLocaleString('en-US'), 'B') + '</div></div>' +
+      '<div class="ctl"><div class="szchip' + (editing ? ' editing' : '') + '" data-act="size">' + T(chip, 'B') + '</div>' + stepper(q) + '</div></div></div>';
+    const BOOT_ART = '<img src="order-thumb.webp" alt="" decoding="async">', BOOT_NAME = T('Predator® Precision', 'B') + T('David Beckham', 'B');
+    $('lines').innerHTML = lines.map((l, i) => row('data-i="' + i + '"', l.id || (l.id = ++lineSeq), BOOT_ART, BOOT_NAME, l.qty * PRICE, sizeLabel(l.size, l.g), picking === i, l.qty)).join('');
     $('addsize').innerHTML = T('+ Add another size', 'B');
     $('addsize').classList.toggle('on', picking === 'new');
     $('pickhead').innerHTML = T(picking === 'new' ? 'Add a size' : 'Change size', 'B');
@@ -937,10 +936,15 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     document.querySelectorAll('#gtog .gopt').forEach(o => { o.innerHTML = T(GLABEL[o.dataset.g], 'A'); o.setAttribute('aria-checked', o.dataset.g === pickG); });
     $('gtog').classList.toggle('w', pickG === 'W');
     renderGrid();
-    $('baghead').innerHTML = T(multi ? 'Your bag · ' + count() : 'Your bag', 'B');
+    $('baghead').innerHTML = T('Your bag', 'B');
     phone.classList.toggle('multi', multi);
-    $('others').innerHTML = multi ? '<div class="olbl">' + T('Also in your bag', 'B') + '</div>' + EXTRAS.map(x =>
-      '<div class="orow"><div class="th">' + x.art + '</div><div class="tx"><div class="n">' + T(x.name, 'B') + T('$' + x.price, 'B') + '</div><div class="m">' + T(x.meta, 'B') + '</div></div></div>').join('') : '';
+    const pk = $('picker');
+    if (pk.parentNode !== bag) bag.insertBefore(pk, $('others'));   // re-rendering the other items must never take the size section with it
+    $('others').innerHTML = multi ? '<i class="prule" id="oprule"></i><div class="olbl">' + T('Also in your bag', 'B') + '</div>' +
+      EXTRAS.map(x => row('data-x="' + x.id + '"', x.id, x.art, T(x.name, 'B'), x.qty * x.price, 'Size ' + x.size, picking === x.id, x.qty)).join('') : '';
+    // the size section opens under the product being changed
+    if (isX(picking)) { const r = $('others').querySelector('[data-x="' + picking + '"]'); if (r) r.after(pk); }
+    pk.classList.toggle('nog', isX(picking));
     $('totL').innerHTML = T('Subtotal', 'A');
     $('totnote').innerHTML = T('Free shipping · tax at checkout', 'A');
     $('totR').innerHTML = T('$' + total().toLocaleString('en-US'), 'A');
@@ -970,19 +974,19 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     pk.style.maxHeight = picking !== null ? (pk.scrollHeight + 1) + 'px' : '0px';
     const showM = methodsOpen && picking === null;          // the size grid and the payment list take turns
     me.style.maxHeight = showM ? (me.scrollHeight + 1) + 'px' : '0px';
-    const ot = $('others'), showO = () => { ot.style.maxHeight = multi && picking === null ? (ot.scrollHeight + 1) + 'px' : '0px'; }; showO();
+    const ot = $('others'), showO = () => { ot.style.maxHeight = multi && (picking === null || isX(picking)) ? (ot.scrollHeight + 1) + 'px' : '0px'; }; showO();
     // panel height = the bag's exact height (drawers resize at once; morphBag animates the move)
     const u = phone.getBoundingClientRect().width / 402, bb = bag.querySelector('.bbtns');
     const measure = () => bag.getBoundingClientRect().height - bb.getBoundingClientRect().height + (methodsOpen ? 48 : 104) * u;
     // the sheet's top must stay clear of the status bar: if it would not, the size section and the bag's top padding tighten
     phone.style.setProperty('--fit', '0');
-    pk.style.maxHeight = picking !== null ? (pk.scrollHeight + 1) + 'px' : '0px';
+    pk.style.maxHeight = picking !== null ? (pk.scrollHeight + 1) + 'px' : '0px'; showO();
     let target = measure();
     const room = phone.getBoundingClientRect().height - satPx() - 12 * u - panelSab();
     if (target > room) {
       const f = Math.min(1, (target - room) / (FIT_MAX * u));
       phone.style.setProperty('--fit', f.toFixed(4));
-      pk.style.maxHeight = picking !== null ? (pk.scrollHeight + 1) + 'px' : '0px';
+      pk.style.maxHeight = picking !== null ? (pk.scrollHeight + 1) + 'px' : '0px'; showO();
       target = measure();
     }
     if (phone.classList.contains('is-open') && phone.classList.contains('is-bagview')) panel.style.height = 'calc(' + target.toFixed(2) + 'px + var(--sab))';
@@ -1032,7 +1036,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function bagParts(){                       // everything in the bag that can move, keyed so it can be found again after a re-render
     const m = new Map();
-    bag.querySelectorAll('.bag-title, #baghead, #bthumb, #addsize, #others, .rule, .total, #totnote, .bbtns').forEach(el => m.set(el.id || el.classList[0], el));
+    bag.querySelectorAll('#baghead, #addsize, #oprule, .olbl, .rule, .total, #totnote, .bbtns').forEach(el => m.set(el.id || el.classList[0], el));
     bag.querySelectorAll('.line').forEach(el => m.set('line|' + el.dataset.key, el));
     return m;
   }
@@ -1058,6 +1062,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const rowSnaps = hadMethods ? snapEls([...$('methods').querySelectorAll('.lbl, .m')]) : [];
     const pickSnap = hadPicker ? snapEls([$('picker')]) : [];
     const hadOthers = $('others').offsetHeight > 0, othSnap = hadOthers ? snapEls([$('others')]) : [];
+    const keyOf = el => !el ? null : el.classList.contains('line') ? 'line|' + el.dataset.key : el.id || el.classList[0];
+    const pkPrev0 = keyOf($('picker').previousElementSibling), pkNext0 = keyOf($('picker').nextElementSibling);
     const pr0 = panel.getBoundingClientRect(), panelH0 = pr0.height, P0 = pr0.top;
     cancelAnimationFrame(morphBag.raf); bag.querySelectorAll('.line, .bag > *').forEach(el => { el.style.translate = ''; el.style.clipPath = ''; });
     const lineSnaps = new Map(); bag.querySelectorAll('.line').forEach(el => lineSnaps.set('line|' + el.dataset.key, snapEls([el])[0]));
@@ -1076,7 +1082,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     // measure every part's new place BEFORE animating any of them: a part already moving reads as its old place
     const now = new Map(); parts.forEach((el, k) => now.set(k, el.getBoundingClientRect().top));
     parts.forEach((el, k) => {
-      if (k === 'others' && (closingOth || openingOth)) return;
+      if ((closingOth || openingOth) && $('others').contains(el)) return;
       const nowTop = now.get(k);
       if (before.has(k)) {
         const dy = before.get(k) - nowTop;
@@ -1102,8 +1108,9 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     if (closingGrid) {
       // the size section leaves as ONE piece: down and out, welded under the group above it, sliding behind the hairline
       const [g] = ghosts(pickSnap), h = pickSnap[0].r.height, gb = pickSnap[0].r.bottom;
-      const moved = now.get('addsize') - before.get('addsize');          // how far the group above it travels in all
-      const hair = () => bag.querySelector(':scope > .rule').getBoundingClientRect().top;
+      const moved = (now.get(pkPrev0) ?? 0) - (before.get(pkPrev0) ?? 0);   // how far the piece above it travels in all
+      const belowEl = pkNext0 && pkNext0.startsWith('line|') ? parts.get(pkNext0) : null;
+      const hair = () => (belowEl || bag.querySelector(':scope > .rule')).getBoundingClientRect().top;
       if (edgeMoves) ridersT.push([g, 0, p => { const t = moved * p; g.style.translate = '0 ' + t.toFixed(2) + 'px';
         g.style.clipPath = 'inset(0 0 ' + Math.max(0, gb + t - hair()).toFixed(2) + 'px 0)'; g.style.opacity = Math.max(0, 1 - p / 0.55).toFixed(3); if (p >= 1) g.remove(); }]);
       else g.remove();
@@ -1118,8 +1125,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     }
     if (openingGrid) {
       // the size section arrives as ONE piece: up and in, welded under the group above it, rising from behind the hairline
-      const pk = $('picker'), pb = pk.getBoundingClientRect().bottom, dyA = before.get('addsize') - now.get('addsize');
-      const hair = bag.querySelector(':scope > .rule').getBoundingClientRect().top;
+      const pk = $('picker'), pb = pk.getBoundingClientRect().bottom, pkPrev = keyOf(pk.previousElementSibling), dyA = (before.get(pkPrev) ?? now.get(pkPrev)) - now.get(pkPrev);
+      const nx = pk.nextElementSibling, hair = (nx && nx.offsetHeight ? nx : bag.querySelector(':scope > .rule')).getBoundingClientRect().top;
       if (edgeMoves) ridersT.push([pk, 0, p => { const t = dyA * (1 - p); pk.style.translate = '0 ' + t.toFixed(2) + 'px';
         pk.style.clipPath = p >= 1 ? '' : 'inset(0 0 ' + Math.max(0, pb + t - hair).toFixed(2) + 'px 0)'; }]);
       // inside it, Gender, the toggle, then Add a size, in reading order; then the cells wave in from top left
@@ -1163,11 +1170,21 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       const z = t.dataset.size;
       if (picking === 'new') {
         const hit = lines.find(l => l.size === z && (l.g || 'M') === pickG); if (hit) hit.qty++; else lines.push({ size: z, g: pickG, qty: 1 });
+      } else if (isX(picking)) {
+        xItem(picking).size = z;
       } else if (typeof picking === 'number') {
         const line = lines[picking], other = lines.find((l, k) => l.size === z && (l.g || 'M') === pickG && k !== picking);
         if (other) { other.qty += line.qty; lines.splice(picking, 1); } else { line.size = z; line.g = pickG; }
       }
       haptic([6]); morphBag(() => { picking = null; updateCart(); renderBag(); }); return;
+    }
+    const xr = t.closest('.line') && t.closest('.line').dataset.x;
+    if (xr) {                                  // a product that was already in the bag
+      const x = xItem(xr), act = t.dataset.act;
+      if (act === 'size') { const to = picking === null ? xr : null; morphBag(() => { picking = to; renderBag(); }); return; }
+      if (act === 'inc') { x.qty = Math.min(9, x.qty + 1); haptic([4]); updateCart(); renderBag(); return; }
+      if (act === 'dec') { haptic([4]); if (x.qty > 1) { x.qty--; updateCart(); renderBag(); } else morphBag(() => { EXTRAS.splice(EXTRAS.indexOf(x), 1); if (picking === xr) picking = null; updateCart(); renderBag(); }); return; }
+      return;
     }
     const i = +t.closest('.line').dataset.i, act = t.dataset.act;
     if (act === 'dec' && lines[i].qty === 1 && lines.length === 1) { lines.splice(i, 1); emptied(); return; }
@@ -1178,7 +1195,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       else { lines.splice(i, 1); if (!lines.length) { emptied(); return; } }
       haptic([4]);
     }
-    if (act === 'size') { picking = picking === i ? null : i; if (picking === i) pickG = lines[i].g || 'M'; }
+    if (act === 'size') { picking = picking === i || picking !== null ? null : i; if (picking === i) pickG = lines[i].g || 'M'; }
     if (act === 'size' || removing) morphBag(() => { updateCart(); renderBag(); });
     else { updateCart(); renderBag(); }
   });
@@ -1282,38 +1299,35 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     renderBag();
     sizeDrawers();                                          // the sheet starts growing now, on the sheet curve
     const dTop = bag.getBoundingClientRect().top - top0;    // how far the top edge will travel (negative: up)
-    // the bag holds its title lower, under Your bag: the sheet's title and chip glide down to meet it as they ride the edge
-    const sT = document.querySelector('.panel .title').getBoundingClientRect().top - top0, bT = bag.querySelector('.bag-title').getBoundingClientRect().top - bag.getBoundingClientRect().top;
-    const drop = bT - sT;
-    // the chip sits closer under the title in the bag, so it measures its own landing
-    const sC = $('chip').getBoundingClientRect().top - top0, bC = bag.querySelector('.line .szchip').getBoundingClientRect().top - bag.getBoundingClientRect().top;
-    // Your bag, the name and the size pill travel as one welded piece, and that piece is tied to the sheet's edge: every
-    // frame reads where the edge really is and places all three from that one number. Nothing runs on a clock of its own, so
-    // nothing can fall a frame behind the edge and hop (on iPhone the edge's height and a separate animation drift apart).
+    // the size pill carries the product into the bag: it rides the edge and glides across into the first row, where the
+    // product's picture, name and price are waiting, welded to it. The sheet's big title rides with the pill and fades out
     const sTitle = document.querySelector('.panel .title'), sChip = $('chip'), head = $('baghead');
-    const dChip = bC - sC, edgeEnd = top0 + dTop, span = top0 - edgeEnd || 1;
+    const row0 = bag.querySelector('#lines .line'), bChip = row0.querySelector('.szchip');
+    const sC = sChip.getBoundingClientRect(), bCr = bChip.getBoundingClientRect(), bagTop = bag.getBoundingClientRect().top;
+    const dChip = (bCr.top - bagTop) - (sC.top - top0), dxChip = bCr.left - sC.left;
+    const edgeEnd = top0 + dTop, span = top0 - edgeEnd || 1;
     // WELDED GROUPS (see motion-principles.md). The bag sits still, anchored to the bottom, so every part's resting place is read once.
-    // Blue: Your bag, the name, the size row and Add another size are one piece riding the title and chip, invisible or not.
-    // Red: the hairline, Subtotal and its note are one piece that rises out from behind the buttons on the edge's curve.
-    const bTitle = bag.querySelector('.bag-title'), linesEl = $('lines'), addEl = $('addsize'), stepEl = bag.querySelector('.line .step');
-    const titleNat = bTitle.getBoundingClientRect().top, chipNat = bag.querySelector('.line .szchip').getBoundingClientRect().top;
-    const red = [...bag.querySelectorAll(':scope > #others, :scope > .rule, :scope > .total, :scope > #totnote')].filter(el => el.offsetHeight > 0), thumb = $('bthumb');
+    // Blue: Your bag, the product row (picture, name, price, size, quantity) and Add another size are one piece riding the pill.
+    // Red: the other items, the hairline, Subtotal and its note are one piece rising out from behind the buttons on the edge's curve.
+    const linesEl = $('lines'), addEl = $('addsize'), fadeIn = [...row0.querySelectorAll('.th, .nm, .step')];
+    const chipNat = bCr.top;
+    const red = [...bag.querySelectorAll(':scope > #others, :scope > .rule, :scope > .total, :scope > #totnote')].filter(el => el.offsetHeight > 0);
     const bbTop = bag.querySelector('.bbtns').getBoundingClientRect().top;
     const redNat = red.map(el => el.getBoundingClientRect()), redRise = bbTop - redNat[0].top;   // far enough to start fully behind the buttons
-    const blue = [head, thumb, linesEl, addEl];
-    [...blue, ...red, stepEl].forEach(el => { el.style.transition = 'none'; });
-    head.style.opacity = '0'; thumb.style.opacity = '0'; stepEl.style.opacity = '0'; addEl.style.opacity = '0'; red.forEach(el => { el.style.opacity = '0'; });
+    const blue = [head, linesEl, addEl];
+    [...blue, ...red, ...fadeIn].forEach(el => { el.style.transition = 'none'; });
+    [head, addEl, ...red, ...fadeIn].forEach(el => { el.style.opacity = '0'; });
     const clamp = v => Math.min(1, Math.max(0, v));
     const weld = () => {
       if (!phone.classList.contains('bag-carry')) return;
       const p = clamp((top0 - panel.getBoundingClientRect().top) / span);   // the edge's own progress, 0 to 1: the one clock for everything
-      sTitle.style.translate = '0 ' + (drop * p).toFixed(2) + 'px';
-      sChip.style.translate = '0 ' + (dChip * p).toFixed(2) + 'px';
-      const tT = sTitle.getBoundingClientRect().top - titleNat, tC = sChip.getBoundingClientRect().top - chipNat;
-      head.style.translate = thumb.style.translate = '0 ' + tT.toFixed(2) + 'px';   // Your bag and the picture ride the name
-      linesEl.style.translate = addEl.style.translate = '0 ' + tC.toFixed(2) + 'px';   // the size row and Add another size ride the pill
-      head.style.opacity = thumb.style.opacity = clamp((p - 0.3) / 0.5).toFixed(3);
-      stepEl.style.opacity = clamp((p - 0.3) / 0.5).toFixed(3);
+      sChip.style.translate = (dxChip * p).toFixed(2) + 'px ' + (dChip * p).toFixed(2) + 'px';
+      sTitle.style.translate = '0 ' + (dChip * p).toFixed(2) + 'px';
+      sTitle.style.opacity = (1 - clamp(p / 0.45)).toFixed(3);
+      const tC = sChip.getBoundingClientRect().top - chipNat;
+      head.style.translate = linesEl.style.translate = addEl.style.translate = '0 ' + tC.toFixed(2) + 'px';   // everything blue rides the pill
+      const f = clamp((p - 0.3) / 0.5).toFixed(3);
+      head.style.opacity = f; fadeIn.forEach(el => { el.style.opacity = f; });
       addEl.style.opacity = (0.5 * clamp((p - 0.4) / 0.5)).toFixed(3);
       const tR = redRise * (1 - p);
       red.forEach((el, i) => {
@@ -1337,8 +1351,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     setTimeout(() => {
       if (!phone.classList.contains('is-bagview')) return;
       phone.classList.add('carry-swap'); phone.classList.remove('bag-carry'); void panel.offsetHeight;
-      [sTitle, sChip, ...blue, ...red, stepEl].forEach(el => { el.style.translate = ''; el.style.opacity = ''; el.style.clipPath = ''; });
-      void panel.offsetHeight; [...blue, ...red, stepEl].forEach(el => { el.style.transition = ''; });
+      [sTitle, sChip, ...blue, ...red, ...fadeIn].forEach(el => { el.style.translate = ''; el.style.opacity = ''; el.style.clipPath = ''; });
+      void panel.offsetHeight; [...blue, ...red, ...fadeIn].forEach(el => { el.style.transition = ''; });
       requestAnimationFrame(() => { phone.classList.remove('carry-swap'); resetChip(); });
     }, DUR_C + 20);
   }
