@@ -1222,7 +1222,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   }
 
   function openBag(){
-    picking = null; bagFull = false;
+    picking = null; bagFull = multi && EXTRAS.length > 0;   // View bag asks for the whole bag: open it full when there's more than this boot
     phone.classList.add('is-bagview');
     renderBag();
     void panel.offsetHeight;                       // commit the hidden starting state so the build plays
