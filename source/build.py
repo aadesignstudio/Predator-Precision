@@ -23,12 +23,7 @@ html = r'''<!DOCTYPE html>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <script>if (/[?&]placed=1\b/.test(location.search)) document.documentElement.classList.add("boot-placed"); else document.documentElement.classList.add("landing");
-// the sheet's motion: one curve and one duration for every part of it. ?sheet=b (or c, d) tries an alternative, kept for the visit
-window.PP_SHEETS = null; (function(){ var S = window.PP_SHEETS = { a: ["cubic-bezier(0.32, 0.72, 0, 1)", 620], b: ["cubic-bezier(0.4, 0, 0.12, 1)", 660], c: ["cubic-bezier(0.45, 0, 0.05, 1)", 720], d: ["cubic-bezier(0.42, 0, 0.18, 1)", 620], e: ["cubic-bezier(0.4, 0.7, 0, 1)", 620] };
-  var m = location.search.match(/[?&]sheet=([a-e])\b/), k = "a";
-  try { if (m) sessionStorage.setItem("pp-sheet", m[1]); k = sessionStorage.getItem("pp-sheet") || "a"; } catch (e) { if (m) k = m[1]; }
-  window.PP_SHEET = { key: k, ease: S[k][0], ms: S[k][1] };
-  document.documentElement.style.setProperty("--ease-sheet", S[k][0]); document.documentElement.style.setProperty("--dur-sheet", S[k][1] / 1000 + "s"); })();</script>
+window.PP_SHEET = { key: "e", ease: "cubic-bezier(0.4, 0.7, 0, 1)", ms: 620 };   // the sheet's one curve: Aaron's pick (E)</script>
 <title>Predator Precision · prototype</title>
 <meta property="og:title" content="Predator Precision · prototype">
 <meta property="og:site_name" content="AA/ Lab">
@@ -54,7 +49,7 @@ window.PP_SHEETS = null; (function(){ var S = window.PP_SHEETS = { a: ["cubic-be
   --dur-fade: .5s;
   --dur-move: .72s;
   --dur-scrim: .8s;
-  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);  /* sheet height, iOS-like */
+  --ease-sheet: cubic-bezier(0.4, 0.7, 0, 1);  /* the sheet's one curve (E) */
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
   --ink:#000; --paper:#fff; --sheet:#EFEFEF; --chip:#fff; --btn2:#FCFCFC;
   --sab: env(safe-area-inset-bottom, 0px);
@@ -558,11 +553,6 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 .phone.snap *,.phone.snap *::before,.phone.snap *::after{transition:none!important}
 
 
-.easepick{position:absolute;z-index:30;left:50%;top:calc(var(--u)*48 + var(--hdr));transform:translateX(-50%);height:calc(var(--u)*32);display:flex;align-items:center;gap:2px;padding:0 3px 0 10px;border-radius:999px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:0 0 0 .5px rgba(0,0,0,.08);font:600 12px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:rgba(0,0,0,.45);transition:opacity .3s ease;-webkit-tap-highlight-color:transparent}
-.easepick span{margin-right:6px}
-.easepick button{all:unset;cursor:pointer;width:calc(var(--u)*26);height:calc(var(--u)*26);border-radius:999px;display:grid;place-items:center;color:rgba(0,0,0,.55);transition:background .2s ease,color .2s ease}
-.easepick button.on{background:#000;color:#fff}
-.phone.is-open .easepick,.phone.is-pay .easepick,html.boot-placed .easepick{opacity:0;pointer-events:none}
 .bag{padding-top:calc(var(--u)*(32 - 16*var(--fit,0)))}
 .bag .gtog{margin-bottom:calc(var(--u)*(24 - 12*var(--fit,0)))}
 .bag .grid4{gap:calc(var(--u)*(8 - 4*var(--fit,0)));padding-bottom:calc(var(--u)*(32 - 16*var(--fit,0)))}
@@ -572,7 +562,6 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 <body>
 <div class="device" aria-hidden="true"></div>
 <div class="phone" id="phone">
-  <div class="easepick" id="easepick" role="radiogroup" aria-label="Sheet curve"><span>Sheet</span><button type="button" data-k="a">A</button><button type="button" data-k="b">B</button><button type="button" data-k="c">C</button><button type="button" data-k="d">D</button><button type="button" data-k="e">E</button></div>
 
   <!-- product -->
   <div class="u back" id="back">__BACK__</div>
@@ -982,13 +971,6 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 
   // ---------- cart choreography: every change to the bag is measured, applied, then animated ----------
   let EASE_SHEET = window.PP_SHEET.ease, SHEET_MS = window.PP_SHEET.ms; const EASE_FADE = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_MOVE = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
-  (function(){ const box = document.getElementById('easepick'); if (!box) return;
-    const mark = () => box.querySelectorAll('button').forEach(b => { const on = b.dataset.k === window.PP_SHEET.key; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.title = window.PP_SHEETS[b.dataset.k][0] + ' ' + window.PP_SHEETS[b.dataset.k][1] + 'ms'; });
-    box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const k = b.dataset.k, v = window.PP_SHEETS[k];
-      window.PP_SHEET = { key: k, ease: v[0], ms: v[1] }; EASE_SHEET = v[0]; SHEET_MS = v[1];
-      const r = document.documentElement.style; r.setProperty('--ease-sheet', v[0]); r.setProperty('--dur-sheet', v[1] / 1000 + 's');
-      try { sessionStorage.setItem('pp-sheet', k); } catch (_) {} mark(); });
-    mark(); })();
   // THE REVEAL RULE, taken from the Get it now sheet: content arrives in reading order, each item starting
   // 40ms after the one before, so the timelines overlap heavily. Every item rises 10 on the move curve (720ms)
   // while it fades on the fade curve (500ms). The sheet itself always moves on the sheet curve (620ms).
@@ -1919,7 +1901,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   const gcells = [...ggrid.children];
   let gBusy = false;
   const G_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';     // long, soft landing
-  const G_OPEN = 980, G_CLOSE = 820, G_BLOOM = 900, G_STEP = 120, G_LEAVE = 380;
+  const G_OPEN = 980, G_CLOSE = 820, G_BLOOM = 1000, G_STEP = 55, G_LEAVE = 560, G_LSTEP = 30;
+  const G_SOFT = 'cubic-bezier(0.33, 0, 0.2, 1)';   // the squares' fade: no pop at the start, a long soft finish, so the wave reads as one
   const G_UI = 520;                                   // the controls: quick enough that you never wait on them (ease-out quart)
 
   // fit the grid to the room there is: the gap above the dots always matches the gap below them; when height runs
@@ -1995,8 +1978,10 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     gcells.forEach((c, j) => {
       if (j === k) return;
       const r = rel(c.getBoundingClientRect(), P), d = Math.hypot(r.x - cr.x, r.y - cr.y) / cr.h;
-      c.animate([{ opacity: 0, transform: 'scale(0.94)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
-        { duration: G_BLOOM, delay: 180 + d * G_STEP, easing: G_EASE, fill: 'forwards' });
+      // one smooth wave: small steps between squares so the timelines overlap heavily, each fading on a soft curve while it settles
+      const delay = 120 + d * G_STEP;
+      c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: G_BLOOM * 0.8, delay, easing: G_SOFT, fill: 'forwards' });
+      c.animate([{ transform: 'scale(0.96)', filter: 'blur(4px)' }, { transform: 'none', filter: 'blur(0px)' }], { duration: G_BLOOM, delay, easing: G_EASE, fill: 'forwards' });
     });
     animGG(1, G_UI); haptic([6]);
     a1.onfinish = () => {
@@ -2040,7 +2025,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       const cs = getComputedStyle(c), from = { opacity: cs.opacity, transform: cs.transform === 'none' ? 'none' : cs.transform, filter: cs.filter === 'none' ? 'blur(0px)' : cs.filter };
       c.getAnimations().forEach(a => a.cancel());
       c.style.opacity = from.opacity;
-      c.animate([from, { opacity: 0, transform: 'scale(0.96)', filter: 'blur(0px)' }], { duration: G_LEAVE, delay: (dmax - ds[j]) * 45, easing: EASE_FADE, fill: 'both' });
+      // the entrance in reverse, as one smooth wave: farthest first, small steps, a soft fade with a slight drift back and out of focus
+      c.animate([from, { opacity: 0, transform: 'scale(0.96)', filter: 'blur(4px)' }], { duration: G_LEAVE, delay: (dmax - ds[j]) * G_LSTEP, easing: G_SOFT, fill: 'both' });
     });
     animGG(0, G_UI); haptic([6]);
     a1.onfinish = () => {

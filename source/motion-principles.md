@@ -53,13 +53,14 @@ When a group arrives in a space where something is already pinned (Subtotal appe
 - Sample after paint, not at the start of a frame: a sample taken before the frame's code runs shows a false one-frame lag.
 - Check phone and desktop, and a short screen, every time.
 
-## Sheet curves under test (Predator Precision)
+## A cascade is one wave, not a sequence
 
-| Key | Curve | Duration |
-|---|---|---|
-| A | cubic-bezier(0.32, 0.72, 0, 1) | 620ms |
-| B | cubic-bezier(0.4, 0, 0.12, 1) | 660ms |
-| C | cubic-bezier(0.45, 0, 0.05, 1) | 720ms |
-| D | cubic-bezier(0.42, 0, 0.18, 1) | 620ms |
+When many items enter or leave together (a grid of images), they should read as one smooth wave rolling across them, not as items arriving one after another.
 
-No curve has been chosen yet. Aaron's own curve (first value around 0.4) is to be added as E.
+- Keep the step between items small (about 30 to 55ms) so the timelines overlap heavily. A large step reads as a sequence.
+- Give each item a long, soft fade with no pop at the start: cubic-bezier(0.33, 0, 0.2, 1). Its settle (scale and focus) can run on the faster move curve, slightly longer than the fade.
+- Leaving is the entrance in reverse: farthest first, the same small steps, the same soft fade.
+
+## The sheet curve (Predator Precision)
+
+Chosen: **cubic-bezier(0.4, 0.7, 0, 1), 620ms** (E). A softer take-off than the common iOS-style curve (0.32, 0.72, 0, 1), with the same long tail and no slow start, so it still answers a tap at once. Every sheet move and everything welded to it uses it.
