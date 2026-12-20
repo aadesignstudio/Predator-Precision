@@ -223,14 +223,22 @@ html.land-go .gbtn{transition:none!important}
 #baghead .g{color:#fff}
 .bag-title{margin-top:calc(var(--u)*16.96);margin-bottom:calc(var(--u)*16.7)}
 .bag-title .g{display:block}
+/* the full bag: the boot's title and size pill step right to make room for its picture, which sits where the title was */
+.bag-title{position:relative}
+.bthumb{position:absolute;top:0;left:calc(var(--u)*-68);border-radius:calc(var(--u)*8);background:#fff;overflow:hidden;opacity:0;transform:scale(.9);transform-origin:0 0;pointer-events:none}
+.bthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.phone.bag-full .bag-title{left:calc(var(--u)*68)}
+.phone.bag-full .bthumb{opacity:1;transform:none}
+#lines .szchip{position:relative}
+.phone.bag-full #lines .szchip{left:calc(var(--u)*68)}
 /* the product just added: no picture, its name large above it (the sheet's title lands here); other items are picture rows */
 #lines{margin-bottom:calc(var(--u)*16)}
 #lines .line{display:flex;align-items:center;justify-content:space-between;gap:0;height:calc(var(--u)*32);margin:0 0 calc(var(--u)*8)}   /* Your bag at full opacity */
 .line{display:flex;align-items:flex-start;gap:calc(var(--u)*12);margin-bottom:calc(var(--u)*16)}   /* every product: picture left, then name and price, then size and quantity */
-.line .th{flex:none;width:calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*8);background:#fff;display:grid;place-items:center;overflow:hidden}
+.line .th,.bthumb{flex:none;width:calc(var(--u)*56);height:calc(var(--u)*56);border-radius:calc(var(--u)*8);background:#fff;display:grid;place-items:center;overflow:hidden}
 .line .th img{width:100%;height:100%;object-fit:cover}
 .line .th svg{width:70%;height:70%}
-.line .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--u)*12)}
+.line .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--u)*16.7)}
 .line .nm{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(var(--u)*12)}
 .line .nm .g{display:block}
 .line .nmt{display:flex;flex-direction:column;gap:calc(var(--u)*4)}
@@ -866,6 +874,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   (function setType(){
     const title = '<span class="tl">' + T('Predator® Precision', 'A') + T('David Beckham', 'A') + '</span>';
     document.querySelectorAll('.title, .bag-title').forEach(el => el.innerHTML = title);
+    document.querySelector('.bag-title').insertAdjacentHTML('beforeend', '<div class="bthumb" id="bthumb"><img src="order-thumb.webp" alt="" decoding="async"></div>');
     document.querySelectorAll('.price').forEach(el => el.innerHTML = T('$290', 'A'));
     $('get').innerHTML = T('Get it now', 'A');
     $('dqlab').innerHTML = T('View on phone', 'B');
@@ -949,9 +958,9 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   function renderBag(){
     const pk = $('picker'); if (pk.parentNode !== bag) bag.insertBefore(pk, $('others'));   // re-rendering a list must never take the size section with it
     // at quantity 1 the minus is a remove button: one control does both
-    const stepper = q => '<div class="step"><i data-act="dec" aria-label="' + (q > 1 ? 'Decrease' : 'Remove') + '">' + (q > 1 ? ICON.minus : ICON.trash) + '</i><span class="n">' + T(q, 'A') + '</span><i data-act="inc" aria-label="Increase">' + ICON.plus + '</i></div>';
+    const stepper = q => '<div class="step"><i data-act="dec" aria-label="' + (q > 1 ? 'Decrease' : 'Remove') + '">' + ICON.minus + '</i><span class="n">' + T(q, 'A') + '</span><i data-act="inc" aria-label="Increase">' + ICON.plus + '</i></div>';
     const row = (attr, key, art, name, price, chip, editing, q) => '<div class="line" ' + attr + ' data-key="' + key + '"><div class="th">' + art + '</div><div class="tx">' +
-      '<div class="nm"><div class="nmt">' + name + '</div><div class="pr">' + T('$' + price.toLocaleString('en-US'), 'B') + '</div></div>' +
+      '<div class="nm"><div class="nmt">' + name + '</div><div class="pr">' + T('$' + price.toLocaleString('en-US'), 'A') + '</div></div>' +
       '<div class="ctl"><div class="szchip' + (editing ? ' editing' : '') + '" data-act="size">' + T(chip, 'B') + '</div>' + stepper(q) + '</div></div></div>';
     const BOOT_ART = '<img src="order-thumb.webp" alt="" decoding="async">', BOOT_NAME = T('Predator® Precision', 'B') + T('David Beckham', 'B');
     $('lines').innerHTML = lines.map((l, i) => '<div class="line" data-i="' + i + '" data-key="' + (l.id || (l.id = ++lineSeq)) + '">' +
@@ -969,7 +978,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     bp.setAttribute('aria-label', bagFull ? 'Show less' : 'Show everything in your bag'); bp.querySelector('.pl').innerHTML = T(count() + ' items', 'B');
     phone.classList.toggle('bag-full', bagFull);
     phone.classList.toggle('multi', multi);
-    $('others').innerHTML = multi ? EXTRAS.map(x => row('data-x="' + x.id + '"', x.id, x.art, T(x.name, 'B'), x.qty * x.price, 'Size ' + x.size, picking === x.id, x.qty)).join('') : '';
+    $('others').innerHTML = multi ? EXTRAS.map(x => row('data-x="' + x.id + '"', x.id, x.art, T(x.name, 'A'), x.qty * x.price, 'Size ' + x.size, picking === x.id, x.qty)).join('') : '';
     // the size section opens under the product being changed
     if (isX(picking)) { const r = $('others').querySelector('[data-x="' + picking + '"]'); if (r) r.after(pk); }
     else if (typeof picking === 'number') { const r = $('lines').querySelector('[data-i="' + picking + '"]'); if (r) r.after(pk); }
@@ -1097,7 +1106,11 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const keyOf = el => !el ? null : el.classList.contains('line') ? 'line|' + el.dataset.key : el.id || el.classList[0];
     const pkPrev0 = keyOf($('picker').previousElementSibling), pkNext0 = keyOf($('picker').nextElementSibling);
     const pr0 = panel.getBoundingClientRect(), panelH0 = pr0.height, P0 = pr0.top;
-    cancelAnimationFrame(morphBag.raf); bag.querySelectorAll('.line, .bag > *').forEach(el => { el.style.translate = ''; el.style.clipPath = ''; });
+    cancelAnimationFrame(morphBag.raf); bag.querySelectorAll('.line, .bag > *, #lines .szchip').forEach(el => { el.style.translate = ''; el.style.clipPath = ''; });
+    const th = $('bthumb'); th.style.opacity = th.style.transform = '';
+    // the full bag moves the boot's title and size pills sideways: note where they sit across before the change
+    const wasFull = bagFull, xOf = el => el.getBoundingClientRect().left;
+    const x0 = new Map([['title', xOf(bag.querySelector('.bag-title'))]]); $('lines').querySelectorAll('.line').forEach(l => x0.set(l.dataset.key, xOf(l.querySelector('.szchip'))));
     const lineSnaps = new Map(); bag.querySelectorAll('.line').forEach(el => lineSnaps.set('line|' + el.dataset.key, snapEls([el])[0]));
     change();                                  // new layout lands at once; the panel height eases via CSS
     const parts = bagParts();
@@ -1110,7 +1123,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const edgeMoves = Math.abs(Pf - P0) > 0.5;
     const edgeP = () => edgeMoves ? Math.min(1, Math.max(0, (P0 - panel.getBoundingClientRect().top) / (P0 - Pf))) : 1;
     const ridersT = [];                        // [el, dy, extra(p)] placed from the edge every frame
-    const tot = bag.querySelector('.total'), travel = tot.getBoundingClientRect().top - before.get('total');   // + when the total moves down
+    const xOff = new Map();                    // and how far across each of them still has to travel    const tot = bag.querySelector('.total'), travel = tot.getBoundingClientRect().top - before.get('total');   // + when the total moves down
     // measure every part's new place BEFORE animating any of them: a part already moving reads as its old place
     const now = new Map(); parts.forEach((el, k) => now.set(k, el.getBoundingClientRect().top));
     parts.forEach((el, k) => {
@@ -1182,11 +1195,20 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
         ot.style.clipPath = p >= 1 ? '' : 'inset(0 0 ' + Math.max(0, ob + t - hair).toFixed(2) + 'px 0)'; }]);
       reveal([...ot.querySelectorAll('.line')], 80, 60);
     }
+    if (wasFull !== bagFull && edgeMoves) {
+      // the title and size pills step across on the same clock as the edge, and the picture comes in from the left as they go
+      const bt = bag.querySelector('.bag-title'), dxT = x0.get('title') - xOf(bt);
+      if (Math.abs(dxT) > 0.5) { xOff.set(bt, dxT); if (!ridersT.some(r => r[0] === bt)) ridersT.push([bt, 0]); }
+      $('lines').querySelectorAll('.line').forEach(l => { const c = l.querySelector('.szchip'), dx = (x0.get(l.dataset.key) ?? xOf(c)) - xOf(c); if (Math.abs(dx) > 0.5) { xOff.set(c, dx); ridersT.push([c, 0]); } });
+      const opening = bagFull;
+      ridersT.push([th, 0, p => { const v = opening ? p : 1 - p, done = p >= 1;
+        th.style.opacity = done ? '' : Math.min(1, Math.max(0, (v - 0.15) / 0.7)).toFixed(3); th.style.transform = done ? '' : 'scale(' + (0.9 + 0.1 * v).toFixed(4) + ')'; }]);
+    }
     if (ridersT.length) {
       const t0 = performance.now();
       const ride = () => {
         const p = edgeP(), done = p >= 1 || performance.now() - t0 > SHEET_MS + 400;
-        ridersT.forEach(([el, dy, fn]) => { if (fn) fn(done ? 1 : p); else el.style.translate = done ? '' : '0 ' + (dy * (1 - p)).toFixed(2) + 'px'; });
+        ridersT.forEach(([el, dy, fn]) => { if (fn) fn(done ? 1 : p); else el.style.translate = done ? '' : ((xOff.get(el) || 0) * (1 - p)).toFixed(2) + 'px ' + (dy * (1 - p)).toFixed(2) + 'px'; });
         if (!done) morphBag.raf = requestAnimationFrame(ride);
       };
       ride();
