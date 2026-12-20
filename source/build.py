@@ -24,7 +24,7 @@ html = r'''<!DOCTYPE html>
 <meta name="theme-color" content="#ffffff">
 <script>if (/[?&]placed=1\b/.test(location.search)) document.documentElement.classList.add("boot-placed"); else document.documentElement.classList.add("landing");
 // the sheet's motion: one curve and one duration for every part of it. ?sheet=b (or c, d) tries an alternative, kept for the visit
-(function(){ var S = { a: ["cubic-bezier(0.32, 0.72, 0, 1)", 620], b: ["cubic-bezier(0.4, 0, 0.12, 1)", 660], c: ["cubic-bezier(0.45, 0, 0.05, 1)", 720], d: ["cubic-bezier(0.42, 0, 0.18, 1)", 620] };
+window.PP_SHEETS = null; (function(){ var S = window.PP_SHEETS = { a: ["cubic-bezier(0.32, 0.72, 0, 1)", 620], b: ["cubic-bezier(0.4, 0, 0.12, 1)", 660], c: ["cubic-bezier(0.45, 0, 0.05, 1)", 720], d: ["cubic-bezier(0.42, 0, 0.18, 1)", 620] };
   var m = location.search.match(/[?&]sheet=([a-d])\b/), k = "a";
   try { if (m) sessionStorage.setItem("pp-sheet", m[1]); k = sessionStorage.getItem("pp-sheet") || "a"; } catch (e) { if (m) k = m[1]; }
   window.PP_SHEET = { key: k, ease: S[k][0], ms: S[k][1] };
@@ -558,11 +558,17 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 .phone.snap *,.phone.snap *::before,.phone.snap *::after{transition:none!important}
 
 
+.easepick{position:absolute;z-index:30;left:50%;top:calc(var(--u)*48 + var(--hdr));transform:translateX(-50%);height:calc(var(--u)*32);display:flex;align-items:center;gap:2px;padding:0 3px 0 10px;border-radius:999px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:0 0 0 .5px rgba(0,0,0,.08);font:600 12px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:rgba(0,0,0,.45);transition:opacity .3s ease;-webkit-tap-highlight-color:transparent}
+.easepick span{margin-right:6px}
+.easepick button{all:unset;cursor:pointer;width:calc(var(--u)*26);height:calc(var(--u)*26);border-radius:999px;display:grid;place-items:center;color:rgba(0,0,0,.55);transition:background .2s ease,color .2s ease}
+.easepick button.on{background:#000;color:#fff}
+.phone.is-open .easepick,.phone.is-pay .easepick,html.boot-placed .easepick{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
 <div class="device" aria-hidden="true"></div>
 <div class="phone" id="phone">
+  <div class="easepick" id="easepick" role="radiogroup" aria-label="Sheet curve"><span>Sheet</span><button type="button" data-k="a">A</button><button type="button" data-k="b">B</button><button type="button" data-k="c">C</button><button type="button" data-k="d">D</button></div>
 
   <!-- product -->
   <div class="u back" id="back">__BACK__</div>
@@ -954,7 +960,14 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 
 
   // ---------- cart choreography: every change to the bag is measured, applied, then animated ----------
-  const EASE_SHEET = window.PP_SHEET.ease, SHEET_MS = window.PP_SHEET.ms, EASE_FADE = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_MOVE = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
+  let EASE_SHEET = window.PP_SHEET.ease, SHEET_MS = window.PP_SHEET.ms; const EASE_FADE = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_MOVE = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
+  (function(){ const box = document.getElementById('easepick'); if (!box) return;
+    const mark = () => box.querySelectorAll('button').forEach(b => { const on = b.dataset.k === window.PP_SHEET.key; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.title = window.PP_SHEETS[b.dataset.k][0] + ' ' + window.PP_SHEETS[b.dataset.k][1] + 'ms'; });
+    box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const k = b.dataset.k, v = window.PP_SHEETS[k];
+      window.PP_SHEET = { key: k, ease: v[0], ms: v[1] }; EASE_SHEET = v[0]; SHEET_MS = v[1];
+      const r = document.documentElement.style; r.setProperty('--ease-sheet', v[0]); r.setProperty('--dur-sheet', v[1] / 1000 + 's');
+      try { sessionStorage.setItem('pp-sheet', k); } catch (_) {} mark(); });
+    mark(); })();
   // THE REVEAL RULE, taken from the Get it now sheet: content arrives in reading order, each item starting
   // 40ms after the one before, so the timelines overlap heavily. Every item rises 10 on the move curve (720ms)
   // while it fades on the fade curve (500ms). The sheet itself always moves on the sheet curve (620ms).
