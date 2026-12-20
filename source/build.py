@@ -23,6 +23,7 @@ html = r'''<!DOCTYPE html>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <script>if (/[?&]placed=1\b/.test(location.search)) document.documentElement.classList.add("boot-placed"); else document.documentElement.classList.add("landing");
+window.PP_MULTI = (function(){ var m = location.search.match(/[?&]bag=([13])\b/), v = "1"; try { if (m) sessionStorage.setItem("pp-bag", m[1]); v = sessionStorage.getItem("pp-bag") || "1"; } catch (e) { if (m) v = m[1]; } return v === "3"; })();
 window.PP_SHEET = { key: "e", ease: "cubic-bezier(0.4, 0.7, 0, 1)", ms: 620 };   // the sheet's one curve: Aaron's pick (E)</script>
 <title>Predator Precision · prototype</title>
 <meta property="og:title" content="Predator Precision · prototype">
@@ -557,11 +558,32 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 .bag .gtog{margin-bottom:calc(var(--u)*(24 - 12*var(--fit,0)))}
 .bag .grid4{gap:calc(var(--u)*(8 - 4*var(--fit,0)));padding-bottom:calc(var(--u)*(32 - 16*var(--fit,0)))}
 .bag .cell{height:calc(var(--u)*(43 - 7*var(--fit,0)))}
+.devpick{position:absolute;z-index:30;left:50%;top:calc(var(--u)*48 + var(--hdr));transform:translateX(-50%);height:calc(var(--u)*32);display:flex;align-items:center;gap:2px;padding:0 3px 0 10px;border-radius:999px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:0 0 0 .5px rgba(0,0,0,.08);font:600 12px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:rgba(0,0,0,.45);transition:opacity .3s ease;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.devpick span{margin-right:6px}
+.devpick button{all:unset;cursor:pointer;height:calc(var(--u)*26);padding:0 10px;border-radius:999px;display:grid;place-items:center;color:rgba(0,0,0,.55);transition:background .2s ease,color .2s ease}
+.devpick button.on{background:#000;color:#fff}
+.phone.is-open .devpick,.phone.is-pay .devpick,html.boot-placed .devpick{opacity:0;pointer-events:none}
+/* three-item bag (opt in from the home screen): every product shows a picture */
+.bthumb{display:none}
+.phone.multi .bag{position:absolute}
+.phone.multi .bthumb{display:block;position:absolute;right:calc(var(--u)*16 + 1px);top:calc(var(--u)*(32 - 16*var(--fit,0)));width:calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*8);object-fit:cover;background:#fff;pointer-events:none}
+.others .olbl{box-sizing:border-box;height:calc(var(--u)*27.04);padding-top:calc(var(--u)*.96)}
+.others .olbl .g{color:rgba(255,255,255,.5)}
+.orow{display:flex;align-items:center;gap:calc(var(--u)*12);height:calc(var(--u)*48);margin-bottom:calc(var(--u)*12)}
+.orow:last-child{margin-bottom:calc(var(--u)*24)}
+.orow .th{flex:none;width:calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*8);background:#fff;display:grid;place-items:center;overflow:hidden}
+.orow .th svg{width:70%;height:70%}
+.orow .tx{flex:1;display:flex;flex-direction:column;gap:calc(var(--u)*6)}
+.orow .tx .m .g{color:rgba(255,255,255,.5)}
+.orow .tx .n{display:flex;justify-content:space-between}
+.orow .tx .n .g{display:inline-block}
+.phone.is-open .bag > #others{transition-delay:.2s}
 </style>
 </head>
 <body>
 <div class="device" aria-hidden="true"></div>
 <div class="phone" id="phone">
+  <div class="devpick" id="devpick" role="radiogroup" aria-label="Bag contents"><span>Bag</span><button type="button" data-v="1">1 item</button><button type="button" data-v="3">3 items</button></div>
 
   <!-- product -->
   <div class="u back" id="back">__BACK__</div>
@@ -609,11 +631,12 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       </div>
     </div>
     <div class="bag" id="bag">
-      <div class="lbl" id="baghead"></div>
+      <div class="lbl" id="baghead"></div><img class="bthumb" id="bthumb" src="order-thumb.webp" alt="" decoding="async">
       <div class="bag-title">__TITLE__</div>
       <div id="lines"></div>
       <div class="addsize" id="addsize"></div>
       <div class="drawer picker" id="picker"><div class="pk-in"><i class="prule"></i><div class="head" id="genhead"></div><div class="gtog" id="gtog" role="radiogroup" aria-label="Gender"><i class="thumb"></i><div class="gopt" data-g="M" role="radio"></div><div class="gopt" data-g="W" role="radio"></div></div><div class="head" id="pickhead"></div><div class="grid4" id="grid"></div></div></div>
+      <div class="drawer others" id="others"></div>
       <div class="rule"></div>
       <div class="total"><span class="l" id="totL"></span><span class="r" id="totR"></span></div>
       <div class="lbl note" id="totnote"></div>
@@ -848,6 +871,18 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 
   // ---------- bag ----------
   const PRICE = 290;
+  // the hypothetical: two other products were already in the bag before this page (placeholder pictures)
+  const SVG_GUARD = '<svg viewBox="0 0 40 40"><path d="M12 6h16c2 0 3 1.5 3 3.5v15c0 6-5 10.5-11 10.5S9 30.5 9 24.5v-15C9 7.5 10 6 12 6z" fill="#1a1a1a"/><path d="M13 12h14" stroke="#e0e0e0" stroke-width="2" stroke-linecap="round"/></svg>';
+  const SVG_SOCK = '<svg viewBox="0 0 40 40"><path d="M14 4h11v18l5 6c2 2.5.5 7-3.5 7H17c-3 0-4.5-2-4.5-4.5L14 24z" fill="#1a1a1a"/><path d="M14 9h11" stroke="#e0e0e0" stroke-width="2"/></svg>';
+  const EXTRAS = [{ name: 'Predator shin guards', meta: 'Size M · Qty 1', price: 45, art: SVG_GUARD }, { name: 'Football socks, 3 pairs', meta: 'Size L · Qty 1', price: 22, art: SVG_SOCK }];
+  let multi = !!window.PP_MULTI;
+  (function(){ const box = document.getElementById('devpick'); if (!box) return;
+    const mark = () => box.querySelectorAll('button').forEach(b => { const on = (b.dataset.v === '3') === multi; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); multi = b.dataset.v === '3';
+      try { sessionStorage.setItem('pp-bag', b.dataset.v); } catch (_) {} mark(); updateCart(); renderBag(); });
+    mark(); })();
+  const extrasTotal = () => multi ? EXTRAS.reduce((a, x) => a + x.price, 0) : 0;
+  const extrasCount = () => multi ? EXTRAS.length : 0;
   const SIZES = ['7','7.5','8','8.5','9','9.5','10','10.5','11','11.5','12','12.5','13','13.5','14'];
   const WSIZES = SIZES.map(z => String(+z + 1));          // women's US runs one above men's
   const GLABEL = { M: "Men's", W: "Women's" };
@@ -858,8 +893,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   let lineSeq = 0;
   let lines = [], picking = null, methodsOpen = false;  // the bag ends in two buttons; Checkout holds every other way to pay
   const panel = $('panel'), bag = $('bag');
-  const total = () => lines.reduce((a, l) => a + l.qty * PRICE, 0);
-  const count = () => lines.reduce((a, l) => a + l.qty, 0);
+  const total = () => lines.reduce((a, l) => a + l.qty * PRICE, 0) + extrasTotal();
+  const count = () => lines.reduce((a, l) => a + l.qty, 0) + extrasCount();
 
   function updateCart(){
     const n = count(), n1 = cart.querySelector('.n1');
@@ -902,7 +937,10 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     document.querySelectorAll('#gtog .gopt').forEach(o => { o.innerHTML = T(GLABEL[o.dataset.g], 'A'); o.setAttribute('aria-checked', o.dataset.g === pickG); });
     $('gtog').classList.toggle('w', pickG === 'W');
     renderGrid();
-    $('baghead').innerHTML = T('Your bag', 'B');
+    $('baghead').innerHTML = T(multi ? 'Your bag · ' + count() : 'Your bag', 'B');
+    phone.classList.toggle('multi', multi);
+    $('others').innerHTML = multi ? '<div class="olbl">' + T('Also in your bag', 'B') + '</div>' + EXTRAS.map(x =>
+      '<div class="orow"><div class="th">' + x.art + '</div><div class="tx"><div class="n">' + T(x.name, 'B') + T('$' + x.price, 'B') + '</div><div class="m">' + T(x.meta, 'B') + '</div></div></div>').join('') : '';
     $('totL').innerHTML = T('Subtotal', 'A');
     $('totnote').innerHTML = T('Free shipping · tax at checkout', 'A');
     $('totR').innerHTML = T('$' + total().toLocaleString('en-US'), 'A');
@@ -932,6 +970,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     pk.style.maxHeight = picking !== null ? (pk.scrollHeight + 1) + 'px' : '0px';
     const showM = methodsOpen && picking === null;          // the size grid and the payment list take turns
     me.style.maxHeight = showM ? (me.scrollHeight + 1) + 'px' : '0px';
+    const ot = $('others'), showO = () => { ot.style.maxHeight = multi && picking === null ? (ot.scrollHeight + 1) + 'px' : '0px'; }; showO();
     // panel height = the bag's exact height (drawers resize at once; morphBag animates the move)
     const u = phone.getBoundingClientRect().width / 402, bb = bag.querySelector('.bbtns');
     const measure = () => bag.getBoundingClientRect().height - bb.getBoundingClientRect().height + (methodsOpen ? 48 : 104) * u;
@@ -993,7 +1032,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function bagParts(){                       // everything in the bag that can move, keyed so it can be found again after a re-render
     const m = new Map();
-    bag.querySelectorAll('.bag-title, #baghead, #addsize, .rule, .total, #totnote, .bbtns').forEach(el => m.set(el.id || el.classList[0], el));
+    bag.querySelectorAll('.bag-title, #baghead, #bthumb, #addsize, #others, .rule, .total, #totnote, .bbtns').forEach(el => m.set(el.id || el.classList[0], el));
     bag.querySelectorAll('.line').forEach(el => m.set('line|' + el.dataset.key, el));
     return m;
   }
@@ -1018,6 +1057,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const hadMethods = $('methods').offsetHeight > 0, hadPicker = $('picker').offsetHeight > 0;
     const rowSnaps = hadMethods ? snapEls([...$('methods').querySelectorAll('.lbl, .m')]) : [];
     const pickSnap = hadPicker ? snapEls([$('picker')]) : [];
+    const hadOthers = $('others').offsetHeight > 0, othSnap = hadOthers ? snapEls([$('others')]) : [];
     const pr0 = panel.getBoundingClientRect(), panelH0 = pr0.height, P0 = pr0.top;
     cancelAnimationFrame(morphBag.raf); bag.querySelectorAll('.line, .bag > *').forEach(el => { el.style.translate = ''; el.style.clipPath = ''; });
     const lineSnaps = new Map(); bag.querySelectorAll('.line').forEach(el => lineSnaps.set('line|' + el.dataset.key, snapEls([el])[0]));
@@ -1025,6 +1065,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const parts = bagParts();
     const hasMethods = $('methods').offsetHeight > 0, hasPicker = $('picker').offsetHeight > 0;
     const closingGrid = hadPicker && !hasPicker, openingGrid = !hadPicker && hasPicker;
+    const hasOthers = $('others').offsetHeight > 0, closingOth = hadOthers && !hasOthers, openingOth = !hadOthers && hasOthers;
     const hold = 0;                            // nothing waits: every piece moves with the sheet's edge, on its curve
     // THE EDGE IS THE ONE CLOCK (motion-principles.md, rule 2). Where will the top edge land? The bottom is fixed, so from the new height.
     const hm = /calc\(([\d.]+)px/.exec(panel.style.height || ''), H1 = hm ? +hm[1] + panelSab() : panelH0, Pf = P0 - (H1 - panelH0);
@@ -1035,6 +1076,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     // measure every part's new place BEFORE animating any of them: a part already moving reads as its old place
     const now = new Map(); parts.forEach((el, k) => now.set(k, el.getBoundingClientRect().top));
     parts.forEach((el, k) => {
+      if (k === 'others' && (closingOth || openingOth)) return;
       const nowTop = now.get(k);
       if (before.has(k)) {
         const dy = before.get(k) - nowTop;
@@ -1083,6 +1125,20 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       // inside it, Gender, the toggle, then Add a size, in reading order; then the cells wave in from top left
       reveal([[$('picker').querySelector('.prule'), 1], [$('genhead'), .5], [$('gtog'), 1], [$('pickhead'), .5]], 80);
       revealGrid($('grid').querySelectorAll('.cell'), 240);
+    }
+    if (closingOth) {
+      // the other items step aside for the size section: down and out behind the hairline, as one piece
+      const [g] = ghosts(othSnap), gb = othSnap[0].r.bottom, h = othSnap[0].r.height;
+      const hair = () => bag.querySelector(':scope > .rule').getBoundingClientRect().top;
+      if (edgeMoves) ridersT.push([g, 0, p => { const t = h * p; g.style.translate = '0 ' + t.toFixed(2) + 'px';
+        g.style.clipPath = 'inset(0 0 ' + Math.max(0, gb + t - hair()).toFixed(2) + 'px 0)'; g.style.opacity = Math.max(0, 1 - p / 0.55).toFixed(3); if (p >= 1) g.remove(); }]);
+      else g.remove();
+    }
+    if (openingOth) {
+      // and come back up and in from behind the hairline as the size section leaves
+      const ot = $('others'), ob = ot.getBoundingClientRect().bottom, h = ot.getBoundingClientRect().height, hair = bag.querySelector(':scope > .rule').getBoundingClientRect().top;
+      if (edgeMoves) ridersT.push([ot, 0, p => { const t = h * (1 - p); ot.style.translate = '0 ' + t.toFixed(2) + 'px';
+        ot.style.clipPath = p >= 1 ? '' : 'inset(0 0 ' + Math.max(0, ob + t - hair).toFixed(2) + 'px 0)'; ot.style.opacity = p >= 1 ? '' : Math.min(1, Math.max(0, (p - 0.2) / 0.6)).toFixed(3); }]);
     }
     if (ridersT.length) {
       const t0 = performance.now();
@@ -1207,7 +1263,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   $('applepay').innerHTML = T('Buy with Apple Pay', 'A');
   $('bagpay').innerHTML = T('Buy with Apple Pay', 'A');
   // the third state of the add button reads View bag
-  labKeep.innerHTML = T('Checkout', 'A');
+  labKeep.innerHTML = T('View bag', 'A');
 
   // turn the open Get it now sheet into the checkout view, payment options showing
 
@@ -1241,12 +1297,12 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     // Red: the hairline, Subtotal and its note are one piece that rises out from behind the buttons on the edge's curve.
     const bTitle = bag.querySelector('.bag-title'), linesEl = $('lines'), addEl = $('addsize'), stepEl = bag.querySelector('.line .step');
     const titleNat = bTitle.getBoundingClientRect().top, chipNat = bag.querySelector('.line .szchip').getBoundingClientRect().top;
-    const red = [...bag.querySelectorAll(':scope > .rule, :scope > .total, :scope > #totnote')];
+    const red = [...bag.querySelectorAll(':scope > #others, :scope > .rule, :scope > .total, :scope > #totnote')].filter(el => el.offsetHeight > 0), thumb = $('bthumb');
     const bbTop = bag.querySelector('.bbtns').getBoundingClientRect().top;
     const redNat = red.map(el => el.getBoundingClientRect()), redRise = bbTop - redNat[0].top;   // far enough to start fully behind the buttons
-    const blue = [head, linesEl, addEl];
+    const blue = [head, thumb, linesEl, addEl];
     [...blue, ...red, stepEl].forEach(el => { el.style.transition = 'none'; });
-    head.style.opacity = '0'; stepEl.style.opacity = '0'; addEl.style.opacity = '0'; red.forEach(el => { el.style.opacity = '0'; });
+    head.style.opacity = '0'; thumb.style.opacity = '0'; stepEl.style.opacity = '0'; addEl.style.opacity = '0'; red.forEach(el => { el.style.opacity = '0'; });
     const clamp = v => Math.min(1, Math.max(0, v));
     const weld = () => {
       if (!phone.classList.contains('bag-carry')) return;
@@ -1254,9 +1310,9 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       sTitle.style.translate = '0 ' + (drop * p).toFixed(2) + 'px';
       sChip.style.translate = '0 ' + (dChip * p).toFixed(2) + 'px';
       const tT = sTitle.getBoundingClientRect().top - titleNat, tC = sChip.getBoundingClientRect().top - chipNat;
-      head.style.translate = '0 ' + tT.toFixed(2) + 'px';                     // Your bag rides the name
+      head.style.translate = thumb.style.translate = '0 ' + tT.toFixed(2) + 'px';   // Your bag and the picture ride the name
       linesEl.style.translate = addEl.style.translate = '0 ' + tC.toFixed(2) + 'px';   // the size row and Add another size ride the pill
-      head.style.opacity = clamp((p - 0.3) / 0.5).toFixed(3);
+      head.style.opacity = thumb.style.opacity = clamp((p - 0.3) / 0.5).toFixed(3);
       stepEl.style.opacity = clamp((p - 0.3) / 0.5).toFixed(3);
       addEl.style.opacity = (0.5 * clamp((p - 0.4) / 0.5)).toFixed(3);
       const tR = redRise * (1 - p);
@@ -1555,7 +1611,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   $('o-exp').innerHTML = L('Express') + L('Arrives ' + arriveIn(1), true);
   $('o-std-p').innerHTML = L('Free'); $('o-exp-p').innerHTML = L('$20');
   $('segs').innerHTML = Object.keys(MLABEL).map(k => '<div class="seg" data-m="' + k + '">' + T(MLABEL[k], 'B') + '</div>').join('');
-  const subtotal = () => lines.reduce((a, l) => a + l.qty * PRICE, 0);
+  const subtotal = () => lines.reduce((a, l) => a + l.qty * PRICE, 0) + extrasTotal();
   const shipCost = () => ship === 'exp' ? 20 : 0;
   function renderCheckout(){
     $('cksum').innerHTML = lines.map(l => '<div class="ck-item"><div class="othumb"><img src="order-thumb.webp" alt=""></div><div class="otext"><div class="oname">' + TITLE + '</div>' +
