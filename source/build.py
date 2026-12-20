@@ -22,7 +22,13 @@ html = r'''<!DOCTYPE html>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
-<script>if (/[?&]placed=1\b/.test(location.search)) document.documentElement.classList.add("boot-placed"); else document.documentElement.classList.add("landing");</script>
+<script>if (/[?&]placed=1\b/.test(location.search)) document.documentElement.classList.add("boot-placed"); else document.documentElement.classList.add("landing");
+// the sheet's motion: one curve and one duration for every part of it. ?sheet=b (or c, d) tries an alternative, kept for the visit
+(function(){ var S = { a: ["cubic-bezier(0.32, 0.72, 0, 1)", 620], b: ["cubic-bezier(0.4, 0, 0.12, 1)", 660], c: ["cubic-bezier(0.45, 0, 0.05, 1)", 720], d: ["cubic-bezier(0.42, 0, 0.18, 1)", 620] };
+  var m = location.search.match(/[?&]sheet=([a-d])\b/), k = "a";
+  try { if (m) sessionStorage.setItem("pp-sheet", m[1]); k = sessionStorage.getItem("pp-sheet") || "a"; } catch (e) { if (m) k = m[1]; }
+  window.PP_SHEET = { key: k, ease: S[k][0], ms: S[k][1] };
+  document.documentElement.style.setProperty("--ease-sheet", S[k][0]); document.documentElement.style.setProperty("--dur-sheet", S[k][1] / 1000 + "s"); })();</script>
 <title>Predator Precision · prototype</title>
 <meta property="og:title" content="Predator Precision · prototype">
 <meta property="og:site_name" content="AA/ Lab">
@@ -948,7 +954,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 
 
   // ---------- cart choreography: every change to the bag is measured, applied, then animated ----------
-  const EASE_SHEET = 'cubic-bezier(0.32, 0.72, 0, 1)', EASE_FADE = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_MOVE = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
+  const EASE_SHEET = window.PP_SHEET.ease, SHEET_MS = window.PP_SHEET.ms, EASE_FADE = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_MOVE = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
   // THE REVEAL RULE, taken from the Get it now sheet: content arrives in reading order, each item starting
   // 40ms after the one before, so the timelines overlap heavily. Every item rises 10 on the move curve (720ms)
   // while it fades on the fade curve (500ms). The sheet itself always moves on the sheet curve (620ms).
@@ -1019,14 +1025,14 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       const nowTop = now.get(k);
       if (before.has(k)) {
         const dy = before.get(k) - nowTop;
-        if (Math.abs(dy) > 0.5) el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 620, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
+        if (Math.abs(dy) > 0.5) el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: SHEET_MS, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
       } else if (el.classList.contains('line')) {   // a new line opens out from between its neighbours, riding with the row below it
         let below = el.nextElementSibling;
         while (below && !before.has('line|' + below.dataset.key)) below = below.nextElementSibling;
         const ref = below ? 'line|' + below.dataset.key : 'addsize';
         const dyBelow = before.get(ref) - now.get(ref);
         // it rides down with the same momentum as everything above it, fading in as it travels
-        el.animate([{ transform: 'translateY(' + dyBelow + 'px)' }, { transform: 'none' }], { duration: 620, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
+        el.animate([{ transform: 'translateY(' + dyBelow + 'px)' }, { transform: 'none' }], { duration: SHEET_MS, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
         el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: hold + 60, easing: EASE_FADE, fill: 'backwards' });
       }
     });
@@ -1035,7 +1041,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     // payment rows leaving: the total pushes them down; they dissolve top first, timings overlapping
     if (hadMethods && !hasMethods) ghosts(rowSnaps).forEach((g, i) => {
       const push = Math.max(0, travel) + 10 * u;
-      g.animate([{ transform: 'none' }, { transform: 'translateY(' + push + 'px)' }], { duration: 620, easing: EASE_SHEET, fill: 'forwards' });
+      g.animate([{ transform: 'none' }, { transform: 'translateY(' + push + 'px)' }], { duration: SHEET_MS, easing: EASE_SHEET, fill: 'forwards' });
       after(g.animate([{ opacity: +g.style.opacity }, { opacity: 0 }], { duration: 300, delay: 20 + i * 70, easing: EASE_FADE, fill: 'forwards' }), () => g.remove());
     });
     if (closingGrid) {
@@ -1054,7 +1060,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     if (!hadMethods && hasMethods) {
       const lift = Math.max(0, -travel) + 10 * u;
       $('methods').querySelectorAll('.lbl, .m').forEach((el, i) => {
-        el.animate([{ transform: 'translateY(' + lift + 'px)' }, { transform: 'none' }], { duration: 620, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
+        el.animate([{ transform: 'translateY(' + lift + 'px)' }, { transform: 'none' }], { duration: SHEET_MS, delay: hold, easing: EASE_SHEET, fill: 'backwards' });
         el.animate([{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], { duration: 380, delay: hold + 90 + i * 70, easing: EASE_FADE, fill: 'backwards' });
       });
     }
@@ -1188,7 +1194,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     if (state !== 'sheet' || phone.classList.contains('is-bagview')) return;
     const u = phone.getBoundingClientRect().width / 402;
     // one curve for the whole carry: the edge, the title and the chip accelerate gently together and share a long, soft landing
-    const EASE_C = EASE_SHEET, DUR_C = 620, EASE_F = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_M = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
+    const EASE_C = EASE_SHEET, DUR_C = SHEET_MS, EASE_F = 'cubic-bezier(0.45, 0, 0.2, 1)', EASE_M = 'cubic-bezier(0.25, 0.9, 0.3, 1)';
     const top0 = panel.getBoundingClientRect().top;
     haptic([6]);
     picking = null; methodsOpen = false;
@@ -2004,7 +2010,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
       boot.animate([{ transform: 'scale(0.9)' }, { transform: 'none' }], { duration: 1400, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' });
       reveal([[$('back'), null, 200], [document.querySelector('.phone > .heart'), null, 220], [$('cart'), null, 240],
               [document.querySelector('.phone > .title'), null, 280], [document.querySelector('.phone > .price'), null, 320], [$('dots'), null, 560], [$('gbtn'), null, 600]]);
-      panel.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 620, delay: 420, easing: EASE_SHEET, fill: 'backwards' });
+      panel.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: SHEET_MS, delay: 420, easing: EASE_SHEET, fill: 'backwards' });
     };
     const bp = $('bposter');
     if (bp.complete && bp.naturalWidth) requestAnimationFrame(land);
