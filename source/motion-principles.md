@@ -72,3 +72,6 @@ When cards stack (bag card, Buy with Apple Pay, Checkout), the gap between them 
 - A button that becomes a bigger thing widens in place and swaps its label as it goes; whatever opens out of it grows from its top edge.
 - Content in a card that grows upward is pinned to the card's top edge.
 - Going from the short card to the full bag, the picture comes in from the left (fade and a little scale) while the name and size step right on the same clock.
+- Say where you are first. The moment a card starts to open, its header (Your bag on the left, the item count on the right) fades in pinned to the card's top corners, with no rise, before the card has finished growing.
+- A product is one welded cluster: name, size line and + Add another size share one timeline (same delay, same opacity, same rise). Stagger between products, never inside one.
+- A piece that grows from nothing (Apple Pay) starts in the glass of the thing it grows from and turns solid as it reaches full height. Its label shows only once there is room for it, never squashed or clipped.

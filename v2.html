@@ -641,7 +641,7 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-go .spin{width:calc(var(--u)*14);height:calc(var(--u)*14);border-radius:50%;border:2px solid rgba(0,0,0,.15);border-top-color:#0e0e0e;margin-right:calc(var(--u)*10);animation:spin .8s linear infinite}
 /* Buy with Apple Pay opens up out of the top of Checkout, 4 above it */
 .cs-ap{position:absolute;left:calc(var(--u) * 16);width:calc(var(--u) * 370);bottom:calc(var(--csb) + var(--u) * 48);height:0;border-radius:calc(var(--u) * 12);
-  background:#000;overflow:hidden;pointer-events:auto;cursor:pointer;color:#fff;visibility:hidden}
+  background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(50px);backdrop-filter:blur(50px);overflow:hidden;pointer-events:auto;cursor:pointer;color:#fff;visibility:hidden}
 .cs-ap .lb{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u) * 44);display:flex;align-items:center;justify-content:center}
 /* the bag card opens up out of the top of Apple Pay, 4 above it */
 .cs-card{position:absolute;left:calc(var(--u) * 16);width:calc(var(--u) * 370);bottom:calc(var(--csb) + var(--u) * 96);height:0;border-radius:calc(var(--u) * 12);
@@ -2703,6 +2703,8 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
       $('csl5').style.opacity = waiting ? 1 : 0;
       const apH = 44 * U() * a;
       ap.style.height = apH + 'px';
+      ap.style.backgroundColor = 'rgba(0,0,0,' + (0.35 + 0.65 * clamp((a - 0.3) / 0.7)).toFixed(3) + ')';   // glass first, solid black by the time it's full height
+      $('csapl').style.opacity = clamp((a - 0.7) / 0.3).toFixed(3);   // no squashed, clipped label: it shows once the button has nearly its height
       card.style.bottom = cardBottom(a) + 'px';
       ap.style.visibility = a > 0.001 && p > 0.001 ? 'visible' : 'hidden';
       card.style.visibility = scr.style.visibility = p > 0.001 ? 'visible' : 'hidden';
@@ -2719,10 +2721,21 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
       raf = requestAnimationFrame(f); frame(0, 0);
     }
     // content enters in reading order, heavily overlapped: each piece fades and rises a little
+    // Your bag and the item count arrive almost at once, pinned to the card's top corners, so you know where you are while it grows.
+    // Each product then comes in welded: name, size line and + Add another size share one timeline (same opacity, same rise).
     function cascade(start, stepMs, rise){
-      const els = [...inn.querySelectorAll('[data-f]')].filter(e => !e.closest('.cs-pill') && e.offsetParent !== null && !e.dataset.f.endsWith('th'));
-      els.forEach((el, k) => el.animate([{ opacity: 0, transform: 'translateY(' + rise + 'px)' }, { opacity: 1, transform: 'none' }],
-        { duration: 520, delay: start + k * stepMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }));
+      const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const head = inn.querySelector('[data-f="head"]');
+      if (head) head.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: 40, easing: ease, fill: 'backwards' });
+      const top = [...inn.querySelectorAll('[data-f]')].filter(e => e !== head && !e.closest('[data-f="head"]') && e.offsetParent !== null && !e.dataset.f.endsWith('th')
+        && !(e.parentElement && e.parentElement.closest('[data-f]') && inn.contains(e.parentElement.closest('[data-f]'))));
+      let k = -1;
+      top.forEach(el => {
+        const f = el.dataset.f;
+        if (f !== 'add') k++;                               // + Add another size rides with the product above it
+        el.animate([{ opacity: 0, transform: 'translateY(' + rise + 'px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 520, delay: start + k * stepMs, easing: ease, fill: 'backwards' });
+      });
       if (full) inn.querySelectorAll('.cs-th').forEach((el, k) => el.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }],
         { duration: 520, delay: start + k * stepMs * 2, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }));
     }
@@ -2731,7 +2744,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
       cs.classList.add('open'); phone.classList.add('is-open-cs');
       render(); inn.scrollTop = 0;
       const h1 = cardTarget(), p0 = cur.p, h0 = cur.h;
-      cascade(230, 42, 10 * U());                               // the details arrive as the card reaches its width
+      cascade(170, 60, 10 * U());                               // the details arrive as the card reaches its width
       run(SHEET_MS, (e) => place(lerp(p0, 1, e), lerp(h0, h1, e)), () => { busy = false; });
     }
     function closeStack(){
