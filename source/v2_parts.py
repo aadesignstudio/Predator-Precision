@@ -6,8 +6,11 @@ V2_CSS = r"""
 html.v2 .panel, html.v2 .scrim{display:none!important}
 /* the page in version 2: the bottom UI is the Add to bag button (44, 16 above the bottom). Pagination sits 48 above it,
    the photos end 24 above it, and the grid ends 48 above the pagination */
-html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*48); }
-html.v2 .stage{height:calc(100% - var(--stop) - var(--barh) - var(--u)*24)}
+html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*24); }
+/* the photos run to the bottom of the screen, under Add to bag (and Safari's bar), so the pagination can sit 24 above the button */
+html.v2 .stage{height:calc(100% - var(--stop) + 2px)}
+/* over a photo the button needs a ground of its own: light glass that reads as the same grey on white */
+html.v2 .cs-go{background:rgba(222,222,222,.78);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
 /* the order page: its two buttons are the flow's own buttons (44 tall, 12 round, 4 apart, 14 type), 16 above the bottom */
 html.v2 .obtns{--kA: calc(var(--u) * 13 / 10);margin-top:calc(var(--u)*4);gap:calc(var(--u)*4)}
 @media (max-width: 520px){ html.v2 .obtns{ --kA: calc(13px / 10); } }
@@ -122,7 +125,7 @@ html.v2 .phone.is-checkout .cs-in{visibility:hidden}
   html.v2{ --sab: calc(var(--u) * 95); }                        /* the page ends above Safari's tab bar, as it does on the phone */
   html.v2.boot-placed .phone > .sf{display:block!important}
   html.v2 .sf{display:block;position:absolute;inset:0;z-index:19;pointer-events:none;color:#000;--sfg:rgba(255,255,255,.72);--sfl:rgba(0,0,0,.08)}
-  html.v2 .phone.is-open-cs .sf,html.v2 .phone.is-checkout .sf,html.v2 .phone.is-pay .sf{color:#fff;--sfg:rgba(44,44,46,.72);--sfl:rgba(255,255,255,.1)}
+  html.v2 .phone.on-photo .sf,html.v2 .phone.is-open-cs .sf,html.v2 .phone.is-checkout .sf,html.v2 .phone.is-pay .sf{color:#fff;--sfg:rgba(44,44,46,.72);--sfl:rgba(255,255,255,.1)}
   .sf, .sf *{transition:color .35s var(--ease-fade),background-color .35s var(--ease-fade),border-color .35s var(--ease-fade)}
   .sf-sb{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*62);font:600 calc(var(--u)*17)/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em}
   .sf-sb .t{position:absolute;left:calc(var(--u)*42);width:calc(var(--u)*54);top:calc(var(--u)*23);text-align:center}
@@ -386,7 +389,7 @@ V2_JS = r"""
     });
     // swipe down: the full bag goes back to the short card; the short card closes
     { let y0 = null;
-      card.addEventListener('touchstart', e => { y0 = (inn.scrollTop <= 0 && !e.target.closest('.c, .cs-step i')) ? e.touches[0].clientY : null; }, { passive: true });
+      card.addEventListener('touchstart', e => { y0 = (state !== 'checkout' && inn.scrollTop <= 0 && !e.target.closest('.c, .cs-step i, .ck')) ? e.touches[0].clientY : null; }, { passive: true });
       card.addEventListener('touchmove', e => { if (y0 !== null && e.touches[0].clientY - y0 > 56) { y0 = null; if (busy) return; haptic([6]); if (full) morph(() => { full = false; pick = null; }); else closeStack(); } }, { passive: true });
       card.addEventListener('touchend', () => { y0 = null; }, { passive: true }); }
 

@@ -161,6 +161,8 @@ body{display:flex;align-items:center;justify-content:center}
 html.landing .gbtn{opacity:0!important}
 html.land-go .gbtn{transition:none!important}
 /* all twelve, 3 by 4: each cell 83 by 104 (radius 12), rows 26 apart, columns spread to the edges */
+.ggrid > :first-child{background:#fff}
+.ggrid > :first-child:has(video) > img{visibility:hidden}
 .ggrid{left:calc(var(--u)*16);top:calc(var(--stop) + var(--u)*3);width:calc(var(--u)*370);height:calc(var(--u)*494);display:grid;
   grid-template-columns:repeat(3,calc(var(--u)*83.5));grid-auto-rows:calc(var(--u)*104);row-gap:calc(var(--u)*26);justify-content:space-between;visibility:hidden;pointer-events:none}
 .phone.is-grid .ggrid{visibility:visible;pointer-events:auto}
@@ -1835,7 +1837,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const v = $('loop'); if (!v) return;
     const u = phone.getBoundingClientRect().width / 402;
     const R = ($('dots').getBoundingClientRect().top - $('stage').getBoundingClientRect().top) / u;   // room between stage top and the dots
-    const s = Math.min(1, R / (456 + 69));                           // shrink only when the boot and its gaps no longer fit
+    const s = Math.min(document.documentElement.classList.contains('v2') ? 1.15 : 1, R / (456 + 69));                           // shrink only when the boot and its gaps no longer fit
     const top = (R - 456 * s) * 26 / 69;                             // spare space split 26 : 43, as in the frame
     [v, $('bposter')].forEach(el => { if (!el) return;
       el.style.top = ((top - 61.4 * s) * u).toFixed(2) + 'px';   // the x-ray loop: its heel sits 6.5 lower in frame, so the heel stays put and the boot grows ~20 upward
@@ -2140,7 +2142,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     }
     const r = mod(Math.round(pos), N);
     real = r;
-    onPhoto = r !== 0 && !gridOn; $('dots').classList.toggle('photo', onPhoto); $('gbtn').classList.toggle('photo', onPhoto);
+    onPhoto = r !== 0 && !gridOn; $('dots').classList.toggle('photo', onPhoto); $('gbtn').classList.toggle('photo', onPhoto); phone.classList.toggle('on-photo', onPhoto);
     renderDots();
     const bootOn = Math.abs(wrapRel(0 - pos)) < 0.999;      // slide 1 anywhere on screen
     const vidLive = gridOn || bootOn;                        // in the grid the video plays in its square

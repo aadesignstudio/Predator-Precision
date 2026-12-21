@@ -161,6 +161,8 @@ body{display:flex;align-items:center;justify-content:center}
 html.landing .gbtn{opacity:0!important}
 html.land-go .gbtn{transition:none!important}
 /* all twelve, 3 by 4: each cell 83 by 104 (radius 12), rows 26 apart, columns spread to the edges */
+.ggrid > :first-child{background:#fff}
+.ggrid > :first-child:has(video) > img{visibility:hidden}
 .ggrid{left:calc(var(--u)*16);top:calc(var(--stop) + var(--u)*3);width:calc(var(--u)*370);height:calc(var(--u)*494);display:grid;
   grid-template-columns:repeat(3,calc(var(--u)*83.5));grid-auto-rows:calc(var(--u)*104);row-gap:calc(var(--u)*26);justify-content:space-between;visibility:hidden;pointer-events:none}
 .phone.is-grid .ggrid{visibility:visible;pointer-events:auto}
@@ -594,8 +596,11 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 html.v2 .panel, html.v2 .scrim{display:none!important}
 /* the page in version 2: the bottom UI is the Add to bag button (44, 16 above the bottom). Pagination sits 48 above it,
    the photos end 24 above it, and the grid ends 48 above the pagination */
-html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*48); }
-html.v2 .stage{height:calc(100% - var(--stop) - var(--barh) - var(--u)*24)}
+html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*24); }
+/* the photos run to the bottom of the screen, under Add to bag (and Safari's bar), so the pagination can sit 24 above the button */
+html.v2 .stage{height:calc(100% - var(--stop) + 2px)}
+/* over a photo the button needs a ground of its own: light glass that reads as the same grey on white */
+html.v2 .cs-go{background:rgba(222,222,222,.78);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
 /* the order page: its two buttons are the flow's own buttons (44 tall, 12 round, 4 apart, 14 type), 16 above the bottom */
 html.v2 .obtns{--kA: calc(var(--u) * 13 / 10);margin-top:calc(var(--u)*4);gap:calc(var(--u)*4)}
 @media (max-width: 520px){ html.v2 .obtns{ --kA: calc(13px / 10); } }
@@ -710,7 +715,7 @@ html.v2 .phone.is-checkout .cs-in{visibility:hidden}
   html.v2{ --sab: calc(var(--u) * 95); }                        /* the page ends above Safari's tab bar, as it does on the phone */
   html.v2.boot-placed .phone > .sf{display:block!important}
   html.v2 .sf{display:block;position:absolute;inset:0;z-index:19;pointer-events:none;color:#000;--sfg:rgba(255,255,255,.72);--sfl:rgba(0,0,0,.08)}
-  html.v2 .phone.is-open-cs .sf,html.v2 .phone.is-checkout .sf,html.v2 .phone.is-pay .sf{color:#fff;--sfg:rgba(44,44,46,.72);--sfl:rgba(255,255,255,.1)}
+  html.v2 .phone.on-photo .sf,html.v2 .phone.is-open-cs .sf,html.v2 .phone.is-checkout .sf,html.v2 .phone.is-pay .sf{color:#fff;--sfg:rgba(44,44,46,.72);--sfl:rgba(255,255,255,.1)}
   .sf, .sf *{transition:color .35s var(--ease-fade),background-color .35s var(--ease-fade),border-color .35s var(--ease-fade)}
   .sf-sb{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*62);font:600 calc(var(--u)*17)/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em}
   .sf-sb .t{position:absolute;left:calc(var(--u)*42);width:calc(var(--u)*54);top:calc(var(--u)*23);text-align:center}
@@ -1995,7 +2000,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
     const v = $('loop'); if (!v) return;
     const u = phone.getBoundingClientRect().width / 402;
     const R = ($('dots').getBoundingClientRect().top - $('stage').getBoundingClientRect().top) / u;   // room between stage top and the dots
-    const s = Math.min(1, R / (456 + 69));                           // shrink only when the boot and its gaps no longer fit
+    const s = Math.min(document.documentElement.classList.contains('v2') ? 1.15 : 1, R / (456 + 69));                           // shrink only when the boot and its gaps no longer fit
     const top = (R - 456 * s) * 26 / 69;                             // spare space split 26 : 43, as in the frame
     [v, $('bposter')].forEach(el => { if (!el) return;
       el.style.top = ((top - 61.4 * s) * u).toFixed(2) + 'px';   // the x-ray loop: its heel sits 6.5 lower in frame, so the heel stays put and the boot grows ~20 upward
@@ -2300,7 +2305,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
     }
     const r = mod(Math.round(pos), N);
     real = r;
-    onPhoto = r !== 0 && !gridOn; $('dots').classList.toggle('photo', onPhoto); $('gbtn').classList.toggle('photo', onPhoto);
+    onPhoto = r !== 0 && !gridOn; $('dots').classList.toggle('photo', onPhoto); $('gbtn').classList.toggle('photo', onPhoto); phone.classList.toggle('on-photo', onPhoto);
     renderDots();
     const bootOn = Math.abs(wrapRel(0 - pos)) < 0.999;      // slide 1 anywhere on screen
     const vidLive = gridOn || bootOn;                        // in the grid the video plays in its square
@@ -2789,7 +2794,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
     });
     // swipe down: the full bag goes back to the short card; the short card closes
     { let y0 = null;
-      card.addEventListener('touchstart', e => { y0 = (inn.scrollTop <= 0 && !e.target.closest('.c, .cs-step i')) ? e.touches[0].clientY : null; }, { passive: true });
+      card.addEventListener('touchstart', e => { y0 = (state !== 'checkout' && inn.scrollTop <= 0 && !e.target.closest('.c, .cs-step i, .ck')) ? e.touches[0].clientY : null; }, { passive: true });
       card.addEventListener('touchmove', e => { if (y0 !== null && e.touches[0].clientY - y0 > 56) { y0 = null; if (busy) return; haptic([6]); if (full) morph(() => { full = false; pick = null; }); else closeStack(); } }, { passive: true });
       card.addEventListener('touchend', () => { y0 = null; }, { passive: true }); }
 
