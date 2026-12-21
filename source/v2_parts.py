@@ -66,13 +66,14 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 /* a product: in the short card, its name over its size and quantity; in the full bag, a picture on the left */
 .cs-row{position:relative}
 .cs-row + .cs-row{margin-top:calc(var(--u) * 16)}
-.cs-th{position:absolute;left:0;top:0;width:calc(var(--u) * 74);height:calc(var(--u) * 74);border-radius:calc(var(--u) * 12);background:#fff;overflow:hidden;display:grid;place-items:center;opacity:0;pointer-events:none}
+.cs-th{position:absolute;left:0;top:0;width:calc(var(--u) * 56);height:calc(var(--u) * 56);border-radius:calc(var(--u) * 6);background:#fff;overflow:hidden;display:grid;place-items:center;opacity:0;pointer-events:none}
 .cs-th img{width:100%;height:100%;object-fit:contain;display:block}
 .cs-th svg{width:62%;height:62%}
 .cs-tx{display:flex;flex-direction:column;gap:calc(var(--u) * 16)}
-.cs-card.full .cs-row{height:calc(var(--u) * 74)}
+.cs-card.full .cs-row{min-height:calc(var(--u) * 56)}
 .cs-card.full .cs-th{opacity:1}
-.cs-card.full .cs-tx{position:absolute;left:calc(var(--u) * 90);right:0;top:0;bottom:0;padding:calc(var(--u) * 2) 0;justify-content:space-between;gap:0}
+/* the full bag uses checkout's picture size (56): the name and its size line sit beside it, 8 apart */
+.cs-card.full .cs-tx{margin-left:calc(var(--u) * 72);gap:calc(var(--u) * 8)}
 .cs-nmrow{display:flex;justify-content:space-between;align-items:flex-start}
 .cs-ln{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u) * 28)}
 .cs-chip{height:calc(var(--u) * 28);padding:0 calc(var(--u) * 12);border-radius:999px;background:rgba(0,0,0,.1);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s var(--ease-fade),color .25s var(--ease-fade)}
