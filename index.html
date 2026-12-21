@@ -1058,9 +1058,11 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 
   // ---------- live text in NB Architekt (glyphs cut from the Figma file) ----------
   function T(str, st, cls){
-    const f = NB[st === 'A' ? 'B' : st], s = String(str).toUpperCase(), w = +(s.length * f.adv).toFixed(2);
+    const f = NB[st === 'A' ? 'B' : st], s = String(str).toUpperCase();
+    const ls = st === 'B' ? 0.02 * f.h : 0, step = f.adv + ls;   // the small size gets +2% letter spacing
+    const w = +(s.length * step - (s.length ? ls : 0)).toFixed(2);
     let p = '';
-    for (let i = 0; i < s.length; i++) { const d = f.g[s[i]]; if (d) p += '<path transform="translate(' + (i * f.adv).toFixed(3) + ' 0)" d="' + d + '"/>'; }
+    for (let i = 0; i < s.length; i++) { const d = f.g[s[i]]; if (d) p += '<path transform="translate(' + (i * step).toFixed(3) + ' 0)" d="' + d + '"/>'; }
     return '<svg class="g ' + (cls || '') + '" data-fs="' + ({ A: 15, B: 12, C: 12 }[st] || '') + '" viewBox="0 ' + f.top + ' ' + w + ' ' + f.capH + '" style="width:calc(' + w + ' * var(--k' + st + '));height:calc(' + f.capH + ' * var(--k' + st + '))" fill="currentColor" aria-label="' + s + '">' + p + '</svg>';
   }
   (function setType(){
