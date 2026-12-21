@@ -621,7 +621,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   <div class="u price">__PRICE__</div>
   <div class="u stage" id="stage">
     <div class="slide"><div class="par"><div class="boot" id="boot"><img class="bposter" id="bposter" src="poster.jpg" alt="" decoding="async" fetchpriority="high"><video id="loop" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-label="Predator Precision David Beckham"><source src="boot-loop-hevc.mp4" type='video/mp4; codecs="hvc1"'><source src="boot-loop-h264.mp4" type="video/mp4"></video></div></div></div>
-    <div class="slide"><div class="par"><img class="shot" src="g12.webp" alt="David Beckham celebrating" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><picture><source media="(min-aspect-ratio: 52/100)" srcset="g12-c.webp"><img class="shot" style="object-position:22% 50%" src="g12.webp" alt="David Beckham celebrating" decoding="async" draggable="false"></picture></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g01.webp" alt="Shoebox engraved with England vs Greece, Manchester, 06.10.2001" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g10.webp" alt="The boots on dark ground" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g03.webp" alt="Predator Precision in low light" decoding="async" draggable="false"></div></div>
