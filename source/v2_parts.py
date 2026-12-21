@@ -9,7 +9,7 @@ html.v2 .panel, html.v2 .scrim{display:none!important}
 html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*48); }
 html.v2 .stage{height:calc(100% - var(--stop) - var(--barh) - var(--u)*24)}
 /* the order page: its two buttons are the flow's own buttons (44 tall, 12 round, 4 apart, 14 type), 16 above the bottom */
-html.v2 .obtns{--kA: calc(var(--u) * 14 / 10);margin-top:calc(var(--u)*24);gap:calc(var(--u)*4)}
+html.v2 .obtns{--kA: calc(var(--u) * 14 / 10);margin-top:calc(var(--u)*4);gap:calc(var(--u)*4)}
 @media (max-width: 520px){ html.v2 .obtns{ --kA: calc(14px / 10); } }
 html.v2 .okeep,html.v2 .odetb{height:calc(var(--u)*44)}
 html.v2 .okeep{background:#000}
@@ -60,7 +60,7 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 /* a product: in the short card, its name over its size and quantity; in the full bag, a picture on the left */
 .cs-row{position:relative}
 .cs-row + .cs-row{margin-top:calc(var(--u) * 16)}
-.cs-th{position:absolute;left:0;top:0;width:calc(var(--u) * 74);height:calc(var(--u) * 74);border-radius:calc(var(--u) * 12);background:#fff;overflow:hidden;display:grid;place-items:center;opacity:0}
+.cs-th{position:absolute;left:0;top:0;width:calc(var(--u) * 74);height:calc(var(--u) * 74);border-radius:calc(var(--u) * 12);background:#fff;overflow:hidden;display:grid;place-items:center;opacity:0;pointer-events:none}
 .cs-th img{width:100%;height:100%;object-fit:contain;display:block}
 .cs-th svg{width:62%;height:62%}
 .cs-tx{display:flex;flex-direction:column;gap:calc(var(--u) * 16)}
@@ -186,7 +186,7 @@ V2_JS = r"""
     const BOOT_IMG = '<img src="order-thumb.webp" alt="" decoding="async">';
     const items = () => lines.reduce((a, l) => a + l.qty, 0) + extrasCount();
     const others = () => multi && EXTRAS.length > 0;
-    const picker = (sizes, cur, key) => '<div class="cs-pick" data-f="pick">' + sizes.map(z => '<div class="c' + (z === cur ? ' on' : '') + '" data-z="' + z + '" data-k="' + key + '">' + tbs(z) + '</div>').join('') + '</div>';
+    const picker = (sizes, cur, key) => '<div class="cs-pick" data-f="pick-' + key + '">' + sizes.map(z => '<div class="c' + (z === cur ? ' on' : '') + '" data-z="' + z + '" data-k="' + key + '">' + tbs(z) + '</div>').join('') + '</div>';
 
     function render(){
       const n = items();
@@ -322,7 +322,11 @@ V2_JS = r"""
           thIn.forEach(el => { const v = clamp((e - 0.1) / 0.75); el.style.opacity = v.toFixed(3); el.style.translate = (-24 * U() * (1 - e)).toFixed(2) + 'px 0'; el.style.scale = (0.9 + 0.1 * e).toFixed(4); });
           thOut.forEach(g => { g.style.opacity = clamp(1 - e / 0.6).toFixed(3); g.style.translate = (-24 * U() * e).toFixed(2) + 'px 0'; g.style.scale = (1 - 0.1 * e).toFixed(4); });
         }
-        ghosts.forEach(g => { if (!g.classList.contains('cs-th')) g.style.opacity = clamp(1 - t / 0.35).toFixed(3); });
+        ghosts.forEach(g => {
+          if (g.classList.contains('cs-th')) return;
+          if (g.classList.contains('cs-pick')) {           // sizes being put away clear out quickly, settling back, before anything travels over them
+            const v = soft(clamp(t / 0.22)); g.style.opacity = (1 - v).toFixed(3); g.style.translate = '0 ' + (-8 * U() * v).toFixed(2) + 'px'; g.style.scale = (1 - 0.03 * v).toFixed(4);
+          } else g.style.opacity = clamp(1 - t / 0.35).toFixed(3); });
         enterOther.forEach((el, k) => { const d = 0.18 + k * 0.05, v = soft(clamp((t - d) / 0.5)); el.style.opacity = v.toFixed(3); el.style.translate = '0 ' + ((1 - v) * 10 * U()).toFixed(2) + 'px'; });
       }, () => {
         inn.querySelectorAll('[data-f]').forEach(el => { el.style.translate = ''; el.style.opacity = ''; el.style.scale = ''; });
