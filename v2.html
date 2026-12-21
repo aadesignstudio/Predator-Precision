@@ -661,6 +661,8 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-th svg{width:62%;height:62%}
 .cs-tx{display:flex;flex-direction:column;gap:calc(var(--u) * 16)}
 .cs-card.full .cs-row{min-height:calc(var(--u) * 60)}
+/* in the full bag every row, another size of the boot included, sits 32 from the one above, like the other products */
+.cs-card.full .cs-row + .cs-row{margin-top:calc(var(--u) * 32)}
 .cs-card.full .cs-th{opacity:1}
 /* the full bag's pictures are 60: the name and its size line sit beside it, 8 apart */
 .cs-card.full .cs-tx{margin-left:calc(var(--u) * 76);gap:calc(var(--u) * 8)}
