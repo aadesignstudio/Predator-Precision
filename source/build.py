@@ -550,6 +550,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 .ck-sum{background:rgba(255,255,255,.05);border-radius:calc(var(--u)*12);padding:calc(var(--u)*12);display:flex;flex-direction:column;gap:calc(var(--u)*12)}
 .ck-item{display:flex;align-items:center;gap:calc(var(--u)*14)}
 .ck-item .othumb{width:calc(var(--u)*56);height:calc(var(--u)*56)}
+.othumb.oart{display:flex;align-items:center;justify-content:center}
+.othumb.oart svg{width:62%;height:62%}
 .ck-item .otext{gap:calc(var(--u)*7)}
 .ck-row{display:flex;justify-content:space-between;align-items:center}
 .ck-pair{display:flex;gap:calc(var(--u)*8)}
@@ -1699,6 +1701,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   function renderCheckout(){
     $('cksum').innerHTML = lines.map(l => '<div class="ck-item"><div class="othumb"><img src="order-thumb.webp" alt=""></div><div class="otext"><div class="oname">' + TITLE + '</div>' +
       L(GLABEL[l.g || 'M'] + ' US ' + l.size + ' · ' + (l.qty > 1 ? l.qty + ' × ' : '') + money(PRICE), true) + '</div></div>').join('');
+    if (multi) $('cksum').innerHTML += EXTRAS.filter(x => x.qty > 0).map(x => '<div class="ck-item"><div class="othumb oart">' + x.art + '</div><div class="otext"><div class="oname">' + T(x.name, 'A') + '</div>' +
+      L('Size ' + x.size + ' · ' + (x.qty > 1 ? x.qty + ' × ' : '') + money(x.price), true) + '</div></div>').join('');   // everything in the bag is in the summary, not only the boots
     const row = (k, v, dim) => '<div class="ck-row">' + L(k, dim) + L(v, dim) + '</div>';
     $('cktot').innerHTML = row('Subtotal', money(subtotal()), true) + row('Shipping', shipCost() ? money(shipCost()) : 'Free', true) + '<div class="ck-rule"></div>' + row('Total', money(subtotal() + shipCost()));
     document.querySelectorAll('#ck .opt').forEach(o => o.classList.toggle('on', o.dataset.ship === ship));

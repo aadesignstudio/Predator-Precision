@@ -11,9 +11,10 @@ html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*24); }
 html.v2 .stage{height:calc(100% - var(--stop) + 2px)}
 /* Add to bag is made of the same material as the pagination and the grid button: grey on white, dark glass over a photo, where its words turn white */
 html.v2 .cs-go{transition:background-color .35s var(--ease-out),-webkit-backdrop-filter .35s,backdrop-filter .35s}
-html.v2 .cs-go .l1,html.v2 .cs-go .l3{transition:color .35s var(--ease-out)}
+html.v2 .cs-go .l1,html.v2 .cs-go .l2,html.v2 .cs-go .l3{transition:color .35s var(--ease-out)}
 html.v2 .phone.on-photo .cs-go{background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
-html.v2 .phone.on-photo .cs-go .l1,html.v2 .phone.on-photo .cs-go .l3{color:#fff}
+html.v2 .phone.on-photo .cs-go .l1,html.v2 .phone.on-photo .cs-go .l3,html.v2 .phone.is-open-cs .cs-go .l2{color:#fff}
+html.v2 .phone.is-open-cs .cs-go{background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
 /* the order page: its two buttons are the flow's own buttons (44 tall, 12 round, 4 apart, 14 type), 16 above the bottom */
 html.v2 .obtns{--kA: calc(var(--u) * 14 / 10);margin-top:calc(var(--u)*4);gap:calc(var(--u)*4)}
 @media (max-width: 520px){ html.v2 .obtns{ --kA: calc(14px / 10); } }
@@ -112,7 +113,12 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-card .ck-back svg{width:calc(var(--u)*12);height:calc(var(--u)*12)}
 .cs-card .ck-scroll{padding:calc(var(--u)*73.2) calc(var(--u)*16) calc(var(--u)*32);
   -webkit-mask-image:linear-gradient(transparent calc(var(--u)*56), #000 calc(var(--u)*73), #000 calc(100% - var(--u)*24), transparent);mask-image:linear-gradient(transparent calc(var(--u)*56), #000 calc(var(--u)*73), #000 calc(100% - var(--u)*24), transparent)}
-.cs-card .ck-sum{background:rgba(0,0,0,.1)}
+/* checkout lists the products the way the bag does: no container (in checkout a container means something to fill in),
+   60 pictures radius 6, the name and its line 16 to the right and 8 apart, rows 32 apart */
+.cs-card .ck-sum{background:none;padding:0;border-radius:0;gap:calc(var(--u) * 32)}
+.cs-card .ck-item{align-items:flex-start;gap:calc(var(--u) * 16)}
+.cs-card .ck-item .othumb{width:calc(var(--u) * 60);height:calc(var(--u) * 60);border-radius:calc(var(--u) * 6)}
+.cs-card .ck-item .otext{gap:calc(var(--u) * 8)}
 .cs-card .fld,.cs-card .opt,.cs-card .seg,.cs-card .handoff{background:rgba(0,0,0,.1)}
 .cs-card .fld:focus,.cs-card .opt.on{background:rgba(0,0,0,.18)}
 .cs-card .seg.on{background:#fcfcfc}
@@ -267,7 +273,7 @@ V2_JS = r"""
       // one path for width: Checkout, Apple Pay and the card all widen from the small button together
       const w = lerp(goW(false), goW(true), p), l = lerp(goL(false), goL(true), p);
       [go, ap, card].forEach(el => { el.style.width = w + 'px'; el.style.left = l + 'px'; });
-      go.querySelector('.wh').style.opacity = clamp(p * 1.4).toFixed(3);
+      go.querySelector('.wh').style.opacity = k.toFixed(3);   // the button keeps its glass through the bag; it turns white only as it becomes Place order
       const inBagLabel = !!lines.length;
       $('csl1').style.opacity = inBagLabel ? 0 : clamp(1 - p * 2.2).toFixed(3);
       $('csl3').style.opacity = inBagLabel ? clamp(1 - p * 2.2).toFixed(3) : 0;
