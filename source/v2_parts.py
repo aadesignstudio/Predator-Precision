@@ -15,17 +15,17 @@ html.v2 .cs-go .l1,html.v2 .cs-go .l3{transition:color .35s var(--ease-out)}
 html.v2 .phone.on-photo .cs-go{background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
 html.v2 .phone.on-photo .cs-go .l1,html.v2 .phone.on-photo .cs-go .l3{color:#fff}
 /* the order page: its two buttons are the flow's own buttons (44 tall, 12 round, 4 apart, 14 type), 16 above the bottom */
-html.v2 .obtns{--kA: calc(var(--u) * 13 / 10);margin-top:calc(var(--u)*4);gap:calc(var(--u)*4)}
-@media (max-width: 520px){ html.v2 .obtns{ --kA: calc(13px / 10); } }
+html.v2 .obtns{--kA: calc(var(--u) * 14 / 10);margin-top:calc(var(--u)*4);gap:calc(var(--u)*4)}
+@media (max-width: 520px){ html.v2 .obtns{ --kA: calc(14px / 10); } }
 html.v2 .okeep,html.v2 .odetb{height:calc(var(--u)*44)}
 html.v2 .okeep{background:#000}
 html.v2 .odetb{background:rgba(0,0,0,.1)}
 html.v2 .ostack{padding-bottom:calc(var(--u)*16 + var(--sab))}
 .cs{display:none}
 html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:none;
-  --kA: calc(var(--u) * 13 / 10); --kB: calc(var(--u) * 10 / 10);
+  --kA: calc(var(--u) * 14 / 10); --kB: calc(var(--u) * 10 / 10);
   --csb: calc(var(--u) * 16 + var(--sab));}
-@media (max-width: 520px){ html.v2 .cs{ --kA: calc(13px / 10); --kB: calc(10px / 10); } }
+@media (max-width: 520px){ html.v2 .cs{ --kA: calc(14px / 10); --kB: calc(10px / 10); } }
 .cs .g{display:block;color:inherit;fill:currentColor}
 .cs .g path{fill:currentColor}
 .cs-scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;visibility:hidden}
@@ -49,7 +49,7 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-ap .lb{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u) * 44);display:flex;align-items:center;justify-content:center}
 /* the bag card opens up out of the top of Apple Pay, 4 above it */
 .cs-card{position:absolute;left:calc(var(--u) * 16);width:calc(var(--u) * 370);bottom:calc(var(--csb) + var(--u) * 96);height:0;border-radius:calc(var(--u) * 12);
-  background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(50px);backdrop-filter:blur(50px);overflow:hidden;pointer-events:auto;color:#fff;visibility:hidden}
+  background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(50px);backdrop-filter:blur(50px);overflow:hidden;pointer-events:auto;color:#fff;visibility:hidden}
 .cs-in{position:absolute;left:0;right:0;top:0;padding:calc(var(--u) * 32) calc(var(--u) * 16) calc(var(--u) * 40)}
 .cs-card.full .cs-in{bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
 .cs-card.full .cs-in::-webkit-scrollbar{display:none}
@@ -66,14 +66,14 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 /* a product: in the short card, its name over its size and quantity; in the full bag, a picture on the left */
 .cs-row{position:relative}
 .cs-row + .cs-row{margin-top:calc(var(--u) * 16)}
-.cs-th{position:absolute;left:0;top:0;width:calc(var(--u) * 56);height:calc(var(--u) * 56);border-radius:calc(var(--u) * 6);background:#fff;overflow:hidden;display:grid;place-items:center;opacity:0;pointer-events:none}
+.cs-th{position:absolute;left:0;top:0;width:calc(var(--u) * 60);height:calc(var(--u) * 60);border-radius:calc(var(--u) * 6);background:#fff;overflow:hidden;display:grid;place-items:center;opacity:0;pointer-events:none}
 .cs-th img{width:100%;height:100%;object-fit:contain;display:block}
 .cs-th svg{width:62%;height:62%}
 .cs-tx{display:flex;flex-direction:column;gap:calc(var(--u) * 16)}
-.cs-card.full .cs-row{min-height:calc(var(--u) * 56)}
+.cs-card.full .cs-row{min-height:calc(var(--u) * 60)}
 .cs-card.full .cs-th{opacity:1}
-/* the full bag uses checkout's picture size (56): the name and its size line sit beside it, 8 apart */
-.cs-card.full .cs-tx{margin-left:calc(var(--u) * 72);gap:calc(var(--u) * 8)}
+/* the full bag's pictures are 60: the name and its size line sit beside it, 8 apart */
+.cs-card.full .cs-tx{margin-left:calc(var(--u) * 76);gap:calc(var(--u) * 8)}
 .cs-nmrow{display:flex;justify-content:space-between;align-items:flex-start}
 .cs-ln{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u) * 28)}
 .cs-chip{height:calc(var(--u) * 28);padding:0 calc(var(--u) * 12);border-radius:999px;background:rgba(0,0,0,.1);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s var(--ease-fade),color .25s var(--ease-fade)}
