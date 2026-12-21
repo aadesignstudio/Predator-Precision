@@ -598,6 +598,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 html.v2 .panel, html.v2 .scrim{display:none!important}
 /* the page in version 2: the bottom UI is the Add to bag button (44, 16 above the bottom). Pagination sits 48 above it,
    the photos end 24 above it, and the grid ends 48 above the pagination */
+html.v2{ --kB: calc(var(--u) * 11 / 10); --kC: calc(var(--u) * 11 / 13); }   /* one pair across the version: 14 in the cards (15 for the page title), 11 for every label */
+@media (max-width: 520px){ html.v2{ --kB: calc(11px / 10); --kC: calc(11px / 13); } }
 html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*16); --gow: 216; }   /* Add to bag is 216 wide, 3 times the pagination (72). */ /* pagination sits 16 above the button, the same 16 the button sits above the page's bottom edge */
 /* the photos run to the bottom of the screen, under Add to bag (and Safari's bar), so the pagination can sit 24 above the button */
 html.v2 .stage{height:calc(100% - var(--stop) + 2px)}
@@ -1247,7 +1249,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
   // ---------- live text in NB Architekt (glyphs cut from the Figma file) ----------
   function T(str, st, cls){
     const f = NB[st === 'A' ? 'B' : st], s = String(str).toUpperCase();
-    const ls = st === 'B' ? 0.02 * f.h : 0, step = f.adv + ls;   // the small size gets +2% letter spacing
+    const ls = st === 'B' ? (document.documentElement.classList.contains('v2') ? 0.04 : 0.02) * f.h : 0, step = f.adv + ls;   // the small size is letter-spaced: +4% in v2 (11), +2% in v1
     const w = +(s.length * step - (s.length ? ls : 0)).toFixed(2);
     let p = '';
     for (let i = 0; i < s.length; i++) { const d = f.g[s[i]]; if (d) p += '<path transform="translate(' + (i * step).toFixed(3) + ' 0)" d="' + d + '"/>'; }

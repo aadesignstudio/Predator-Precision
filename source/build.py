@@ -871,7 +871,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   // ---------- live text in NB Architekt (glyphs cut from the Figma file) ----------
   function T(str, st, cls){
     const f = NB[st === 'A' ? 'B' : st], s = String(str).toUpperCase();
-    const ls = st === 'B' ? 0.02 * f.h : 0, step = f.adv + ls;   // the small size gets +2% letter spacing
+    const ls = st === 'B' ? (document.documentElement.classList.contains('v2') ? 0.04 : 0.02) * f.h : 0, step = f.adv + ls;   // the small size is letter-spaced: +4% in v2 (11), +2% in v1
     const w = +(s.length * step - (s.length ? ls : 0)).toFixed(2);
     let p = '';
     for (let i = 0; i < s.length; i++) { const d = f.g[s[i]]; if (d) p += '<path transform="translate(' + (i * step).toFixed(3) + ' 0)" d="' + d + '"/>'; }
