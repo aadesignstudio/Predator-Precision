@@ -6,6 +6,7 @@ V2_CSS = r"""
 html.v2 .panel, html.v2 .scrim{display:none!important}
 /* the page in version 2: the bottom UI is the Add to bag button (44, 16 above the bottom). Pagination sits 48 above it,
    the photos end 24 above it, and the grid ends 48 above the pagination */
+html.v2 .devpick{display:none}   /* the bag-contents picker is gone in v2; ?bag=3 still loads the three-item bag */
 html.v2{ --kB: calc(var(--u) * 11 / 10); --kC: calc(var(--u) * 11 / 13); }   /* one pair across the version: 14 in the cards (15 for the page title), 11 for every label */
 @media (max-width: 520px){ html.v2{ --kB: calc(11px / 10); --kC: calc(11px / 13); } }
 html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*16); --gow: 216; }   /* Add to bag is 216 wide, 3 times the pagination (72). */ /* pagination sits 16 above the button, the same 16 the button sits above the page's bottom edge */

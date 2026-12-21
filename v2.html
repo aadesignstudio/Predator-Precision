@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <script>if (/[?&]placed=1\b/.test(location.search)) document.documentElement.classList.add("boot-placed"); else document.documentElement.classList.add("landing");
-window.PP_MULTI = (function(){ var m = location.search.match(/[?&]bag=([13])\b/), v = "1"; try { if (m) sessionStorage.setItem("pp-bag", m[1]); v = sessionStorage.getItem("pp-bag") || "1"; } catch (e) { if (m) v = m[1]; } return v === "3"; })();
+window.PP_MULTI = (function(){ var m = location.search.match(/[?&]bag=([13])\b/), v = "1"; if (document.documentElement.classList.contains("v2")) return !!m && m[1] === "3";   /* v2 has no picker: one item unless the address asks for ?bag=3 (the three-item data stays for a fuller journey later) */ try { if (m) sessionStorage.setItem("pp-bag", m[1]); v = sessionStorage.getItem("pp-bag") || "1"; } catch (e) { if (m) v = m[1]; } return v === "3"; })();
 window.PP_SHEET = { key: "e", ease: "cubic-bezier(0.4, 0.7, 0, 1)", ms: 620 };   // the sheet's one curve: Aaron's pick (E)</script>
 <title>Predator Precision · prototype v2</title>
 <meta property="og:title" content="Predator Precision · prototype">
@@ -598,6 +598,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
 html.v2 .panel, html.v2 .scrim{display:none!important}
 /* the page in version 2: the bottom UI is the Add to bag button (44, 16 above the bottom). Pagination sits 48 above it,
    the photos end 24 above it, and the grid ends 48 above the pagination */
+html.v2 .devpick{display:none}   /* the bag-contents picker is gone in v2; ?bag=3 still loads the three-item bag */
 html.v2{ --kB: calc(var(--u) * 11 / 10); --kC: calc(var(--u) * 11 / 13); }   /* one pair across the version: 14 in the cards (15 for the page title), 11 for every label */
 @media (max-width: 520px){ html.v2{ --kB: calc(11px / 10); --kC: calc(11px / 13); } }
 html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*16); --gow: 216; }   /* Add to bag is 216 wide, 3 times the pagination (72). */ /* pagination sits 16 above the button, the same 16 the button sits above the page's bottom edge */
@@ -1249,7 +1250,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
   // ---------- live text in NB Architekt (glyphs cut from the Figma file) ----------
   function T(str, st, cls){
     const f = NB[st === 'A' ? 'B' : st], s = String(str).toUpperCase();
-    const ls = st === 'B' ? (document.documentElement.classList.contains('v2') ? 0.04 : 0.02) * f.h : 0, step = f.adv + ls;   // the small size is letter-spaced: +4% in v2 (11), +2% in v1
+    const ls = st === 'B' ? (document.documentElement.classList.contains('v2') ? 0.08 : 0.02) * f.h : 0, step = f.adv + ls;   // the small size is letter-spaced: +8% in v2 (11), +2% in v1
     const w = +(s.length * step - (s.length ? ls : 0)).toFixed(2);
     let p = '';
     for (let i = 0; i < s.length; i++) { const d = f.g[s[i]]; if (d) p += '<path transform="translate(' + (i * step).toFixed(3) + ' 0)" d="' + d + '"/>'; }
