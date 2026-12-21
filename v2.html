@@ -704,8 +704,19 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-card .fld,.cs-card .opt,.cs-card .seg,.cs-card .handoff{background:rgba(0,0,0,.1)}
 .cs-card .fld:focus,.cs-card .opt.on{background:rgba(0,0,0,.18)}
 .cs-card .seg.on{background:#fcfcfc}
-@font-face{font-family:"Suisse Intl";src:url(https://www.aaronjackson.studio/fonts/SuisseIntl-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
-.cs-card .fld,.cs-card .ck input,.cs-card .ck select,.cs-card .ck textarea{font-family:"Suisse Intl","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400}
+/* checkout fields type in NB Architekt: the input stays (16, so iOS doesn't zoom) but its own text is invisible, spaced in a monospace so
+   every character takes the same width as a glyph; the glyphs, the placeholder and a caret are drawn over it */
+html.v2 .fw{position:relative;display:block;flex:1;min-width:0}
+html.v2 .fw > .fld{font-family:ui-monospace,"SF Mono",Menlo,monospace !important;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent}
+html.v2 .fw > .fld::placeholder{color:transparent}
+html.v2 .fw > .fld:-webkit-autofill{-webkit-text-fill-color:transparent}
+html.v2 .fw .fg{position:absolute;inset:0;padding:0 calc(var(--u)*14);overflow:hidden;clip-path:inset(0 calc(var(--u)*14));pointer-events:none;display:flex;align-items:center;color:#fff}
+html.v2 .fw .fgi{position:relative;display:flex;align-items:center;white-space:nowrap}
+html.v2 .fw .fg .g{display:block;fill:currentColor;color:inherit;flex:none}
+html.v2 .fw .fg.ph .fgi{opacity:.35}
+html.v2 .fw .fc{position:absolute;top:50%;width:1.5px;height:calc(var(--u)*16);margin-top:calc(var(--u)*-8);background:#fff;border-radius:1px;opacity:0;animation:fcb 1s steps(1) infinite}
+html.v2 .fw.on .fc{opacity:1}
+@keyframes fcb{50%{visibility:hidden}}
 /* fields stay at 16 (smaller makes iOS zoom in on focus), but sit tighter: 44 tall like the buttons */
 .cs-card .fld{height:calc(var(--u)*44);padding:0 calc(var(--u)*14);border-radius:calc(var(--u)*12);font-size:16px}
 .cs-card .opt{height:calc(var(--u)*52);padding:0 calc(var(--u)*14)}
@@ -2835,6 +2846,54 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
     const devp = document.getElementById('devpick');
     if (devp) devp.addEventListener('click', () => { if (!open) updateCart(); });
     updateCart();
+  })();
+
+  // ---------- checkout fields drawn in NB Architekt ----------
+  if (document.documentElement.classList.contains('v2')) (function glyphFields(){
+    const flds = [...document.querySelectorAll('#ck .fld')];
+    let adv = 0;
+    const measure = () => {
+      const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;visibility:hidden';
+      probe.innerHTML = T('MMMMMMMMMM', 'A'); $('cscard').appendChild(probe);
+      const w = probe.firstChild.getBoundingClientRect().width / 10; probe.remove();
+      if (!w) return false;
+      adv = w;
+      const cs = getComputedStyle(flds[0]), m = document.createElement('span');
+      m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;letter-spacing:0;font-family:' + cs.fontFamily + ';font-size:' + cs.fontSize + ';font-weight:' + cs.fontWeight;
+      m.textContent = 'MMMMMMMMMM'; document.body.appendChild(m);
+      const mono = m.getBoundingClientRect().width / 10; m.remove();
+      flds.forEach(x => x.style.letterSpacing = (adv - mono) + 'px');
+      return true;
+    };
+    flds.forEach(f => {
+      if (f.type === 'email') f.type = 'text';   // email fields hide their caret position; inputmode still brings up the email keyboard
+      const w = document.createElement('span'); w.className = 'fw';
+      if (f.style.flex) { w.style.flex = f.style.flex; f.style.flex = ''; }
+      f.parentNode.insertBefore(w, f); w.appendChild(f);
+      w.insertAdjacentHTML('beforeend', '<span class="fg"><span class="fgi"></span></span><span class="fc"></span>');
+      const fg = w.querySelector('.fg'), fgi = w.querySelector('.fgi'), fc = w.querySelector('.fc');
+      const draw = () => {
+        if (!adv && !measure()) return;
+        const v = f.value, ph = !v;
+        fg.classList.toggle('ph', ph);
+        fgi.innerHTML = T(ph ? f.placeholder : v, 'A');
+        fgi.style.transform = 'translateX(' + (-f.scrollLeft) + 'px)';
+        const pad = parseFloat(getComputedStyle(fg).paddingLeft);
+        const at = f.selectionStart == null ? v.length : f.selectionStart;
+        fc.style.left = (pad + at * adv - f.scrollLeft) + 'px';
+        fc.style.animation = 'none'; void fc.offsetWidth; fc.style.animation = '';
+      };
+      f._draw = draw;
+      ['input','change','keyup','click','select','scroll'].forEach(e => f.addEventListener(e, () => requestAnimationFrame(draw)));
+      f.addEventListener('focus', () => { w.classList.add('on'); requestAnimationFrame(draw); });
+      f.addEventListener('blur', () => w.classList.remove('on'));
+      f.addEventListener('animationstart', draw);
+    });
+    document.addEventListener('selectionchange', () => { const a = document.activeElement; if (a && a._draw) a._draw(); });
+    const all = () => { adv = 0; flds.forEach(f => f._draw()); };
+    new MutationObserver(() => requestAnimationFrame(all)).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('resize', () => requestAnimationFrame(all));
+    requestAnimationFrame(all);
   })();
 })();
 </script>
