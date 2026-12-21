@@ -15,9 +15,9 @@ html.v2 .stage{height:calc(100% - var(--stop) + 2px)}
 /* Add to bag is made of the same material as the pagination and the grid button: grey on white, dark glass over a photo, where its words turn white */
 html.v2 .cs-go{transition:background-color .35s var(--ease-out),-webkit-backdrop-filter .35s,backdrop-filter .35s}
 html.v2 .cs-go .l1,html.v2 .cs-go .l2,html.v2 .cs-go .l3{transition:color .35s var(--ease-out)}
-html.v2 .phone.on-photo .cs-go{background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
+html.v2 .phone.on-photo .cs-go{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(50px);backdrop-filter:blur(50px)}
 html.v2 .phone.on-photo .cs-go .l1,html.v2 .phone.on-photo .cs-go .l3,html.v2 .phone.is-open-cs .cs-go .l2{color:#fff}
-html.v2 .phone.is-open-cs .cs-go{background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
+html.v2 .phone.is-open-cs .cs-go{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(50px);backdrop-filter:blur(50px)}
 /* the order page: its two buttons are the flow's own buttons (44 tall, 12 round, 4 apart, 14 type), 16 above the bottom */
 html.v2 .obtns{--kA: calc(var(--u) * 14 / 10);margin-top:calc(var(--u)*4);gap:calc(var(--u)*4)}
 @media (max-width: 520px){ html.v2 .obtns{ --kA: calc(14px / 10); } }
