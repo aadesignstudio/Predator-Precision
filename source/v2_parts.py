@@ -82,7 +82,7 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-card.full .cs-tx{margin-left:calc(var(--u) * 76);gap:calc(var(--u) * 8)}
 .cs-nmrow{display:flex;justify-content:space-between;align-items:flex-start}
 .cs-ln{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u) * 28)}
-.cs-chip{height:calc(var(--u) * 28);padding:0 calc(var(--u) * 12);border-radius:999px;background:rgba(0,0,0,.1);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s var(--ease-fade),color .25s var(--ease-fade)}
+.cs-chip{height:calc(var(--u) * 28);padding:0 calc(var(--u) * 12);border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s var(--ease-fade),color .25s var(--ease-fade)}
 .cs-chip.on{background:#fff;color:#000}
 .cs-step{display:flex;align-items:center;gap:calc(var(--u) * 6)}
 .cs-step i{width:calc(var(--u) * 28);height:calc(var(--u) * 28);border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -104,9 +104,9 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-trow > .tb .g{margin:calc(1.2 * var(--kA)) 0}
 /* sizes open under the product being changed */
 .cs-pick{margin-top:calc(var(--u) * 16);display:grid;grid-template-columns:repeat(4, 1fr);gap:calc(var(--u) * 6)}
-.cs-gt{margin-top:calc(var(--u) * 16);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u) * 2);padding:calc(var(--u) * 2);height:calc(var(--u) * 32);box-sizing:border-box;border-radius:999px;background:rgba(0,0,0,.1)}
+.cs-gt{margin-top:calc(var(--u) * 16);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u) * 2);padding:calc(var(--u) * 2);height:calc(var(--u) * 40);box-sizing:border-box;border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1)}   /* as tall as a size cell, same corners */
 .cs-gt + .cs-pick{margin-top:calc(var(--u) * 6)}
-.cs-gt i{border-radius:999px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s var(--ease-fade),color .25s var(--ease-fade)}
+.cs-gt i{border-radius:calc(var(--u) * 4);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s var(--ease-fade),color .25s var(--ease-fade)}
 .cs-gt i.on{background:#fff;color:#000}
 /* more sizes of the boot in the short card: one name, then a line per size */
 .cs-card:not(.full) .cs-row.nn{margin-top:calc(var(--u) * 8)}
