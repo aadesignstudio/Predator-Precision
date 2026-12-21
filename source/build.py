@@ -2050,16 +2050,15 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     const barEl = pnl && pnl.offsetParent ? pnl : (cta && cta.offsetParent ? cta : null);   // the bar, or in version 2 the Add to bag button
     const bar = barEl ? barEl.getBoundingClientRect().top : dr.bottom + 24 * u;
     // Two shapes only, never something in between: portrait cells (83.5 x 104, as in Figma) when they fit, otherwise true squares.
-    // The gap between the grid and the pagination matches the gap below the pagination, and may give way to 32 before the shape changes.
-    const ideal = Math.max(12 * u, bar - dr.bottom), least = Math.min(32 * u, ideal);
-    const room = dr.top - (st.top + 3 * u);                          // from the top of the image area down to the pagination
+    // The space above the pagination always equals the space below it. When squares leave room, it goes between the rows.
+    const gap = Math.max(12 * u, bar - dr.bottom);
+    const room = dr.top - (st.top + 3 * u) - gap;                    // from the top of the image area down to that gap
     const W = 83.5 * u, RG = 26 * u, PORTRAIT = 4 * 104 * u + 3 * RG, SQUARE = 4 * W + 3 * RG;
     let h, rg, H;
-    if (room - least >= PORTRAIT) { h = 104 * u; rg = RG; }           // portrait fits
-    else if (room - least >= SQUARE) { h = W; rg = RG; }               // commit to 1:1
-    else { const k = (room - least) / SQUARE; h = W * k; rg = RG * k; } // small screens: squares shrink, still 1:1
+    if (room >= PORTRAIT) { h = 104 * u; rg = RG; }                   // portrait fits
+    else if (room >= SQUARE) { h = W; rg = (room - 4 * W) / 3; }       // commit to 1:1; the spare room opens up the rows
+    else { const k = room / SQUARE; h = W * k; rg = RG * k; }          // small screens: squares shrink, still 1:1
     H = 4 * h + 3 * rg;
-    const gap = Math.min(ideal, Math.max(least, room - H));            // as much of the ideal gap as the room allows
     const cw = Math.min(W, h);
     ggrid.style.height = H.toFixed(2) + 'px';
     ggrid.style.top = (dr.top - gap - H - phone.getBoundingClientRect().top).toFixed(2) + 'px';   // sits on the pagination

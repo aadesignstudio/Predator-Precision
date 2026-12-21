@@ -9,17 +9,17 @@ html.v2 .panel, html.v2 .scrim{display:none!important}
 html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*48); }
 html.v2 .stage{height:calc(100% - var(--stop) - var(--barh) - var(--u)*24)}
 /* the order page: its two buttons are the flow's own buttons (44 tall, 12 round, 4 apart, 14 type), 16 above the bottom */
-html.v2 .obtns{--kA: calc(var(--u) * 14 / 10);margin-top:calc(var(--u)*4);gap:calc(var(--u)*4)}
-@media (max-width: 520px){ html.v2 .obtns{ --kA: calc(14px / 10); } }
+html.v2 .obtns{--kA: calc(var(--u) * 13 / 10);margin-top:calc(var(--u)*4);gap:calc(var(--u)*4)}
+@media (max-width: 520px){ html.v2 .obtns{ --kA: calc(13px / 10); } }
 html.v2 .okeep,html.v2 .odetb{height:calc(var(--u)*44)}
 html.v2 .okeep{background:#000}
 html.v2 .odetb{background:rgba(0,0,0,.1)}
 html.v2 .ostack{padding-bottom:calc(var(--u)*16 + var(--sab))}
 .cs{display:none}
 html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:none;
-  --kA: calc(var(--u) * 14 / 10); --kB: calc(var(--u) * 10 / 10);
+  --kA: calc(var(--u) * 13 / 10); --kB: calc(var(--u) * 10 / 10);
   --csb: calc(var(--u) * 16 + var(--sab));}
-@media (max-width: 520px){ html.v2 .cs{ --kA: calc(14px / 10); --kB: calc(10px / 10); } }
+@media (max-width: 520px){ html.v2 .cs{ --kA: calc(13px / 10); --kB: calc(10px / 10); } }
 .cs .g{display:block;color:inherit;fill:currentColor}
 .cs .g path{fill:currentColor}
 .cs-scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;visibility:hidden}
@@ -68,13 +68,13 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-card.full .cs-th{opacity:1}
 .cs-card.full .cs-tx{position:absolute;left:calc(var(--u) * 90);right:0;top:0;bottom:0;padding:calc(var(--u) * 2) 0;justify-content:space-between;gap:0}
 .cs-nmrow{display:flex;justify-content:space-between;align-items:flex-start}
-.cs-ln{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u) * 32)}
-.cs-chip{height:calc(var(--u) * 31);padding:0 calc(var(--u) * 14);border-radius:999px;background:rgba(0,0,0,.1);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s var(--ease-fade),color .25s var(--ease-fade)}
+.cs-ln{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u) * 28)}
+.cs-chip{height:calc(var(--u) * 28);padding:0 calc(var(--u) * 12);border-radius:999px;background:rgba(0,0,0,.1);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s var(--ease-fade),color .25s var(--ease-fade)}
 .cs-chip.on{background:#fff;color:#000}
 .cs-step{display:flex;align-items:center;gap:calc(var(--u) * 6)}
-.cs-step i{width:calc(var(--u) * 32);height:calc(var(--u) * 32);border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cs-step i{width:calc(var(--u) * 28);height:calc(var(--u) * 28);border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cs-step i svg{width:calc(var(--u) * 12);height:calc(var(--u) * 12);color:#fff}
-.cs-step .n{width:calc(var(--u) * 26);display:flex;justify-content:center}
+.cs-step .n{width:calc(var(--u) * 24);display:flex;justify-content:center}
 .cs-add{margin-top:calc(var(--u) * 16);height:calc(9.2 * var(--kB));display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;align-self:flex-start;width:max-content}
 .cs-rule{height:1px;background:rgba(255,255,255,.1)}
 .cs-oth{margin-top:calc(var(--u) * 32)}
@@ -86,6 +86,12 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-tl{display:flex;flex-direction:column;gap:calc(var(--u) * 4)}
 /* sizes open under the product being changed */
 .cs-pick{margin-top:calc(var(--u) * 16);display:grid;grid-template-columns:repeat(4, 1fr);gap:calc(var(--u) * 6)}
+.cs-gt{margin-top:calc(var(--u) * 16);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u) * 2);padding:calc(var(--u) * 2);height:calc(var(--u) * 32);box-sizing:border-box;border-radius:999px;background:rgba(0,0,0,.1)}
+.cs-gt + .cs-pick{margin-top:calc(var(--u) * 6)}
+.cs-gt i{border-radius:999px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s var(--ease-fade),color .25s var(--ease-fade)}
+.cs-gt i.on{background:#fff;color:#000}
+/* more sizes of the boot in the short card: one name, then a line per size */
+.cs-card:not(.full) .cs-row.nn{margin-top:calc(var(--u) * 8)}
 .cs-pick .c{height:calc(var(--u) * 40);border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cs-pick .c.on{background:#fff;color:#000}
 .cs .ghost{position:absolute;pointer-events:none;margin:0}
@@ -186,7 +192,11 @@ V2_JS = r"""
     const BOOT_IMG = '<img src="order-thumb.webp" alt="" decoding="async">';
     const items = () => lines.reduce((a, l) => a + l.qty, 0) + extrasCount();
     const others = () => multi && EXTRAS.length > 0;
-    const picker = (sizes, cur, key) => '<div class="cs-pick" data-f="pick-' + key + '">' + sizes.map(z => '<div class="c' + (z === cur ? ' on' : '') + '" data-z="' + z + '" data-k="' + key + '">' + tbs(z) + '</div>').join('') + '</div>';
+    let vG = ACCT.g;                                          // the gender the open size grid shows
+    const picker = (sizes, cur, key) => '<div class="cs-pick" data-f="pick-' + key + '-' + (key[0] === 'x' ? '' : vG) + '">' + sizes.map(z => '<div class="c' + (z === cur ? ' on' : '') + '" data-z="' + z + '" data-k="' + key + '">' + tbs(z) + '</div>').join('') + '</div>';
+    const gtog = (key) => '<div class="cs-gt" data-f="gt-' + key + '"><i class="' + (vG === 'M' ? 'on' : '') + '" data-a="g" data-g="M">' + tbs("Men's") + '</i><i class="' + (vG === 'W' ? 'on' : '') + '" data-a="g" data-g="W">' + tbs("Women's") + '</i></div>';
+    const bootPicker = (cur, curG, key) => gtog(key) + picker(vG === 'W' ? WSIZES : SIZES, curG === vG ? cur : null, key);
+    const bootLabel = (z, g) => isMine(z, g) ? 'Your size · ' + z : (g === 'W' ? "Women's · " : "Men's · ") + z;
 
     function render(){
       const n = items();
@@ -195,13 +205,14 @@ V2_JS = r"""
       h += '<div class="cs-list">';
       lines.forEach((l, i) => {
         const key = 'b' + (l.id || (l.id = ++lineSeq));
-        h += '<div class="cs-row" data-f="' + key + '"><div class="cs-th" data-f="' + key + 'th">' + BOOT_IMG + '</div><div class="cs-tx">' +
-          '<div class="cs-nmrow" data-f="' + key + 'nm">' + name2('Predator® Precision', 'David Beckham') + '</div>' +
-          '<div class="cs-ln" data-f="' + key + 'ln"><div class="cs-chip' + (pick === i ? ' on' : '') + '" data-a="chip" data-i="' + i + '">' + tbs(isMine(l.size, l.g) ? 'Your size · ' + l.size : 'Size · ' + l.size) + '</div>' + step(l.qty, 'b' + i) + '</div></div></div>';
-        if (pick === i) h += picker(SIZES, l.size, 'b' + i);
+        const named = full || i === 0;
+        h += '<div class="cs-row' + (named ? '' : ' nn') + '" data-f="' + key + '"><div class="cs-th" data-f="' + key + 'th">' + BOOT_IMG + '</div><div class="cs-tx">' +
+          (named ? '<div class="cs-nmrow" data-f="' + key + 'nm">' + name2('Predator® Precision', 'David Beckham') + '</div>' : '') +
+          '<div class="cs-ln" data-f="' + key + 'ln"><div class="cs-chip' + (pick === i ? ' on' : '') + '" data-a="chip" data-i="' + i + '">' + tbs(bootLabel(l.size, l.g || 'M')) + '</div>' + step(l.qty, 'b' + i) + '</div></div></div>';
+        if (pick === i) h += bootPicker(l.size, l.g || 'M', 'b' + i);
       });
       h += '<div class="cs-add tbs" data-a="add" data-f="add">' + T('+ Add another size', 'B') + '</div>';
-      if (pick === 'new') h += picker(SIZES, null, 'new');
+      if (pick === 'new') h += bootPicker(null, null, 'new');
       h += '</div>';
       if (full && others()) {
         h += '<div class="cs-oth"><div class="cs-rule" data-f="orule"></div>';
@@ -293,7 +304,7 @@ V2_JS = r"""
       cancelAnimationFrame(raf);
       inn.querySelectorAll('[data-f]').forEach(el => { el.style.translate = ''; el.style.opacity = ''; el.style.scale = ''; });
       const before = new Map(); inn.querySelectorAll('[data-f]').forEach(el => { if (el.offsetParent !== null) before.set(el.dataset.f, { r: rel(el), el }); });
-      const st0 = inn.scrollTop, h0 = cur.h;
+      const st0 = inn.scrollTop, h0 = cur.h, wasFullM = full;
       change();
       render();
       const h1 = cardTarget();
@@ -313,7 +324,8 @@ V2_JS = r"""
         .map(v => { const g = v.el.cloneNode(true); g.classList.add('ghost'); g.removeAttribute('data-f'); g.querySelectorAll('[data-f]').forEach(x => x.removeAttribute('data-f'));
           Object.assign(g.style, { left: v.r.x + 'px', top: v.r.y + 'px', width: v.r.w + 'px', height: v.r.h + 'px' }); card.appendChild(g); return g; });
       // the thumbnails: in from the left, a little scale, as the names and sizes step across to make room
-      const thIn = enters.filter(e => e.classList.contains('cs-th')), thOut = ghosts.filter(g => g.classList.contains('cs-th'));
+      // pictures only belong to the full bag: they come in when it opens, never for a new line in the short card
+      const thIn = full ? enters.filter(e => e.classList.contains('cs-th')) : [], thOut = ghosts.filter(g => g.classList.contains('cs-th') && wasFullM);
       const enterOther = enters.filter(e => !e.classList.contains('cs-th'));
       run(SHEET_MS, (e, t) => {
         card.style.height = lerp(h0, h1, e) + 'px'; cur.h = lerp(h0, h1, e);
@@ -352,13 +364,14 @@ V2_JS = r"""
       if (t.classList.contains('cs-pill')) { haptic([6]); pick = null; morph(() => { full = !full; }); return; }
       if (t.classList.contains('c')) { haptic([6]); const z = t.dataset.z, k = t.dataset.k;
         morph(() => {
-          if (k === 'new') { const same = lines.find(l => l.size === z && (l.g || 'M') === 'M'); if (same) same.qty++; else lines.push({ size: z, g: 'M', qty: 1 }); full = true; }
-          else if (k[0] === 'b') { lines[+k.slice(1)].size = z; }
+          if (k === 'new') { const same = lines.find(l => l.size === z && (l.g || 'M') === vG); if (same) same.qty++; else lines.push({ size: z, g: vG, qty: 1 }); }
+          else if (k[0] === 'b') { const l = lines[+k.slice(1)]; l.size = z; l.g = vG; }
           else { const x = EXTRAS.find(x => x.id === k); if (x) x.size = z; }
           pick = null; }, { keepScroll: true }); return; }
       const a = t.dataset.a;
-      if (a === 'chip') { haptic([6]); const i = t.dataset.i, v = isX(i) ? i : +i; morph(() => { pick = pick === v ? null : v; }, { keepScroll: true }); return; }
-      if (a === 'add') { haptic([6]); morph(() => { pick = pick === 'new' ? null : 'new'; }, { keepScroll: true }); return; }
+      if (a === 'chip') { haptic([6]); const i = t.dataset.i, v = isX(i) ? i : +i; morph(() => { pick = pick === v ? null : v; if (!isX(i)) vG = lines[v].g || 'M'; }, { keepScroll: true }); return; }
+      if (a === 'add') { haptic([6]); morph(() => { pick = pick === 'new' ? null : 'new'; vG = ACCT.g; }, { keepScroll: true }); return; }
+      if (a === 'g') { if (t.dataset.g === vG) return; haptic([6]); morph(() => { vG = t.dataset.g; }, { keepScroll: true }); return; }
       const mm = /^(b(\d+)|x\d+)-(inc|dec)$/.exec(a);
       if (mm) { haptic([6]);
         const isB = mm[2] !== undefined, idx = +mm[2], x = isB ? null : EXTRAS.find(x => x.id === mm[1]);
