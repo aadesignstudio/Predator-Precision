@@ -116,7 +116,7 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 /* checkout lists the products the way the bag does: no container (in checkout a container means something to fill in),
    60 pictures radius 6, the name and its line 16 to the right and 8 apart, rows 32 apart */
 .cs-card .ck-sum{background:none;padding:0;border-radius:0;gap:calc(var(--u) * 32)}
-.cs-card .ck-item{align-items:flex-start;gap:calc(var(--u) * 16)}
+.cs-card .ck-item{align-items:center;gap:calc(var(--u) * 16)}   /* nothing to edit here, so the text centres on its picture */
 .cs-card .ck-item .othumb{width:calc(var(--u) * 60);height:calc(var(--u) * 60);border-radius:calc(var(--u) * 6)}
 .cs-card .ck-item .otext{gap:calc(var(--u) * 8)}
 .cs-card .fld,.cs-card .opt,.cs-card .seg,.cs-card .handoff{background:rgba(0,0,0,.1)}
