@@ -114,6 +114,8 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-card .fld,.cs-card .opt,.cs-card .seg,.cs-card .handoff{background:rgba(0,0,0,.1)}
 .cs-card .fld:focus,.cs-card .opt.on{background:rgba(0,0,0,.18)}
 .cs-card .seg.on{background:#fcfcfc}
+@font-face{font-family:"Suisse Intl";src:url(https://www.aaronjackson.studio/fonts/SuisseIntl-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+.cs-card .fld,.cs-card .ck input,.cs-card .ck select,.cs-card .ck textarea{font-family:"Suisse Intl","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400}
 /* fields stay at 16 (smaller makes iOS zoom in on focus), but sit tighter: 44 tall like the buttons */
 .cs-card .fld{height:calc(var(--u)*44);padding:0 calc(var(--u)*14);border-radius:calc(var(--u)*12);font-size:16px}
 .cs-card .opt{height:calc(var(--u)*52);padding:0 calc(var(--u)*14)}
