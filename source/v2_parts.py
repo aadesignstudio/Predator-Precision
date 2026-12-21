@@ -24,9 +24,9 @@ html.v2 .odetb{background:rgba(0,0,0,.1)}
 html.v2 .ostack{padding-bottom:calc(var(--u)*16 + var(--sab))}
 .cs{display:none}
 html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:none;
-  --kA: calc(var(--u) * 14 / 10); --kB: calc(var(--u) * 10 / 10);
+  --kA: calc(var(--u) * 14 / 10); --kB: calc(var(--u) * 11 / 10);
   --csb: calc(var(--u) * 16 + var(--sab));}
-@media (max-width: 520px){ html.v2 .cs{ --kA: calc(14px / 10); --kB: calc(10px / 10); } }
+@media (max-width: 520px){ html.v2 .cs{ --kA: calc(14px / 10); --kB: calc(11px / 10); } }
 .cs .g{display:block;color:inherit;fill:currentColor}
 .cs .g path{fill:currentColor}
 .cs-scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;visibility:hidden}
