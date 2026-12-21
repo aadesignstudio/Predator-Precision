@@ -6,7 +6,7 @@ V2_CSS = r"""
 html.v2 .panel, html.v2 .scrim{display:none!important}
 /* the page in version 2: the bottom UI is the Add to bag button (44, 16 above the bottom). Pagination sits 48 above it,
    the photos end 24 above it, and the grid ends 48 above the pagination */
-html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*24); }
+html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*16); --gow: 216; }   /* pagination sits 16 above the button, the same 16 the button sits above the page's bottom edge */
 /* the photos run to the bottom of the screen, under Add to bag (and Safari's bar), so the pagination can sit 24 above the button */
 html.v2 .stage{height:calc(100% - var(--stop) + 2px)}
 /* Add to bag is made of the same material as the pagination and the grid button: grey on white, dark glass over a photo, where its words turn white */
@@ -38,7 +38,7 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs .nm2 .g{margin:calc(1.2 * var(--kA)) 0}
 .cs .dim{opacity:.65}
 /* the button that becomes Checkout */
-.cs-go{position:absolute;left:calc(var(--u) * 122);width:calc(var(--u) * 158);bottom:var(--csb);height:calc(var(--u) * 44);border-radius:calc(var(--u) * 12);
+.cs-go{position:absolute;left:calc(var(--u) * (402 - var(--gow)) / 2);width:calc(var(--u) * var(--gow));bottom:var(--csb);height:calc(var(--u) * 44);border-radius:calc(var(--u) * 12);
   background:rgba(0,0,0,.1);overflow:hidden;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;color:#000}
 .cs-go .wh{position:absolute;inset:0;background:#fff;opacity:0}
 .cs-go .lb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -170,10 +170,13 @@ html.v2 .phone.is-checkout .cs-in{visibility:hidden}
 html.v2 .ck{z-index:13}
 html.v2 .payscrim{z-index:13}
 html.v2 .phone.is-checkout .ck{clip-path:none!important;-webkit-clip-path:none!important}
-html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
+html.v2 .phone.is-open-cs .devpick,html.v2 .phone.is-open-cs .devpick2{opacity:0;pointer-events:none}
+.devpick2{top:calc(var(--u)*84 + var(--hdr))}
+html.v2 .phone.is-open .devpick2,html.v2 .phone.is-pay .devpick2,html.boot-placed .devpick2{opacity:0;pointer-events:none}
 """
 
 V2_HTML = r"""
+    <div class="devpick devpick2" id="devpick2" role="radiogroup" aria-label="Button width"><span>Button</span><button type="button" data-w="158">158</button><button type="button" data-w="180">180</button><button type="button" data-w="216">216</button></div>
   <div class="sf" aria-hidden="true">
     <div class="sf-sb"><span class="t">9:41</span><span class="ic">
       <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".8" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".8" fill="currentColor"/></svg>
@@ -259,7 +262,8 @@ V2_JS = r"""
     }
 
     // ---- geometry: where every piece sits for a given state ----
-    const goW = (o) => (o ? 370 : 158) * U(), goL = (o) => (o ? 16 : 122) * U();
+    const gow = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gow')) || 216;
+    const goW = (o) => (o ? 370 : gow()) * U(), goL = (o) => (o ? 16 : (402 - gow()) / 2) * U();
     const natH = () => { const s = inn.style.cssText; inn.style.position = 'absolute'; inn.style.bottom = 'auto'; inn.style.overflow = 'visible'; const hh = inn.scrollHeight; inn.style.cssText = s; return hh; };
     const csbPx = () => parseFloat(getComputedStyle(go).bottom) || 16 * U();
     const cardBottom = (a) => csbPx() + 48 * U() + 44 * U() * a + 4 * U() * clamp(a * 4);   /* the two gaps become one only as Apple Pay folds right away */          // 4 above Apple Pay while it is there; 4 above Checkout when it has gone
@@ -497,5 +501,18 @@ V2_JS = r"""
     new MutationObserver(() => requestAnimationFrame(all)).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('resize', () => requestAnimationFrame(all));
     requestAnimationFrame(all);
+  })();
+
+  // ---------- test picker: Add to bag width ----------
+  if (document.documentElement.classList.contains('v2')) (function(){
+    const box = $('devpick2'); if (!box) return;
+    let w = 216; try { w = +sessionStorage.getItem('pp-gow') || 216; } catch (_) {}
+    const set = (v) => { w = v; document.documentElement.style.setProperty('--gow', v);
+      box.querySelectorAll('button').forEach(b => { const on = +b.dataset.w === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+      try { sessionStorage.setItem('pp-gow', v); } catch (_) {}
+      const go = $('csgo'); go.style.width = ''; go.style.left = '';
+      window.dispatchEvent(new Event('resize')); };
+    box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); set(+b.dataset.w); });
+    set(w);
   })();
 """
