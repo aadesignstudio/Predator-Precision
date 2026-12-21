@@ -96,7 +96,12 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-tot{margin-top:calc(var(--u) * 32)}
 .cs-tot .cs-rule{margin-bottom:calc(var(--u) * 12)}
 .cs-trow{display:flex;justify-content:space-between;align-items:flex-start}
-.cs-tl{display:flex;flex-direction:column;gap:calc(var(--u) * 4)}
+.cs-tl{display:flex;flex-direction:column;gap:0}
+/* the total's lines stack like a product name: same tight line pitch */
+.cs-tl .tb{height:auto}
+.cs-tl .tb .g{margin:calc(1.2 * var(--kA)) 0}
+.cs-trow > .tb{height:auto}
+.cs-trow > .tb .g{margin:calc(1.2 * var(--kA)) 0}
 /* sizes open under the product being changed */
 .cs-pick{margin-top:calc(var(--u) * 16);display:grid;grid-template-columns:repeat(4, 1fr);gap:calc(var(--u) * 6)}
 .cs-gt{margin-top:calc(var(--u) * 16);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u) * 2);padding:calc(var(--u) * 2);height:calc(var(--u) * 32);box-sizing:border-box;border-radius:999px;background:rgba(0,0,0,.1)}
