@@ -9,8 +9,11 @@ html.v2 .panel, html.v2 .scrim{display:none!important}
 html.v2{ --barh: calc(var(--u)*60 + var(--sab)); --dotgap: calc(var(--u)*24); }
 /* the photos run to the bottom of the screen, under Add to bag (and Safari's bar), so the pagination can sit 24 above the button */
 html.v2 .stage{height:calc(100% - var(--stop) + 2px)}
-/* over a photo the button needs a ground of its own: light glass that reads as the same grey on white */
-html.v2 .cs-go{background:rgba(222,222,222,.78);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+/* Add to bag is made of the same material as the pagination and the grid button: grey on white, dark glass over a photo, where its words turn white */
+html.v2 .cs-go{transition:background-color .35s var(--ease-out),-webkit-backdrop-filter .35s,backdrop-filter .35s}
+html.v2 .cs-go .l1,html.v2 .cs-go .l3{transition:color .35s var(--ease-out)}
+html.v2 .phone.on-photo .cs-go{background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
+html.v2 .phone.on-photo .cs-go .l1,html.v2 .phone.on-photo .cs-go .l3{color:#fff}
 /* the order page: its two buttons are the flow's own buttons (44 tall, 12 round, 4 apart, 14 type), 16 above the bottom */
 html.v2 .obtns{--kA: calc(var(--u) * 13 / 10);margin-top:calc(var(--u)*4);gap:calc(var(--u)*4)}
 @media (max-width: 520px){ html.v2 .obtns{ --kA: calc(13px / 10); } }

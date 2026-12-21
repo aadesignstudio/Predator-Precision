@@ -1899,7 +1899,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     }
     return KF[KF.length - 1].slice(1);
   }
-  let onPhoto = false, gridOn = false, gg = 0;      // gg: 0 carousel, 1 grid
+  let onPhoto = false, gridOn = false, gg = 0, gLeaving = false;   // gLeaving: the grid is closing onto a slide      // gg: 0 carousel, 1 grid
   window.__ppGG = (v) => { gg = v; renderDots(); };   // for checking the controls' shape at a given point of their move
   function renderDots(){
     const box = $('dots'), u = box.clientHeight / 24, base = Math.floor(pos);
@@ -1954,7 +1954,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     }
     const r = mod(Math.round(pos), N);
     real = r;
-    onPhoto = r !== 0 && !gridOn; $('dots').classList.toggle('photo', onPhoto); $('gbtn').classList.toggle('photo', onPhoto); phone.classList.toggle('on-photo', onPhoto);
+    onPhoto = r !== 0 && (!gridOn || gLeaving);   /* closing onto a photo: the controls take its look as the flight starts, not after it lands */ $('dots').classList.toggle('photo', onPhoto); $('gbtn').classList.toggle('photo', onPhoto); phone.classList.toggle('on-photo', onPhoto);
     renderDots();
     const bootOn = Math.abs(wrapRel(0 - pos)) < 0.999;      // slide 1 anywhere on screen
     const vidLive = gridOn || bootOn;                        // in the grid the video plays in its square
@@ -2146,7 +2146,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     // where the carousel will show slide k: settle it there (hidden), measure, then fly the square's image to it
     const back = vid.parentNode === gcells[0] ? true : false;
     if (back) { giveBack(vid); }
-    pos = target = k; vel = 0; anim = false; render();
+    gLeaving = true; pos = target = k; vel = 0; anim = false; render();
     const el = k === 0 ? vid : cell.querySelector('img'), box = stageBox(P);
     const tr = media(k).getBoundingClientRect();
     const to = { x: tr.left - P.left - box.x, y: tr.top - P.top - box.y, w: tr.width, h: tr.height };
@@ -2176,7 +2176,7 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     animGG(0, G_UI); haptic([6]);
     a1.onfinish = () => {
       giveBack(el); el.getAnimations().forEach(a => a.cancel());
-      stage.classList.remove('gq'); gridOn = false; phone.classList.remove('is-grid');
+      stage.classList.remove('gq'); gridOn = false; gLeaving = false; phone.classList.remove('is-grid');
       $('gbtn').classList.remove('on'); $('gbtn').setAttribute('aria-pressed', 'false');
       gcells.forEach(c => { c.getAnimations().forEach(a => a.cancel()); c.style.opacity = 0; });
       render(); cl.remove(); gBusy = false;
