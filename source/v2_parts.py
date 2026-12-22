@@ -139,7 +139,8 @@ html.v2 .fw > .fld:-webkit-autofill{-webkit-text-fill-color:transparent}
 html.v2 .fw .fg{position:absolute;inset:0;padding:0 calc(var(--u)*14);overflow:hidden;clip-path:inset(0 calc(var(--u)*14));pointer-events:none;display:flex;align-items:center;color:#fff}
 html.v2 .fw .fgi{position:relative;display:flex;align-items:center;white-space:nowrap}
 html.v2 .fw .fg .g{display:block;fill:currentColor;color:inherit;flex:none}
-html.v2 .fw .fg.ph .fgi{opacity:.35}
+html.v2 .fw .fgi{color:#fff}
+html.v2 .fw .fg.ph .fgi{opacity:.5}   /* placeholder matches the other secondary text in checkout (white at 50%) */
 html.v2 .fw .fc{position:absolute;top:50%;width:1.5px;height:calc(var(--u)*16);margin-top:calc(var(--u)*-8);background:#fff;border-radius:1px;opacity:0;animation:fcb 1s steps(1) infinite}
 html.v2 .fw.on .fc{opacity:1}
 @keyframes fcb{50%{visibility:hidden}}
