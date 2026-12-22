@@ -328,9 +328,15 @@ V2_JS = r"""
       if (full) inn.querySelectorAll('.cs-th').forEach((el, k) => el.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }],
         { duration: 520, delay: start + k * stepMs * 2, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }));
     }
+    // the pagination and grid icon step out while the card is open and only come back once it has fully closed,
+    // so nothing shows through the glass as it shrinks
+    const pgEls = () => [document.querySelector('.dots'), document.querySelector('.gbtn')].filter(Boolean);
+    let pgAnims = [];
+    const pgHide = () => { pgAnims.forEach(a => a.cancel()); pgAnims = pgEls().map(el => el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 160, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' })); pgEls().forEach(el => el.style.pointerEvents = 'none'); };
+    const pgShow = () => { pgAnims.forEach(a => a.cancel()); pgAnims = pgEls().map(el => { const a = el.animate([{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }); return a; }); pgEls().forEach(el => el.style.pointerEvents = ''); };
     function openStack(){
       if (busy) return; open = true; busy = true; pick = null; state = 'sheet';
-      cs.classList.add('open'); phone.classList.add('is-open-cs');
+      cs.classList.add('open'); phone.classList.add('is-open-cs'); pgHide();
       render(); inn.scrollTop = 0;
       const h1 = cardTarget(), p0 = cur.p, h0 = cur.h;
       cascade(170, 60, 10 * U());                               // the details arrive as the card reaches its width
@@ -343,6 +349,7 @@ V2_JS = r"""
       const p0 = cur.p, h0 = cur.h;
       run(SHEET_MS, (e) => place(lerp(p0, 0, e), lerp(h0, 0, e), lerp(cur.a, 0, e)), () => {
         busy = false; cs.classList.remove('open'); inn.getAnimations().forEach(a => a.cancel()); full = false; card.classList.remove('full');
+        pgShow();
         if (state === 'sheet') state = 'product';
       });
     }
