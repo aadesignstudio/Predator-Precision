@@ -646,10 +646,10 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
     <div class="slide"><div class="par"><div class="boot" id="boot"><img class="bposter" id="bposter" src="poster.jpg" alt="" decoding="async" fetchpriority="high"><video id="loop" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-label="Predator Precision David Beckham"><source src="boot-loop-hevc.mp4" type='video/mp4; codecs="hvc1"'><source src="boot-loop-h264.mp4" type="video/mp4"></video></div></div></div>
     <div class="slide"><div class="par"><picture><source media="(min-aspect-ratio: 52/100)" srcset="g12-c.webp"><img class="shot" style="object-position:22% 50%" src="g12.webp" alt="David Beckham celebrating" decoding="async" draggable="false"></picture></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g01.webp" alt="Shoebox engraved with England vs Greece, Manchester, 06.10.2001" decoding="async" draggable="false"></div></div>
-    <div class="slide"><div class="par"><img class="shot" src="g10.webp" alt="The boots on dark ground" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g05.webp" alt="Predator Precision soleplate" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g03.webp" alt="Predator Precision in low light" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g08.webp" alt="Goal net from below" decoding="async" draggable="false"></div></div>
-    <div class="slide"><div class="par"><img class="shot" src="g05.webp" alt="Predator Precision soleplate" decoding="async" draggable="false"></div></div>
+    <div class="slide"><div class="par"><img class="shot" src="g10.webp" alt="The boots on dark ground" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g06.webp" alt="England, Manchester, 06.10 embossed lettering" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g07.webp" alt="Predator Precision heel close-up" decoding="async" draggable="false"></div></div>
     <div class="slide"><div class="par"><img class="shot" src="g11-v2.webp" alt="Predator Precision x-ray, mirrored" decoding="async" draggable="false"></div></div>
@@ -2226,8 +2226,8 @@ html.boot-placed:not(.placed-go) .ostack{opacity:0}   /* plain white until the e
   // the rest bloom in by distance from it, nearest first. Tap a square, or the button again: that square grows back into
   // the carousel while the others fade away, farthest first. The real image and video elements make the journey, so
   // nothing has to load mid-flight and nothing flashes.
-  const CELLS = [{ src: 'poster.jpg', cls: 'boot' }, { src: 'g12.webp' }, { src: 'g01.webp' }, { src: 'g10.webp' },
-    { src: 'g03.webp', cls: 'bot' }, { src: 'g08.webp' }, { src: 'g05.webp', cls: 'bot' }, { src: 'g06.webp' }, { src: 'g07.webp' },
+  const CELLS = [{ src: 'poster.jpg', cls: 'boot' }, { src: 'g12.webp' }, { src: 'g01.webp' }, { src: 'g05.webp', cls: 'bot' },
+    { src: 'g03.webp', cls: 'bot' }, { src: 'g08.webp' }, { src: 'g10.webp' }, { src: 'g06.webp' }, { src: 'g07.webp' },
     { src: 'g11-v2.webp' }, { src: 'g04.webp', cls: 'dim' }, { src: 'g09.webp' }];
   const ggrid = $('ggrid');
   ggrid.innerHTML = CELLS.map((c, k) => '<div class="gc ' + (c.cls || '') + '" data-k="' + k + '"><img src="' + c.src + '" alt="" decoding="async" draggable="false"></div>').join('');
