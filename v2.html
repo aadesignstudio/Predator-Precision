@@ -677,7 +677,7 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-chip{height:calc(var(--u) * 28);padding:0 calc(var(--u) * 12);border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s var(--ease-fade),color .25s var(--ease-fade)}
 .cs-chip.on{background:#fff;color:#000}
 /* every size chip in the bag is as wide as the widest: each carries the other labels, hidden, in the same cell */
-.cs-chip{display:grid;justify-items:start}.cs-chip > *{grid-area:1/1}.cs-chip .cz{visibility:hidden;pointer-events:none}
+.cs-chip{display:grid;justify-items:center}.cs-chip > *{grid-area:1/1}.cs-chip .cz{visibility:hidden;pointer-events:none}
 .cs-step{display:flex;align-items:center;gap:calc(var(--u) * 6)}
 .cs-step i{width:calc(var(--u) * 28);height:calc(var(--u) * 28);border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cs-step i svg{width:calc(var(--u) * 12);height:calc(var(--u) * 12);color:#fff}
