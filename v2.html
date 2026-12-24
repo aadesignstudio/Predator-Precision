@@ -676,6 +676,8 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-ln{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u) * 28)}
 .cs-chip{height:calc(var(--u) * 28);padding:0 calc(var(--u) * 12);border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s var(--ease-fade),color .25s var(--ease-fade)}
 .cs-chip.on{background:#fff;color:#000}
+/* every size chip in the bag is as wide as the widest: each carries the other labels, hidden, in the same cell */
+.cs-chip{display:grid;justify-items:start}.cs-chip > *{grid-area:1/1}.cs-chip .cz{visibility:hidden;pointer-events:none}
 .cs-step{display:flex;align-items:center;gap:calc(var(--u) * 6)}
 .cs-step i{width:calc(var(--u) * 28);height:calc(var(--u) * 28);border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cs-step i svg{width:calc(var(--u) * 12);height:calc(var(--u) * 12);color:#fff}
@@ -2645,6 +2647,8 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
     const gtog = (key) => '<div class="cs-gt" data-f="gt-' + key + '"><i class="' + (vG === 'M' ? 'on' : '') + '" data-a="g" data-g="M">' + tbs("Men's") + '</i><i class="' + (vG === 'W' ? 'on' : '') + '" data-a="g" data-g="W">' + tbs("Women's") + '</i></div>';
     const bootPicker = (cur, curG, key) => gtog(key) + picker(vG === 'W' ? WSIZES : SIZES, curG === vG ? cur : null, key);
     const bootLabel = (z, g) => isMine(z, g) ? 'Your size · ' + z : (g === 'W' ? "Women's · " : "Men's · ") + z;
+    const chipIn = (s, all) => tbs(s) + [...new Set(all)].filter(o => o !== s).map(o => '<span class="cz" aria-hidden="true">' + tbs(o) + '</span>').join('');   // the label, plus the others hidden, so all chips match the widest
+    const bagLabels = () => lines.map(l => bootLabel(l.size, l.g || 'M')).concat(full && others() ? EXTRAS.map(x => 'Size · ' + x.size) : []);
 
     function render(){
       const n = items();
@@ -2656,7 +2660,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
         const named = full || i === 0;
         h += '<div class="cs-row' + (named ? '' : ' nn') + '" data-f="' + key + '"><div class="cs-th" data-f="' + key + 'th">' + BOOT_IMG + '</div><div class="cs-tx">' +
           (named ? '<div class="cs-nmrow" data-f="' + key + 'nm">' + name2('Predator® Precision', 'David Beckham') + '</div>' : '') +
-          '<div class="cs-ln" data-f="' + key + 'ln"><div class="cs-chip' + (pick === i ? ' on' : '') + '" data-a="chip" data-i="' + i + '">' + tbs(bootLabel(l.size, l.g || 'M')) + '</div>' + step(l.qty, 'b' + i) + '</div></div></div>';
+          '<div class="cs-ln" data-f="' + key + 'ln"><div class="cs-chip' + (pick === i ? ' on' : '') + '" data-a="chip" data-i="' + i + '">' + chipIn(bootLabel(l.size, l.g || 'M'), bagLabels()) + '</div>' + step(l.qty, 'b' + i) + '</div></div></div>';
         if (pick === i) h += bootPicker(l.size, l.g || 'M', 'b' + i);
       });
       h += '<div class="cs-add tbs" data-a="add" data-f="add">' + T('+ Add another size', 'B') + '</div>';
@@ -2667,7 +2671,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
         EXTRAS.forEach(x => {
           h += '<div class="cs-row" data-f="' + x.id + '"><div class="cs-th" data-f="' + x.id + 'th">' + x.art + '</div><div class="cs-tx">' +
             '<div class="cs-nmrow" data-f="' + x.id + 'nm">' + name2(x.name, '$' + x.price * x.qty) + '</div>' +
-            '<div class="cs-ln" data-f="' + x.id + 'ln"><div class="cs-chip' + (pick === x.id ? ' on' : '') + '" data-a="chip" data-i="' + x.id + '">' + tbs('Size · ' + x.size) + '</div>' + step(x.qty, x.id) + '</div></div></div>';
+            '<div class="cs-ln" data-f="' + x.id + 'ln"><div class="cs-chip' + (pick === x.id ? ' on' : '') + '" data-a="chip" data-i="' + x.id + '">' + chipIn('Size · ' + x.size, bagLabels()) + '</div>' + step(x.qty, x.id) + '</div></div></div>';
           if (pick === x.id) h += picker(x.sizes, x.size, x.id);
         });
         h += '</div>';
