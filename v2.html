@@ -704,10 +704,18 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-gt i.on{background:#fff;color:#000}
 /* more sizes of the boot in the short card: one name, then a line per size */
 .cs-card:not(.full) .cs-row.nn{margin-top:calc(var(--u) * 8)}
-/* the short card shows the boot's picture too: once, beside the name and every size line, laid out like a row of the full bag */
-.cs-card:not(.full) .cs-row:first-child{min-height:calc(var(--u) * 60)}
-.cs-card:not(.full) .cs-row:first-child > .cs-th{opacity:1}
-.cs-card:not(.full) .cs-tx{margin-left:calc(var(--u) * 76);gap:calc(var(--u) * 8)}
+/* the boot is one item in one container, the same as in checkout: its picture once, the name, then a line per size.
+   The fill is its own layer (.bx) so its height can glide when a size is added or removed without pushing what's below */
+.cs-box{position:relative;isolation:isolate;padding:calc(var(--u) * 12)}
+.cs-box > .bx{position:absolute;z-index:-1;left:0;top:0;width:100%;height:100%;border-radius:calc(var(--u) * 12);background:rgba(0,0,0,.1);pointer-events:none}
+.cs-card .cs-box .cs-row:first-of-type{min-height:calc(var(--u) * 60)}
+.cs-card .cs-box .cs-th{opacity:1}
+.cs-card .cs-box .cs-tx{margin-left:calc(var(--u) * 76);gap:calc(var(--u) * 8)}
+.cs-card .cs-box .cs-row.nn{margin-top:calc(var(--u) * 8);min-height:0}
+/* the other products in the full bag: a container each, stacked like fields */
+.cs-oth .cs-row{padding:calc(var(--u) * 12);border-radius:calc(var(--u) * 12);background:rgba(0,0,0,.1)}
+.cs-oth .cs-row > .cs-th{left:calc(var(--u) * 12);top:calc(var(--u) * 12)}
+.cs-card .cs-oth .cs-row + .cs-row{margin-top:calc(var(--u) * 6)}
 .cs-pick .c{height:calc(var(--u) * 40);border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cs-pick .c.on{background:#fff;color:#000}
 .cs .ghost{position:absolute;pointer-events:none;margin:0}
@@ -2660,16 +2668,16 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
       const n = items();
       let h = '<div class="cs-head" data-f="head">' + tbs('Your bag') + '<div class="cs-pill' + (full ? ' full' : '') + '" id="cspill" data-f="pill" role="button" aria-label="' + (full ? 'Show less' : 'Show everything in your bag') + '">' +
         '<span class="pl">' + tbs(n + (n === 1 ? ' item' : ' items')) + '</span><span class="ch">' + ICON.down + '</span></div></div>';
-      h += '<div class="cs-list">';
+      h += '<div class="cs-list"><div class="cs-box" data-f="box"><i class="bx"></i>';
       lines.forEach((l, i) => {
         const key = 'b' + (l.id || (l.id = ++lineSeq));
-        const named = full || i === 0;
-        h += '<div class="cs-row' + (named ? '' : ' nn') + '" data-f="' + key + '"><div class="cs-th" data-f="' + key + 'th">' + BOOT_IMG + '</div><div class="cs-tx">' +
+        const named = i === 0;                               // one picture and one name for the boot; every size is a line under it
+        h += '<div class="cs-row' + (named ? '' : ' nn') + '" data-f="' + key + '">' + (named ? '<div class="cs-th" data-f="' + key + 'th">' + BOOT_IMG + '</div>' : '') + '<div class="cs-tx">' +
           (named ? '<div class="cs-nmrow" data-f="' + key + 'nm">' + name2('Predator® Precision', 'David Beckham') + '</div>' : '') +
           '<div class="cs-ln" data-f="' + key + 'ln"><div class="cs-chip' + (pick === i ? ' on' : '') + '" data-a="chip" data-i="' + i + '">' + chipIn(bootLabel(l.size, l.g || 'M'), bagLabels()) + '</div>' + step(l.qty, 'b' + i) + '</div></div></div>';
         if (pick === i) h += bootPicker(l.size, l.g || 'M', 'b' + i);
       });
-      h += '<div class="cs-add tbs" data-a="add" data-f="add">' + T('+ Add another size', 'B') + '</div>';
+      h += '</div><div class="cs-add tbs" data-a="add" data-f="add">' + T('+ Add another size', 'B') + '</div>';
       if (pick === 'new') h += bootPicker(null, null, 'new');
       h += '</div>';
       if (full && others()) {
@@ -2789,6 +2797,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
       card.style.height = h1 + 'px';
       const now = new Map(); inn.querySelectorAll('[data-f]').forEach(el => { if (el.offsetParent !== null) now.set(el.dataset.f, { r: rel(el), el }); });
       card.style.height = h0 + 'px';
+      const bxB = before.get('box'), bxN = now.get('box'), bx = bxB && bxN ? bxN.el.querySelector(':scope > .bx') : null;   // the boot's container: its fill glides to the new height
       const movers = [], enters = [], leaves = [];
       now.forEach((v, k) => { const b = before.get(k); if (b) movers.push({ el: v.el, dx: b.r.x - v.r.x, dy: b.r.y - v.r.y }); else enters.push(v.el); });
       // a piece inside a piece that moves already rides with it: give it only the difference, or it travels twice
@@ -2796,7 +2805,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
       movers.forEach(m => { let p = m.el.parentElement; while (p && p !== inn) { const pm = byEl.get(p); if (pm) { m.dx -= pm.dx; m.dy -= pm.dy; break; } p = p.parentElement; } });
       before.forEach((v, k) => { if (!now.has(k) && !v.el.closest('[data-f]:not([data-f="' + k + '"])')?.isConnected) leaves.push(v); });
       // pieces that leave: a still copy fades where it was, riding with the card
-      const ghosts = leaves.filter(v => !before.has(v.el.parentElement?.closest('[data-f]')?.dataset.f) || !now.has(v.el.parentElement?.closest('[data-f]')?.dataset.f))
+      const ghosts = leaves.filter(v => { const pf = v.el.parentElement?.closest('[data-f]')?.dataset.f; return pf === 'box' || !before.has(pf) || !now.has(pf); })   // a line leaving the boot's container still fades where it was
         .map(v => { const g = v.el.cloneNode(true); g.classList.add('ghost'); g.removeAttribute('data-f'); g.querySelectorAll('[data-f]').forEach(x => x.removeAttribute('data-f'));
           Object.assign(g.style, { left: v.r.x + 'px', top: v.r.y + 'px', width: v.r.w + 'px', height: v.r.h + 'px' }); card.appendChild(g); return g; });
       // the thumbnails: in from the left, a little scale, as the names and sizes step across to make room
@@ -2805,6 +2814,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
       const enterOther = enters.filter(e => !e.classList.contains('cs-th'));
       run(SHEET_MS, (e, t) => {
         card.style.height = lerp(h0, h1, e) + 'px'; cur.h = lerp(h0, h1, e);
+        if (bx) bx.style.height = lerp(bxB.r.h, bxN.r.h, e).toFixed(2) + 'px';
         movers.forEach(m => { m.el.style.translate = (m.dx * (1 - e)).toFixed(2) + 'px ' + (m.dy * (1 - e)).toFixed(2) + 'px'; });
         if (opts.thumbs !== false) {
           thIn.forEach(el => { const v = clamp((e - 0.1) / 0.75); el.style.opacity = v.toFixed(3); el.style.translate = (-24 * U() * (1 - e)).toFixed(2) + 'px 0'; el.style.scale = (0.9 + 0.1 * e).toFixed(4); });
@@ -2818,7 +2828,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
         enterOther.forEach((el, k) => { const d = 0.18 + k * 0.05, v = soft(clamp((t - d) / 0.5)); el.style.opacity = v.toFixed(3); el.style.translate = '0 ' + ((1 - v) * 10 * U()).toFixed(2) + 'px'; });
       }, () => {
         inn.querySelectorAll('[data-f]').forEach(el => { el.style.translate = ''; el.style.opacity = ''; el.style.scale = ''; });
-        ghosts.forEach(g => g.remove()); card.style.height = h1 + 'px'; cur.h = h1;
+        ghosts.forEach(g => g.remove()); card.style.height = h1 + 'px'; cur.h = h1; if (bx) bx.style.height = '';
       });
     }
 
