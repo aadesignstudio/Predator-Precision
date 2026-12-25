@@ -704,6 +704,10 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-gt i.on{background:#fff;color:#000}
 /* more sizes of the boot in the short card: one name, then a line per size */
 .cs-card:not(.full) .cs-row.nn{margin-top:calc(var(--u) * 8)}
+/* the short card shows the boot's picture too: once, beside the name and every size line, laid out like a row of the full bag */
+.cs-card:not(.full) .cs-row:first-child{min-height:calc(var(--u) * 60)}
+.cs-card:not(.full) .cs-row:first-child > .cs-th{opacity:1}
+.cs-card:not(.full) .cs-tx{margin-left:calc(var(--u) * 76);gap:calc(var(--u) * 8)}
 .cs-pick .c{height:calc(var(--u) * 40);border-radius:calc(var(--u) * 6);background:rgba(0,0,0,.1);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cs-pick .c.on{background:#fff;color:#000}
 .cs .ghost{position:absolute;pointer-events:none;margin:0}
@@ -717,7 +721,8 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
   -webkit-mask-image:linear-gradient(transparent calc(var(--u)*56), #000 calc(var(--u)*73), #000 calc(100% - var(--u)*24), transparent);mask-image:linear-gradient(transparent calc(var(--u)*56), #000 calc(var(--u)*73), #000 calc(100% - var(--u)*24), transparent)}
 /* checkout lists the products the way the bag does: no container (in checkout a container means something to fill in),
    60 pictures radius 6, the name and its line 16 to the right and 8 apart, rows 32 apart */
-.cs-card .ck-sum{background:none;padding:0;border-radius:0;gap:calc(var(--u) * 32)}
+/* the order sits in one container, like the fields under it; tapping it goes back to the bag, where it can be changed */
+.cs-card .ck-sum{background:rgba(0,0,0,.1);padding:calc(var(--u) * 12);border-radius:calc(var(--u) * 12);gap:calc(var(--u) * 12);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cs-card .ck-item{align-items:center;gap:calc(var(--u) * 16)}   /* nothing to edit here, so the text centres on its picture */
 .cs-card .ck-item .othumb{width:calc(var(--u) * 60);height:calc(var(--u) * 60);border-radius:calc(var(--u) * 6)}
 .cs-card .ck-item .otext{gap:calc(var(--u) * 8)}
@@ -2088,8 +2093,9 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
   const subtotal = () => lines.reduce((a, l) => a + l.qty * PRICE, 0) + extrasTotal();
   const shipCost = () => ship === 'exp' ? 20 : 0;
   function renderCheckout(){
-    $('cksum').innerHTML = lines.map(l => '<div class="ck-item"><div class="othumb"><img src="order-thumb.webp" alt=""></div><div class="otext"><div class="oname">' + TITLE + '</div>' +
-      L(GLABEL[l.g || 'M'] + ' US ' + l.size + ' · ' + (l.qty > 1 ? l.qty + ' × ' : '') + money(PRICE), true) + '</div></div>').join('');
+    // one picture for the boot, then a line per size
+    $('cksum').innerHTML = '<div class="ck-item"><div class="othumb"><img src="order-thumb.webp" alt=""></div><div class="otext"><div class="oname">' + TITLE + '</div>' +
+      lines.map(l => L(GLABEL[l.g || 'M'] + ' US ' + l.size + ' · ' + (l.qty > 1 ? l.qty + ' × ' : '') + money(PRICE), true)).join('') + '</div></div>';
     if (multi) $('cksum').innerHTML += EXTRAS.filter(x => x.qty > 0).map(x => '<div class="ck-item"><div class="othumb oart">' + x.art + '</div><div class="otext"><div class="oname">' + T(x.name, 'A') + '</div>' +
       L('Size ' + x.size + ' · ' + (x.qty > 1 ? x.qty + ' × ' : '') + money(x.price), true) + '</div></div>').join('');   // everything in the bag is in the summary, not only the boots
     const row = (k, v, dim) => '<div class="ck-row">' + L(k, dim) + L(v, dim) + '</div>';
@@ -2745,7 +2751,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
         el.animate([{ opacity: 0, transform: 'translateY(' + rise + 'px)' }, { opacity: 1, transform: 'none' }],
           { duration: 520, delay: start + k * stepMs, easing: ease, fill: 'backwards' });
       });
-      if (full) inn.querySelectorAll('.cs-th').forEach((el, k) => el.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }],
+      inn.querySelectorAll(full ? '.cs-th' : '.cs-row:first-child > .cs-th').forEach((el, k) => el.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }],
         { duration: 520, delay: start + k * stepMs * 2, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }));
     }
     function openStack(){
@@ -2887,6 +2893,7 @@ html.v2 .phone.is-open-cs .devpick{opacity:0;pointer-events:none}
       run(SHEET_MS, (e) => place(1, lerp(h0, h1, e), e, 1 - e), () => { busy = false; });
     }
     $('ckback').removeEventListener('click', closeCheckout); $('ckback').addEventListener('click', (e) => { e.stopPropagation(); fromCheckout(); });
+    $('cksum').setAttribute('role', 'button'); $('cksum').setAttribute('aria-label', 'Change your bag'); $('cksum').addEventListener('click', (e) => { e.stopPropagation(); fromCheckout(); });
     // after Apple Pay is cancelled the card is still there; after paying, the order page takes over as before
     const devp = document.getElementById('devpick');
     if (devp) devp.addEventListener('click', () => { if (!open) updateCart(); });
