@@ -710,7 +710,11 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-box > .bx{position:absolute;z-index:-1;left:0;top:0;width:100%;height:100%;border-radius:calc(var(--u) * 12);background:rgba(0,0,0,.1);pointer-events:none}
 .cs-card .cs-box .cs-row:first-of-type{min-height:calc(var(--u) * 60)}
 .cs-card .cs-box .cs-th{opacity:1}
-.cs-card .cs-box .cs-tx{margin-left:calc(var(--u) * 76);gap:calc(var(--u) * 8)}
+/* the picture is 64, exactly as tall as the text beside it (name 28, 8, size line 28): the name level with its top, the size line
+   level with its bottom, so the container's padding is 12 all round */
+.cs-card .cs-box .cs-th,.cs-card .cs-oth .cs-th{width:calc(var(--u) * 64);height:calc(var(--u) * 64)}
+.cs-card .cs-box .cs-tx,.cs-card .cs-oth .cs-tx{margin-left:calc(var(--u) * 80);gap:0;height:calc(var(--u) * 64);justify-content:space-between}
+.cs-card .cs-box .cs-row:first-of-type,.cs-card .cs-oth .cs-row{min-height:calc(var(--u) * 64)}
 .cs-box + .cs-box{margin-top:calc(var(--u) * 6)}
 /* the other products in the full bag: a container each, stacked like fields */
 .cs-oth .cs-row{padding:calc(var(--u) * 12);border-radius:calc(var(--u) * 12);background:rgba(0,0,0,.1)}
@@ -733,7 +737,7 @@ html.v2 .cs{display:block;position:absolute;inset:0;z-index:12;pointer-events:no
 .cs-card .ck-sum{background:none;padding:0;border-radius:0;gap:calc(var(--u) * 6);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cs-card .ck-sum .ck-item{background:rgba(0,0,0,.1);padding:calc(var(--u) * 12);border-radius:calc(var(--u) * 12)}
 .cs-card .ck-item{align-items:center;gap:calc(var(--u) * 16)}   /* nothing to edit here, so the text centres on its picture */
-.cs-card .ck-item .othumb{width:calc(var(--u) * 60);height:calc(var(--u) * 60);border-radius:calc(var(--u) * 6)}
+.cs-card .ck-item .othumb{width:calc(var(--u) * 64);height:calc(var(--u) * 64);border-radius:calc(var(--u) * 6)}
 .cs-card .ck-item .otext{gap:calc(var(--u) * 8)}
 .cs-card .fld,.cs-card .opt,.cs-card .seg,.cs-card .handoff{background:rgba(0,0,0,.1)}
 .cs-card .fld:focus,.cs-card .opt.on{background:rgba(0,0,0,.18)}
